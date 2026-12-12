@@ -1,0 +1,70 @@
+# DeskDusk — project memory
+
+Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
+
+Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
+
+## What we're building
+A clickable **prototype**. NO real backend, NO real payments, NO real Stripe keys.
+Never use Supabase, Firebase or any other hosted backend.
+
+- **Day:** company employees and managers book meeting rooms or seats and buy from the pantry,
+  paying from an in-app wallet topped up via (mock) Stripe.
+- **Night:** tuition-centre teachers book rooms for classes. Students pay teachers OUTSIDE the app.
+  Teachers report class income; DeskDusk takes a revenue share (admin-editable %, starts at 20%).
+
+## Tech stack
+- React + TypeScript + Vite, Tailwind CSS (v4, `@tailwindcss/vite`)
+- React Router (v7, imported from `react-router`) + TanStack Query (v5)
+- PWA-ready (vite-plugin-pwa, manifest, icons) for iPhone "Add to Home Screen" — later stage
+- Capacitor for an Android APK — later stage
+- Mobile-first, works well on laptop. Bottom tab bar on mobile, sidebar on laptop. Big tap targets.
+- Package manager: **npm**
+
+## Architecture rules
+- `src/types/` mirrors the SQL schema exactly, same names in camelCase (`org_memberships.role_id` -> `OrgMembership.roleId`).
+  **Don't change the data model without asking the user.** View/DTO types live separately in `src/types/api.ts`.
+- `src/api/` is a fake API layer: async functions returning Promises, backed by an in-memory mock DB
+  persisted to localStorage (`src/api/mock/`). It must be swappable for a real Spring Boot + PostgreSQL backend
+  without rewriting the UI — UI code calls `src/api/*` (usually via the TanStack Query hooks in `src/api/hooks.ts`),
+  never the mock DB directly. The "logged-in user" is read from the mock session, like a backend reading a token.
+- **Money is always integer cents** (`priceCents`, `balanceCents`...). Display as SGD with `formatCents`:
+  `1250` -> `"S$12.50"`. Never use floats for stored money. Percentages are basis points (`shareBps`: 2000 = 20%).
+- Times: Asia/Singapore. Timestamps are ISO strings with `+08:00`; a TSTZRANGE is `{ start, end }` (end exclusive).
+- `wallet_transactions` is append-only; `wallets.balanceCents` is a cached total updated alongside each txn.
+
+## Roles & login
+Roles table: employee `/employee/home`, manager `/manager/home`, teacher `/teacher/home`,
+student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` -> `/admin/home`.
+- Login screen with one demo account per role.
+- One `org_memberships` row = user + role + org. A user may have several (Mei = manager at Acme AND Beta Co).
+  Show a switcher and remember the last one used (`users.lastActiveMembershipId`).
+- **Teachers can teach at several tuition centres** (Raj teaches at Bright Tuition AND Star Academy).
+  The switcher picks the centre; classes, room bookings, income and revenue share are ALWAYS shown and
+  calculated per centre (each class belongs to one centre).
+
+## Business rules (simulated in the mock API)
+- No overlapping whole-room bookings; whole-room and seat bookings can't overlap each other.
+- A chosen seat can't be double-booked. Free sitting (seat count) can't exceed room capacity.
+- Company bookings use day rates; tuition bookings use night rates. Show the price before confirming; pay from wallet.
+- Cancellation never refunds automatically: user submits a request + reason; platform admin approves full / partial / rejects.
+- Revenue share rule precedence: class > teacher > centre, each with an "effective from" date.
+  Changing % only affects income from that date; past settlements keep their snapshotted %.
+- Top-ups: mock Stripe Checkout clearly labelled TEST MODE; S$10 / S$20 / S$50 / custom; choose whose wallet
+  (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
+
+## Design
+Clean, modern, friendly. "Day to dusk" palette: daytime blue for the company side (`data-side="day"`),
+dusky orange/purple for the tuition side (`data-side="dusk"`). Use the `brand-*` Tailwind colours, which follow the side.
+
+## Build stages (user reviews after each stage — don't build ahead)
+1. ✅ Project setup, types, mock API + seed data, login, role/centre/company switcher, full Employee dashboard.
+2. Manager dashboard, then the rest (teacher, student, centre admin, platform admin), PWA, Capacitor, README.
+
+## Commands
+- `npm install` · `npm run dev` (http://localhost:5173) · `npm run build` · `npm run typecheck`
+- `npm test` — Vitest + jsdom UI tests that render the real app and click through it (`src/__tests__/`).
+  Test UI flows this way, not just the API functions.
+- Session cache: never call `queryClient.clear()` on login/logout — it detaches the `['me']` observer and the
+  UI only updates after a refresh. Use `applySession` in `src/session/sessionCache.ts`.
+- Demo data lives in localStorage; "Reset demo data" on the login screen restores the seed.

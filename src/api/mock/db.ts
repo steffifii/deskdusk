@@ -1,0 +1,91 @@
+// In-memory mock database, persisted to localStorage.
+// One array per table in deskdusk_schema.sql. Only src/api/* may import this.
+import type {
+  Booking,
+  BookingSeat,
+  Class,
+  ClassEnrolment,
+  ClassIncome,
+  ClassSession,
+  Organisation,
+  OrgMembership,
+  PantryItem,
+  PantryOrder,
+  PantryOrderItem,
+  RefundRequest,
+  RevenueShareAgreement,
+  RevenueShareSettlement,
+  Role,
+  Room,
+  RoomRate,
+  Seat,
+  SessionAttendance,
+  StripeCustomer,
+  StripeWebhookEvent,
+  Student,
+  User,
+  UserDevice,
+  Wallet,
+  WalletTopup,
+  WalletTransaction,
+} from '../../types'
+import { buildSeed } from './seed'
+
+export interface MockDb {
+  roles: Role[]
+  users: User[]
+  organisations: Organisation[]
+  orgMemberships: OrgMembership[]
+  userDevices: UserDevice[]
+  wallets: Wallet[]
+  walletTransactions: WalletTransaction[]
+  stripeCustomers: StripeCustomer[]
+  walletTopups: WalletTopup[]
+  stripeWebhookEvents: StripeWebhookEvent[]
+  rooms: Room[]
+  seats: Seat[]
+  roomRates: RoomRate[]
+  bookings: Booking[]
+  bookingSeats: BookingSeat[]
+  refundRequests: RefundRequest[]
+  pantryItems: PantryItem[]
+  pantryOrders: PantryOrder[]
+  pantryOrderItems: PantryOrderItem[]
+  students: Student[]
+  classes: Class[]
+  classEnrolments: ClassEnrolment[]
+  classSessions: ClassSession[]
+  sessionAttendance: SessionAttendance[]
+  classIncome: ClassIncome[]
+  revenueShareAgreements: RevenueShareAgreement[]
+  revenueShareSettlements: RevenueShareSettlement[]
+}
+
+const STORAGE_KEY = 'deskdusk.db.v1'
+
+let cache: MockDb | null = null
+
+export function db(): MockDb {
+  if (cache) return cache
+  const raw = localStorage.getItem(STORAGE_KEY)
+  if (raw) {
+    try {
+      cache = JSON.parse(raw) as MockDb
+      return cache
+    } catch {
+      // fall through to a fresh seed
+    }
+  }
+  cache = buildSeed()
+  save()
+  return cache
+}
+
+export function save(): void {
+  if (cache) localStorage.setItem(STORAGE_KEY, JSON.stringify(cache))
+}
+
+export function resetDb(): void {
+  cache = buildSeed()
+  save()
+}

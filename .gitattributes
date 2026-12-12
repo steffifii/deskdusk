@@ -1,0 +1,5 @@
+# Never line-ending-convert binary files
+*.pdf binary
+*.png binary
+*.jpg binary
+*.ico binary

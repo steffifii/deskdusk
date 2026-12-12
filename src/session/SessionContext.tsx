@@ -1,0 +1,72 @@
+import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { auth } from '../api'
+import { qk } from '../api/hooks'
+import type { AppContextOption, Me } from '../types/api'
+import { applySession, applySwitch } from './sessionCache'
+
+interface Session {
+  status: 'loading' | 'anonymous' | 'authenticated'
+  me: Me | null
+  /** The role + company/centre the user is currently working as. */
+  active: AppContextOption | null
+  login: (email: string, password: string) => Promise<Me>
+  /** One-tap demo login, no password. */
+  loginAsDemo: (email: string) => Promise<Me>
+  logout: () => Promise<void>
+  switchTo: (key: string) => Promise<Me>
+  switching: boolean
+}
+
+const SessionCtx = createContext<Session | null>(null)
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const qc = useQueryClient()
+  const meQuery = useQuery({ queryKey: qk.me, queryFn: auth.getMe, staleTime: Infinity })
+
+  const switchMutation = useMutation({
+    mutationFn: auth.setActiveContext,
+    onSuccess: (me) => applySwitch(qc, me),
+  })
+  const switchAsync = switchMutation.mutateAsync
+
+  const value = useMemo<Session>(() => {
+    const me = meQuery.data ?? null
+    return {
+      status: meQuery.isPending ? 'loading' : me ? 'authenticated' : 'anonymous',
+      me,
+      active: me?.contexts.find((c) => c.key === me.activeContextKey) ?? null,
+      login: async (email, password) => {
+        const result = await auth.login(email, password)
+        applySession(qc, result)
+        return result
+      },
+      loginAsDemo: async (email) => {
+        const result = await auth.loginAsDemo(email)
+        applySession(qc, result)
+        return result
+      },
+      logout: async () => {
+        await auth.logout()
+        applySession(qc, null)
+      },
+      switchTo: (key) => switchAsync(key),
+      switching: switchMutation.isPending,
+    }
+  }, [meQuery.data, meQuery.isPending, qc, switchAsync, switchMutation.isPending])
+
+  return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
+}
+
+export function useSession(): Session {
+  const s = useContext(SessionCtx)
+  if (!s) throw new Error('useSession must be used inside <SessionProvider>')
+  return s
+}
+
+/** For pages that only render inside a role layout: the active context is guaranteed. */
+export function useActiveContext(): AppContextOption {
+  const { active } = useSession()
+  if (!active) throw new Error('No active context')
+  return active
+}
