@@ -1,5 +1,6 @@
 import { formatDateTime } from '../lib/time'
-import type { WalletTransaction, WalletTxnType } from '../types'
+import type { WalletTxnType } from '../types'
+import type { TransactionView } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { Money } from './Money'
 import { cx } from './ui'
@@ -15,7 +16,8 @@ const meta: Record<WalletTxnType, { label: string; icon: IconName }> = {
   adjustment: { label: 'Adjustment', icon: 'info' },
 }
 
-export function TransactionRow({ t, showBalance }: { t: WalletTransaction; showBalance?: boolean }) {
+/** showWallet: name the wallet that paid (a list mixing own + company-wallet rows). */
+export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionView; showBalance?: boolean; showWallet?: boolean }) {
   const m = meta[t.txnType]
   const credit = t.amountCents > 0
   return (
@@ -28,10 +30,17 @@ export function TransactionRow({ t, showBalance }: { t: WalletTransaction; showB
         <p className="text-xs text-slate-500">
           {m.label} · {formatDateTime(t.createdAt)}
         </p>
+        {(showWallet || t.byName) && (
+          <p className="text-xs text-slate-500">
+            {showWallet && <span className={cx('font-medium', !t.ownWallet && 'text-brand-700')}>{t.walletName}</span>}
+            {showWallet && t.byName && ' · '}
+            {t.byName && <span>By {t.byName}</span>}
+          </p>
+        )}
       </div>
       <div className="text-right">
         <Money cents={t.amountCents} signed className={cx('font-bold', credit ? 'text-emerald-600' : 'text-slate-900')} />
-        {showBalance && (
+        {showBalance && (!showWallet || t.ownWallet) && (
           <p className="text-xs text-slate-400">
             Bal. <Money cents={t.balanceAfterCents} />
           </p>

@@ -2,9 +2,10 @@
 //   GET /wallets/me, GET /wallets/me/transactions, GET /orgs/:orgId/topup-targets,
 //   POST /topups (creates a Stripe Checkout Session), Stripe webhook credits the wallet.
 import type { Cents, UUID, WalletTopup, WalletTransaction } from '../types'
-import type { TopupResult, TopupTarget, WalletSummary } from '../types/api'
+import type { TopupResult, TopupTarget, TransactionView, WalletSummary } from '../types/api'
 import type { MockDb } from './mock/db'
 import { ApiError, delay, endpoint, nowIso, postTxn, requireUser, userWallet, uuid } from './mock/util'
+import { transactionView } from './mock/views'
 
 export function getMyWallet(): Promise<WalletSummary> {
   return endpoint((d) => {
@@ -13,12 +14,26 @@ export function getMyWallet(): Promise<WalletSummary> {
   })
 }
 
-export function listMyTransactions(): Promise<WalletTransaction[]> {
+/**
+ * My wallet's ledger, plus payments I made from a company wallet (and their refunds),
+ * each labelled with the wallet that paid.
+ */
+export function listMyTransactions(): Promise<TransactionView[]> {
   return endpoint((d) => {
-    const wallet = userWallet(d, requireUser(d).id)
+    const user = requireUser(d)
+    const wallet = userWallet(d, user.id)
+    const companyWalletIds = new Set(d.wallets.filter((w) => w.orgId).map((w) => w.id))
+    const mine = (t: WalletTransaction) => {
+      if (t.walletId === wallet.id) return true
+      if (!companyWalletIds.has(t.walletId)) return false
+      if (t.txnType === 'room_booking' || t.txnType === 'pantry_purchase') return t.createdByUserId === user.id
+      if (t.txnType === 'refund') return d.bookings.find((b) => b.id === t.referenceId)?.bookedByUserId === user.id
+      return false
+    }
     return d.walletTransactions
-      .filter((t) => t.walletId === wallet.id)
+      .filter(mine)
       .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      .map((t) => transactionView(d, t, user.id))
   })
 }
 

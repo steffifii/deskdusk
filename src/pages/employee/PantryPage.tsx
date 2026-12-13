@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { useMyWallet, usePantryItems, usePlacePantryOrder } from '../../api/hooks'
+import { usePantryItems, usePlacePantryOrder } from '../../api/hooks'
+import { PayFromPicker, usePayFrom } from '../../components/PayFrom'
 import { Icon } from '../../components/icons'
 import { Money } from '../../components/Money'
 import { Badge, Button, ErrorBanner, LoadingBlock, PageHeader, QtyStepper, Sheet, cx } from '../../components/ui'
@@ -20,23 +21,27 @@ const emojiFor = (name: string) => EMOJI.find(([re]) => re.test(name))?.[1] ?? '
 export default function PantryPage() {
   const base = useBase()
   const items = usePantryItems()
-  const wallet = useMyWallet()
+  const payWith = usePayFrom()
   const order = usePlacePantryOrder()
   const [cart, setCart] = useState<Record<string, number>>({})
   const [reviewOpen, setReviewOpen] = useState(false)
-  const [paid, setPaid] = useState<{ total: Cents; balance: Cents } | null>(null)
+  const [paid, setPaid] = useState<{ total: Cents; balance: Cents; walletLabel: string } | null>(null)
 
   const lines = (items.data ?? []).filter((i) => (cart[i.id] ?? 0) > 0).map((i) => ({ item: i, qty: cart[i.id] }))
   const count = lines.reduce((n, l) => n + l.qty, 0)
   const total = lines.reduce((n, l) => n + l.qty * l.item.priceCents, 0)
-  const balance = wallet.data?.balanceCents ?? 0
+  const balance = payWith.balanceCents
   const short = total > balance
 
   const setQty = (item: PantryItem, qty: number) => setCart((c) => ({ ...c, [item.id]: Math.max(0, Math.min(qty, item.stockQty)) }))
 
   const pay = async () => {
-    const res = await order.mutateAsync(lines.map((l) => ({ itemId: l.item.id, qty: l.qty })))
-    setPaid({ total: res.order.totalCents, balance: res.balanceCents })
+    const res = await order.mutateAsync({
+      lines: lines.map((l) => ({ itemId: l.item.id, qty: l.qty })),
+      orgId: payWith.orgId,
+      payFrom: payWith.payFrom,
+    })
+    setPaid({ total: res.order.totalCents, balance: res.balanceCents, walletLabel: payWith.walletLabel })
     setCart({})
     setReviewOpen(false)
   }
@@ -113,13 +118,16 @@ export default function PantryPage() {
             </li>
           ))}
         </ul>
+        <div className="mt-3">
+          <PayFromPicker pay={payWith} />
+        </div>
         <div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-sm">
           <div className="flex justify-between text-base font-bold">
             <span>Total</span>
             <Money cents={total} />
           </div>
           <div className="flex justify-between text-slate-500">
-            <span>Wallet balance</span>
+            <span>{payWith.payFrom === 'company' ? 'Company wallet balance' : 'Wallet balance'}</span>
             <Money cents={balance} />
           </div>
           {!short && (
@@ -133,7 +141,7 @@ export default function PantryPage() {
           <div className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
             You need <Money cents={total - balance} className="font-bold" /> more.{' '}
             <Link to={`${base}/topup`} className="font-bold underline">
-              Top up your wallet
+              Top up {payWith.walletLabel}
             </Link>
           </div>
         )}
@@ -141,7 +149,7 @@ export default function PantryPage() {
           <ErrorBanner error={order.error} />
         </div>
         <Button className="mt-3 w-full" disabled={short || count === 0} loading={order.isPending} onClick={pay} icon="wallet">
-          Pay <Money cents={total} /> from wallet
+          Pay <Money cents={total} /> from {payWith.payFrom === 'company' ? 'company wallet' : 'wallet'}
         </Button>
       </Sheet>
 
@@ -155,7 +163,7 @@ export default function PantryPage() {
               Paid <Money cents={paid.total} />. Collect your order at the pantry counter.
             </p>
             <p className="mt-1 text-sm text-slate-500">
-              New wallet balance: <Money cents={paid.balance} className="font-semibold text-slate-700" />
+              New balance in {paid.walletLabel}: <Money cents={paid.balance} className="font-semibold text-slate-700" />
             </p>
             <Button className="mt-5 w-full" onClick={() => setPaid(null)}>
               Done

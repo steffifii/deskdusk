@@ -55,7 +55,7 @@ export default function EmployeeHomePage() {
           ) : (
             <ul className="divide-y divide-slate-100">
               {(txns.data ?? []).slice(0, 4).map((t) => (
-                <TransactionRow key={t.id} t={t} />
+                <TransactionRow key={t.id} t={t} showWallet />
               ))}
             </ul>
           )}

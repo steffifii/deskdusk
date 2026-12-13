@@ -20,7 +20,7 @@ export function quoteBooking(req: BookingRequest): Promise<BookingQuote> {
   }, 150)
 }
 
-/** Validates all booking rules again, pays from the user's wallet and confirms. */
+/** Validates all booking rules again, pays from the chosen wallet and confirms. */
 export function createBooking(req: BookingRequest): Promise<BookingView> {
   return endpoint((d) => {
     const user = requireUser(d)

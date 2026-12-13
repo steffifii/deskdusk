@@ -3,7 +3,7 @@ import { useMyTransactions } from '../../api/hooks'
 import { TransactionRow } from '../../components/TransactionRow'
 import { EmptyState, LoadingBlock, PageHeader, Segmented } from '../../components/ui'
 import { formatDate, sgParts } from '../../lib/time'
-import type { WalletTransaction } from '../../types'
+import type { TransactionView } from '../../types/api'
 import { WalletCard } from './WalletCard'
 
 type Filter = 'all' | 'in' | 'out'
@@ -14,7 +14,7 @@ export default function WalletPage() {
 
   const groups = useMemo(() => {
     const list = (txns.data ?? []).filter((t) => filter === 'all' || (filter === 'in' ? t.amountCents > 0 : t.amountCents < 0))
-    const byDay = new Map<string, WalletTransaction[]>()
+    const byDay = new Map<string, TransactionView[]>()
     for (const t of list) {
       const day = sgParts(t.createdAt).date
       byDay.set(day, [...(byDay.get(day) ?? []), t])
@@ -48,7 +48,7 @@ export default function WalletPage() {
               <h3 className="mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">{formatDate(day)}</h3>
               <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
                 {list.map((t) => (
-                  <TransactionRow key={t.id} t={t} showBalance />
+                  <TransactionRow key={t.id} t={t} showBalance showWallet />
                 ))}
               </ul>
             </section>

@@ -3,12 +3,12 @@ import type { Booking, User } from '../../types'
 import type { BookingRequest } from '../../types/api'
 import type { MockDb } from './db'
 import { validateAndQuote } from './rules'
-import { nowIso, postTxn, userWallet, uuid } from './util'
+import { nowIso, payingWallet, postTxn, uuid } from './util'
 
-/** Re-checks every rule, pays from the user's own wallet and confirms the booking. */
+/** Re-checks every rule, pays from the chosen wallet (own, or company for managers) and confirms the booking. */
 export function bookRoom(d: MockDb, user: User, req: BookingRequest, description?: string): Booking {
   const quote = validateAndQuote(d, req)
-  const wallet = userWallet(d, user.id)
+  const wallet = payingWallet(d, user.id, req.orgId, req.payFrom)
   const room = d.rooms.find((r) => r.id === req.roomId)!
   const id = uuid()
   const txn = postTxn(d, {

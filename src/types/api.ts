@@ -77,6 +77,9 @@ export interface TopupResult {
   newBalanceCents: Cents | null
 }
 
+/** Which wallet pays: your own, or (managers only) the company's. */
+export type PayFrom = 'own' | 'company'
+
 export interface BookingRequest {
   orgId: UUID
   roomId: UUID
@@ -87,6 +90,8 @@ export interface BookingRequest {
   seatCount?: number
   /** chosen seats: seat ids (seatCount is derived) */
   seatIds?: UUID[]
+  /** default 'own'; 'company' is for managers only */
+  payFrom?: PayFrom
 }
 
 export interface BookingQuote {
@@ -117,6 +122,25 @@ export interface BookingView extends Booking {
   orgType: OrgType
   seatLabels: string[]
   refundRequest: RefundRequest | null
+  /** which wallet paid */
+  paidFrom: PayFrom
+}
+
+/** A ledger row with the wallet it moved money in. */
+export interface TransactionView extends WalletTransaction {
+  /** "My wallet" or "Acme company wallet" */
+  walletName: string
+  /** false = a company-wallet payment you made (its balance isn't yours) */
+  ownWallet: boolean
+  /** who made it, for shared (company) wallets */
+  byName: string | null
+}
+
+export interface PantryOrderRequest {
+  lines: { itemId: UUID; qty: number }[]
+  /** needed when paying from the company wallet */
+  orgId?: UUID | null
+  payFrom?: PayFrom
 }
 
 // ---------------------------------------------------------------------
@@ -146,6 +170,8 @@ export interface SpendingLine {
   pantryCents: Cents
   refundsCents: Cents
   totalCents: Cents
+  /** part of totalCents paid from the company wallet */
+  companyWalletCents: Cents
 }
 
 export interface TeamSpendingSummary {
@@ -154,6 +180,7 @@ export interface TeamSpendingSummary {
   pantryCents: Cents
   refundsCents: Cents
   totalCents: Cents
+  companyWalletCents: Cents
   byMember: SpendingLine[]
 }
 
@@ -161,7 +188,7 @@ export interface CompanyWalletView {
   walletId: UUID
   orgName: string
   balanceCents: Cents
-  transactions: WalletTransaction[]
+  transactions: TransactionView[]
 }
 
 export interface ClassView extends Class {
@@ -295,6 +322,16 @@ export type RefundDecision =
   | { action: 'approve_full' }
   | { action: 'approve_partial'; amountCents: Cents }
   | { action: 'reject' }
+
+/** Who a revenue share rule can apply to, per centre. */
+export interface RuleTargets {
+  orgId: UUID
+  orgName: string
+  /** the centre default % in effect today */
+  centreShareBps: number | null
+  teachers: { userId: UUID; fullName: string }[]
+  classes: { id: UUID; name: string; teacherName: string; currentShareBps: number | null }[]
+}
 
 export interface NewAgreement {
   orgId: UUID

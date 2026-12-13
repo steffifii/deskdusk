@@ -1,6 +1,6 @@
 // Business rules of the mock API for stage 2. Uses the API functions directly.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { admin, auth, bookings, centre, manager, rooms, student, teacher, wallets } from '../api'
+import { admin, auth, bookings, centre, manager, pantry, rooms, student, teacher, wallets } from '../api'
 import { addDays, formatDate, sgTimestamp, sgToday } from '../lib/time'
 
 const as = async (email: string) => auth.loginAsDemo(email)
@@ -59,6 +59,49 @@ describe('manager', () => {
     // Mei's 15-seat Hot Desk booking (S$600) was paid from Beta Co's company wallet
     expect(mei.bookingsCents).toBeGreaterThanOrEqual(60000)
     expect(spending.totalCents).toBe(spending.byMember.reduce((n, m) => n + m.totalCents, 0))
+  })
+
+  it('managers can pay from the company wallet; it shows which wallet paid', async () => {
+    const acme = await orgIdOf('mei@acme.test', 'Acme')
+    const meeting = (await rooms.listRooms()).find((r) => r.name === 'Meeting Room A')!
+    const before = (await manager.getCompanyWallet(acme)).balanceCents
+    const mine = (await wallets.getMyWallet()).balanceCents
+    const req = { orgId: acme, roomId: meeting.id, start: tomorrow('16:00'), end: tomorrow('17:00'), scope: 'whole_room' as const }
+    const b = await bookings.createBooking({ ...req, payFrom: 'company' })
+    expect(b.paidFrom).toBe('company')
+    const kopi = (await pantry.listPantryItems()).find((i) => i.name === 'Kopi')!
+    const order = await pantry.placePantryOrder({ lines: [{ itemId: kopi.id, qty: 2 }], orgId: acme, payFrom: 'company' })
+    expect(order.balanceCents).toBe(before - b.priceCents - 360)
+    expect((await manager.getCompanyWallet(acme)).balanceCents).toBe(before - b.priceCents - 360)
+    expect((await wallets.getMyWallet()).balanceCents).toBe(mine) // own wallet untouched
+
+    // transaction history labels the wallet; the company wallet says who paid
+    const txns = await wallets.listMyTransactions()
+    const paid = txns.filter((t) => t.walletName === 'Acme company wallet')
+    expect(paid.map((t) => t.txnType).sort()).toEqual(['pantry_purchase', 'room_booking'])
+    expect(paid.every((t) => !t.ownWallet && t.byName === 'Mei Tan')).toBe(true)
+    expect(txns.some((t) => t.walletName === 'My wallet' && t.ownWallet)).toBe(true)
+    expect((await manager.getCompanyWallet(acme)).transactions[0].byName).toBe('Mei Tan')
+
+    // team spending splits own wallet vs company wallet
+    const spend = await manager.getTeamSpending(acme)
+    const meiLine = spend.byMember.find((m) => m.fullName.startsWith('Mei Tan'))!
+    expect(meiLine.companyWalletCents).toBe(b.priceCents + 360)
+    expect(spend.companyWalletCents).toBe(spend.byMember.reduce((n, m) => n + m.companyWalletCents, 0))
+
+    // own wallet is still the default
+    const own = await bookings.createBooking({ ...req, start: tomorrow('08:00'), end: tomorrow('09:00') })
+    expect(own.paidFrom).toBe('own')
+  })
+
+  it('employees can only pay from their own wallet', async () => {
+    const acme = await orgIdOf('ali@acme.test', 'Acme')
+    const meeting = (await rooms.listRooms()).find((r) => r.name === 'Meeting Room A')!
+    const req = { orgId: acme, roomId: meeting.id, start: tomorrow('16:00'), end: tomorrow('17:00'), scope: 'whole_room' as const }
+    expect(await err(bookings.createBooking({ ...req, payFrom: 'company' }))).toMatch(/access/)
+    const kopi = (await pantry.listPantryItems()).find((i) => i.name === 'Kopi')!
+    expect(await err(pantry.placePantryOrder({ lines: [{ itemId: kopi.id, qty: 1 }], orgId: acme, payFrom: 'company' }))).toMatch(/access/)
+    expect((await wallets.listMyTransactions()).every((t) => t.ownWallet)).toBe(true)
   })
 
   it('employees cannot use manager endpoints', async () => {
@@ -148,6 +191,14 @@ describe('revenue share rules', () => {
     const settledAfter = (await teacher.getMyRevenueShare(bright)).filter((r) => r.settlementId)
     expect(settledAfter).toEqual(settledBefore)
     expect(settledAfter[0].shareBps).toBe(2000)
+  })
+
+  it("rule targets report each centre's current %", async () => {
+    await as('admin@deskdusk.test')
+    const bright = (await admin.listRuleTargets()).find((t) => t.orgName === 'Bright Tuition')!
+    expect(bright.centreShareBps).toBe(2000)
+    await admin.addAgreement({ orgId: bright.orgId, teacherUserId: null, classId: null, shareBps: 1750, effectiveFrom: sgToday() })
+    expect((await admin.listRuleTargets()).find((t) => t.orgName === 'Bright Tuition')!.centreShareBps).toBe(1750)
   })
 
   it('closes the previous rule the day before; only upcoming rules can be removed', async () => {

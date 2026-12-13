@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useAvailability, useBookClassSession, useCreateBooking, useMyClasses, useMyWallet, useQuote, useRoomRates, useRooms, useSeats } from '../../api/hooks'
+import { useAvailability, useBookClassSession, useCreateBooking, useMyClasses, useQuote, useRoomRates, useRooms, useSeats } from '../../api/hooks'
+import { PayFromPicker, usePayFrom } from '../../components/PayFrom'
 import { BookingCard } from '../../components/BookingCard'
 import { Icon } from '../../components/icons'
 import { Money } from '../../components/Money'
@@ -61,7 +62,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
   const audience: OrgType = ctx.orgType ?? 'company'
   const rooms = useRooms()
   const rates = useRoomRates()
-  const wallet = useMyWallet()
+  const payWith = usePayFrom()
   const create = useCreateBooking()
   const bookSession = useBookClassSession()
   const classes = useMyClasses(ctx.orgId ?? '', forClass)
@@ -126,7 +127,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
             : null
       : null
   const quote = useQuote(req)
-  const balance = wallet.data?.balanceCents ?? 0
+  const balance = payWith.balanceCents
   const short = quote.data ? quote.data.priceCents > balance : false
 
   /** Steps are numbered from 1; class mode adds a "Which class?" step first. */
@@ -134,7 +135,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
   const resetSeats = () => setSeatIds([])
   const confirm = async () => {
     if (!req) return
-    const b = forClass && cls ? (await bookSession.mutateAsync({ ...req, classId: cls.id })).booking : await create.mutateAsync(req)
+    const b = forClass && cls ? (await bookSession.mutateAsync({ ...req, classId: cls.id })).booking : await create.mutateAsync({ ...req, payFrom: payWith.payFrom })
     setBooked(b)
     // start fresh for the next booking (this room is now taken at that time)
     setRoomId(null)
@@ -334,15 +335,16 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
                   <Money cents={quote.data.priceCents} />
                 </div>
                 <div className="flex justify-between text-slate-500">
-                  <span>Wallet balance</span>
+                  <span>{payWith.payFrom === 'company' ? 'Company wallet balance' : 'Wallet balance'}</span>
                   <Money cents={balance} />
                 </div>
               </div>
+              <PayFromPicker pay={payWith} />
               {short && (
                 <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                   You need <Money cents={quote.data.priceCents - balance} className="font-bold" /> more.{' '}
                   <Link to={`${base}/topup`} className="font-bold underline">
-                    Top up your wallet
+                    Top up {payWith.walletLabel}
                   </Link>
                 </div>
               )}
@@ -536,7 +538,7 @@ function BookedSheet({ booking, onClose }: { booking: BookingView | null; onClos
         <div className="space-y-4">
           <BookingCard b={booking} />
           <p className="text-sm text-slate-500">
-            Paid {formatCents(booking.priceCents)} from your wallet. Need to cancel? Send a request from My bookings.
+            Paid {formatCents(booking.priceCents)} from {booking.paidFrom === 'company' ? `the ${booking.orgName} company wallet` : 'your wallet'}. Need to cancel? Send a request from My bookings.
           </p>
           <div className="grid gap-2">
             <Link to={`${base}/bookings`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-700">

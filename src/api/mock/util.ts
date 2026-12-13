@@ -113,6 +113,19 @@ export function postTxn(
   return txn
 }
 
+/**
+ * The wallet that pays for a booking or pantry order. Everyone can pay from their own wallet;
+ * only a manager of the company may pay from the company wallet.
+ */
+export function payingWallet(d: MockDb, userId: UUID, orgId: UUID | null | undefined, payFrom: 'own' | 'company' = 'own') {
+  if (payFrom !== 'company') return userWallet(d, userId)
+  if (!orgId) throw new ApiError('Pick the company to pay for.', 422)
+  requireMembership(d, userId, orgId, ['manager'])
+  const w = d.wallets.find((x) => x.orgId === orgId)
+  if (!w) throw new ApiError('This company has no wallet yet.', 404, 'not_found')
+  return w
+}
+
 export function requireAdmin(d: MockDb) {
   const user = requireUser(d)
   if (!user.isPlatformAdmin) throw new ApiError('Only DeskDusk staff can do that.', 403, 'forbidden')

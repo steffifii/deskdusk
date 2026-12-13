@@ -48,6 +48,14 @@ On the login screen, tap a person to log straight in. No password is needed.
 
 Test cards on the mock checkout: `4242 4242 4242 4242` succeeds and `4000 0000 0000 0002` is declined.
 
+## Put it on Netlify (drag and drop)
+
+1. `npm run build`
+2. Drag the **`dist`** folder onto https://app.netlify.com/drop (or Sites → Add new site → Deploy manually).
+
+`public/_redirects` (copied into `dist`) sends every path to `index.html`, so links and refreshes on pages like
+`/manager/team` work. Demo data lives in each visitor's browser (localStorage), so everyone gets their own copy.
+
 ## Install on iPhone (PWA)
 
 The app is a Progressive Web App: it has a manifest, home-screen icons and a service worker, so it opens

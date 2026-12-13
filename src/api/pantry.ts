@@ -1,6 +1,7 @@
 // Pantry. Real backend: GET /pantry/items, POST /pantry/orders
 import type { Cents, PantryItem, PantryOrder, UUID } from '../types'
-import { ApiError, endpoint, nowIso, postTxn, requireUser, userWallet, uuid } from './mock/util'
+import type { PantryOrderRequest } from '../types/api'
+import { ApiError, endpoint, nowIso, payingWallet, postTxn, requireUser, uuid } from './mock/util'
 
 export function listPantryItems(): Promise<PantryItem[]> {
   return endpoint((d) => {
@@ -14,10 +15,11 @@ export interface CartLine {
   qty: number
 }
 
-export function placePantryOrder(lines: CartLine[]): Promise<{ order: PantryOrder; balanceCents: Cents }> {
+/** Pays from your own wallet, or (managers) the company wallet. balanceCents is that wallet's new balance. */
+export function placePantryOrder(req: PantryOrderRequest): Promise<{ order: PantryOrder; balanceCents: Cents }> {
   return endpoint((d) => {
     const user = requireUser(d)
-    const wanted = lines.filter((l) => l.qty > 0)
+    const wanted = req.lines.filter((l) => l.qty > 0)
     if (wanted.length === 0) throw new ApiError('Your cart is empty.', 422)
 
     const priced = wanted.map((l) => {
@@ -34,7 +36,7 @@ export function placePantryOrder(lines: CartLine[]): Promise<{ order: PantryOrde
       return { item, qty: l.qty }
     })
     const total = priced.reduce((n, { item, qty }) => n + item.priceCents * qty, 0)
-    const wallet = userWallet(d, user.id)
+    const wallet = payingWallet(d, user.id, req.orgId, req.payFrom)
     const id = uuid()
     const txn = postTxn(d, {
       walletId: wallet.id,

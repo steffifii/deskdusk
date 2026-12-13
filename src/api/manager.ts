@@ -6,7 +6,7 @@ import { sgToday } from '../lib/time'
 import type { MockDb } from './mock/db'
 import { monthOf } from './mock/revenue'
 import { ApiError, endpoint, requireMembership, requireUser, userWallet } from './mock/util'
-import { orgBookingView } from './mock/views'
+import { orgBookingView, transactionView } from './mock/views'
 
 function teamOf(d: MockDb, orgId: UUID) {
   const user = requireUser(d)
@@ -25,15 +25,20 @@ function spendingFor(d: MockDb, userId: UUID, orgId: UUID, month: string): Spend
   let bookingsCents = 0
   let pantryCents = 0
   let refundsCents = 0
+  let companyWalletCents = 0
   for (const t of d.walletTransactions) {
     if (monthOf(t.createdAt) !== month) continue
     if (t.walletId !== wallet.id && t.walletId !== companyWalletId) continue
     const booking = t.referenceType === 'booking' ? d.bookings.find((b) => b.id === t.referenceId) : null
-    // company wallet: only what this person booked
-    if (t.walletId === companyWalletId && booking?.bookedByUserId !== userId) continue
-    if (t.txnType === 'room_booking' && booking?.orgId === orgId) bookingsCents += -t.amountCents
-    if (t.txnType === 'pantry_purchase') pantryCents += -t.amountCents
-    if (t.txnType === 'refund' && booking?.orgId === orgId) refundsCents += t.amountCents
+    const order = t.referenceType === 'pantry_order' ? d.pantryOrders.find((o) => o.id === t.referenceId) : null
+    const fromCompany = t.walletId === companyWalletId
+    // company wallet: only what this person spent
+    if (fromCompany && (booking?.bookedByUserId ?? order?.userId) !== userId) continue
+    let spent = 0
+    if (t.txnType === 'room_booking' && booking?.orgId === orgId) bookingsCents += (spent = -t.amountCents)
+    if (t.txnType === 'pantry_purchase') pantryCents += (spent = -t.amountCents)
+    if (t.txnType === 'refund' && booking?.orgId === orgId) refundsCents += -(spent = -t.amountCents)
+    if (fromCompany) companyWalletCents += spent
   }
   return {
     userId,
@@ -42,6 +47,7 @@ function spendingFor(d: MockDb, userId: UUID, orgId: UUID, month: string): Spend
     pantryCents,
     refundsCents,
     totalCents: bookingsCents + pantryCents - refundsCents,
+    companyWalletCents,
   }
 }
 
@@ -79,6 +85,7 @@ export function getTeamSpending(orgId: UUID, month: string = sgToday().slice(0, 
       pantryCents: sum('pantryCents'),
       refundsCents: sum('refundsCents'),
       totalCents: sum('totalCents'),
+      companyWalletCents: sum('companyWalletCents'),
       byMember: lines.map((l) => (l.userId === user.id ? { ...l, fullName: `${l.fullName} (you)` } : l)),
     }
   })
@@ -98,7 +105,7 @@ export function listTeamBookings(orgId: UUID): Promise<OrgBookingView[]> {
 
 export function getCompanyWallet(orgId: UUID): Promise<CompanyWalletView> {
   return endpoint((d) => {
-    teamOf(d, orgId)
+    const { user } = teamOf(d, orgId)
     const wallet = d.wallets.find((w) => w.orgId === orgId)
     if (!wallet) throw new ApiError('This company has no wallet yet.', 404, 'not_found')
     return {
@@ -107,7 +114,8 @@ export function getCompanyWallet(orgId: UUID): Promise<CompanyWalletView> {
       balanceCents: wallet.balanceCents,
       transactions: d.walletTransactions
         .filter((t) => t.walletId === wallet.id)
-        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+        .map((t) => transactionView(d, t, user.id)),
     }
   })
 }

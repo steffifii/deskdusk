@@ -87,6 +87,10 @@ export default function TeamPage() {
                   )}
                 </p>
               </div>
+              <p className="mt-1 text-sm text-slate-500">
+                Paid from own wallets <Money cents={spending.data.totalCents - spending.data.companyWalletCents} /> · From company wallet{' '}
+                <Money cents={spending.data.companyWalletCents} />
+              </p>
               <ul className="mt-4 space-y-3">
                 {spending.data.byMember.map((m) => (
                   <li key={m.userId}>
@@ -94,6 +98,11 @@ export default function TeamPage() {
                       <span className="font-semibold">{m.fullName}</span>
                       <Money cents={m.totalCents} className="font-semibold" />
                     </div>
+                    {m.companyWalletCents !== 0 && (
+                      <p className="text-xs text-slate-500">
+                        <Money cents={m.totalCents - m.companyWalletCents} /> own wallet · <Money cents={m.companyWalletCents} /> company wallet
+                      </p>
+                    )}
                     <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-100" title={`Rooms and pantry for ${m.fullName}`}>
                       <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(0, (m.totalCents / maxTotal) * 100)}%` }} />
                     </div>

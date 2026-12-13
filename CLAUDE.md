@@ -60,6 +60,9 @@ dusky orange/purple for the tuition side (`data-side="dusk"`). Use the `brand-*`
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.
 2. ✅ Manager, teacher, student, centre admin, platform admin dashboards; PWA; Capacitor Android; README.
+   Then: managers can pay from "my wallet / company wallet" (bookings + pantry; components/PayFrom.tsx);
+   the revenue rule form starts at the centre's current %. Netlify deploy = upload dist/ (public/_redirects).
+3. ⏸ Spring Boot + PostgreSQL backend — postponed by the user (2026-12-13). Don't start it until asked.
 
 ## Where things live
 - One API module per area: src/api/{auth,wallets,rooms,bookings,pantry,manager,teacher,student,centre,admin}.ts

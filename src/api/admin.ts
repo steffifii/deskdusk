@@ -9,6 +9,7 @@ import type {
   RefundRequestView,
   RevenueMonthRow,
   RoomAdminView,
+  RuleTargets,
   TopupView,
 } from '../types/api'
 import { addDays, sgTimestamp, sgToday, timeToMinutes } from '../lib/time'
@@ -130,13 +131,6 @@ export function agreementView(d: MockDb, a: RevenueShareAgreement): AgreementVie
   }
 }
 
-export interface RuleTargets {
-  orgId: UUID
-  orgName: string
-  teachers: { userId: UUID; fullName: string }[]
-  classes: { id: UUID; name: string; teacherName: string; currentShareBps: number | null }[]
-}
-
 export function listRuleTargets(): Promise<RuleTargets[]> {
   return endpoint((d) => {
     requireAdmin(d)
@@ -146,6 +140,7 @@ export function listRuleTargets(): Promise<RuleTargets[]> {
       .map((o) => ({
         orgId: o.id,
         orgName: o.name,
+        centreShareBps: centreRuleOn(d, o.id, sgToday())?.shareBps ?? null,
         teachers: d.orgMemberships
           .filter((m) => m.orgId === o.id && m.roleId === teacherRole && m.isActive)
           .map((m) => ({ userId: m.userId, fullName: userName(d, m.userId) })),
@@ -154,6 +149,15 @@ export function listRuleTargets(): Promise<RuleTargets[]> {
           .map((c) => ({ id: c.id, name: c.name, teacherName: userName(d, c.teacherUserId), currentShareBps: resolveAgreement(d, c, sgToday())?.shareBps ?? null })),
       }))
   })
+}
+
+/** The centre-wide default rule in effect on a date. */
+function centreRuleOn(d: MockDb, orgId: UUID, date: string) {
+  return (
+    d.revenueShareAgreements
+      .filter((a) => a.orgId === orgId && !a.classId && !a.teacherUserId && a.effectiveFrom <= date && (a.effectiveTo === null || a.effectiveTo >= date))
+      .sort((a, b) => b.effectiveFrom.localeCompare(a.effectiveFrom))[0] ?? null
+  )
 }
 
 export function listAgreements(): Promise<AgreementView[]> {

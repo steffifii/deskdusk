@@ -1,6 +1,6 @@
 // Builds the view objects endpoints return (joins across mock tables).
-import type { Booking, Class, ClassSession, UUID } from '../../types'
-import type { BookingView, ClassView, OrgBookingView, SessionView } from '../../types/api'
+import type { Booking, Class, ClassSession, UUID, WalletTransaction } from '../../types'
+import type { BookingView, ClassView, OrgBookingView, SessionView, TransactionView } from '../../types/api'
 import { sgToday } from '../../lib/time'
 import type { MockDb } from './db'
 import { isActiveBooking } from './rules'
@@ -30,6 +30,18 @@ export function bookingView(d: MockDb, b: Booking): BookingView {
     orgType: d.organisations.find((o) => o.id === b.orgId)?.orgType ?? 'company',
     seatLabels,
     refundRequest,
+    paidFrom: d.wallets.find((w) => w.id === b.paidFromWalletId)?.orgId ? 'company' : 'own',
+  }
+}
+
+/** Ledger row + which wallet it belongs to, seen by `viewerId`. */
+export function transactionView(d: MockDb, t: WalletTransaction, viewerId: UUID): TransactionView {
+  const w = d.wallets.find((x) => x.id === t.walletId)
+  return {
+    ...t,
+    walletName: w?.orgId ? `${orgName(d, w.orgId)} company wallet` : w?.userId === viewerId ? 'My wallet' : `${userName(d, w?.userId ?? null)}'s wallet`,
+    ownWallet: w?.userId === viewerId,
+    byName: w?.orgId && t.createdByUserId ? userName(d, t.createdByUserId) : null,
   }
 }
 

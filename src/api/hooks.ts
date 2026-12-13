@@ -1,9 +1,8 @@
 // TanStack Query wrappers around the API layer.
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Timestamp, UUID } from '../types'
-import type { BookingRequest } from '../types/api'
+import type { BookingRequest, PantryOrderRequest } from '../types/api'
 import { admin, bookings, centre, manager, pantry, rooms, student, teacher, wallets } from './index'
-import type { CartLine } from './pantry'
 
 export const qk = {
   me: ['me'] as const,
@@ -53,7 +52,7 @@ export const usePantryItems = () => useQuery({ queryKey: qk.pantryItems, queryFn
 export const useCreateBooking = () => useDataMutation((req: BookingRequest) => bookings.createBooking(req))
 export const useRequestCancellation = () =>
   useDataMutation((v: { bookingId: UUID; reason: string }) => bookings.requestCancellation(v.bookingId, v.reason))
-export const usePlacePantryOrder = () => useDataMutation((lines: CartLine[]) => pantry.placePantryOrder(lines))
+export const usePlacePantryOrder = () => useDataMutation((req: PantryOrderRequest) => pantry.placePantryOrder(req))
 export const useCreateTopup = () => useMutation({ mutationFn: wallets.createTopup })
 export const usePayTopup = () =>
   useDataMutation((v: { topupId: UUID; cardNumber: string }) => wallets.payTopup(v.topupId, v.cardNumber))
@@ -76,7 +75,8 @@ export const useTeam = (orgId: UUID) => useQuery({ queryKey: ['manager', orgId, 
 export const useTeamSpending = (orgId: UUID, month: string) =>
   useQuery({ queryKey: ['manager', orgId, 'spending', month], queryFn: () => manager.getTeamSpending(orgId, month), placeholderData: keepPreviousData })
 export const useTeamBookings = (orgId: UUID) => useQuery({ queryKey: ['manager', orgId, 'bookings'], queryFn: () => manager.listTeamBookings(orgId) })
-export const useCompanyWallet = (orgId: UUID) => useQuery({ queryKey: ['wallet', 'company', orgId], queryFn: () => manager.getCompanyWallet(orgId) })
+export const useCompanyWallet = (orgId: UUID, enabled = true) =>
+  useQuery({ queryKey: ['wallet', 'company', orgId], queryFn: () => manager.getCompanyWallet(orgId), enabled: enabled && !!orgId })
 
 // Teacher (always per centre)
 export const useMyClasses = (orgId: UUID, enabled = true) =>

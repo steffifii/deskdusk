@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAddAgreement, useAgreements, useRemoveAgreement, useRuleTargets } from '../../api/hooks'
-import type { RuleTargets } from '../../api/admin'
+import type { RuleTargets } from '../../types/api'
 import { Badge, Button, Card, ErrorBanner, Field, InfoBanner, LoadingBlock, PageHeader, Segmented, Sheet, inputClass } from '../../components/ui'
 import { formatBps } from '../../lib/money'
 import { formatDate, sgToday } from '../../lib/time'
@@ -96,7 +96,8 @@ function AddRuleForm({ centre, onDone }: { centre: RuleTargets; onDone: () => vo
   const [level, setLevel] = useState<Level>('centre')
   const [teacherUserId, setTeacherUserId] = useState(centre.teachers[0]?.userId ?? '')
   const [classId, setClassId] = useState(centre.classes[0]?.id ?? '')
-  const [percent, setPercent] = useState('20')
+  // start at the centre's current %, not a fixed 20%
+  const [percent, setPercent] = useState(centre.centreShareBps === null ? '20' : String(centre.centreShareBps / 100))
   const [from, setFrom] = useState(sgToday())
   const pct = Number(percent)
   const valid = percent.trim() !== '' && /^\d{1,3}(\.\d{1,2})?$/.test(percent.trim()) && pct >= 0 && pct <= 100 && !!from
