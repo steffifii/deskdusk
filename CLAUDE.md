@@ -16,8 +16,8 @@ Never use Supabase, Firebase or any other hosted backend.
 ## Tech stack
 - React + TypeScript + Vite, Tailwind CSS (v4, `@tailwindcss/vite`)
 - React Router (v7, imported from `react-router`) + TanStack Query (v5)
-- PWA-ready (vite-plugin-pwa, manifest, icons) for iPhone "Add to Home Screen" — later stage
-- Capacitor for an Android APK — later stage
+- PWA (vite-plugin-pwa, manifest, icons in public/, iOS meta tags in index.html) for iPhone "Add to Home Screen"
+- Capacitor 9 Android project in android/ (app id sg.deskdusk.app). After web changes: npm run android:sync
 - Mobile-first, works well on laptop. Bottom tab bar on mobile, sidebar on laptop. Big tap targets.
 - Package manager: **npm**
 
@@ -58,8 +58,15 @@ Clean, modern, friendly. "Day to dusk" palette: daytime blue for the company sid
 dusky orange/purple for the tuition side (`data-side="dusk"`). Use the `brand-*` Tailwind colours, which follow the side.
 
 ## Build stages (user reviews after each stage — don't build ahead)
-1. ✅ Project setup, types, mock API + seed data, login, role/centre/company switcher, full Employee dashboard.
-2. Manager dashboard, then the rest (teacher, student, centre admin, platform admin), PWA, Capacitor, README.
+1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.
+2. ✅ Manager, teacher, student, centre admin, platform admin dashboards; PWA; Capacitor Android; README.
+
+## Where things live
+- One API module per area: src/api/{auth,wallets,rooms,bookings,pantry,manager,teacher,student,centre,admin}.ts
+- Shared mock logic: mock/rules.ts (booking rules + pricing), mock/bookingTx.ts (the booking transaction),
+  mock/revenue.ts (rule resolution by income date, monthly rows, settlement snapshots), mock/views.ts (joins).
+- Employee pages are reused by managers (/manager/*) and teachers (/teacher/*); BookRoomPage has a forClass mode.
+- Nav per role: navFor() in components/AppShell.tsx (mobile tab bar shows items without mobile:false, max 5).
 
 ## Commands
 - `npm install` · `npm run dev` (http://localhost:5173) · `npm run build` · `npm run typecheck`

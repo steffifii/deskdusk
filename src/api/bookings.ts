@@ -1,30 +1,13 @@
 // Bookings. Real backend: POST /bookings/quote, POST /bookings, GET /bookings/mine?orgId=,
 // POST /bookings/:id/refund-requests
-import type { Booking, RefundRequest, UUID } from '../types'
+import type { RefundRequest, UUID } from '../types'
 import type { BookingQuote, BookingRequest, BookingView } from '../types/api'
-import type { MockDb } from './mock/db'
+import { bookRoom } from './mock/bookingTx'
 import { validateAndQuote } from './mock/rules'
-import { ApiError, endpoint, nowIso, postTxn, requireMembership, requireUser, userWallet, uuid } from './mock/util'
+import { ApiError, endpoint, nowIso, requireMembership, requireUser, uuid } from './mock/util'
+import { bookingView } from './mock/views'
 
-const CAN_BOOK = ['employee', 'manager', 'teacher', 'centre_admin']
-
-function toView(d: MockDb, b: Booking): BookingView {
-  const seatLabels = d.bookingSeats
-    .filter((s) => s.bookingId === b.id)
-    .map((s) => d.seats.find((x) => x.id === s.seatId)?.label ?? '?')
-    .sort((a, z) => a.localeCompare(z, undefined, { numeric: true }))
-  const refundRequest =
-    d.refundRequests
-      .filter((r) => r.bookingId === b.id)
-      .sort((a, z) => Date.parse(z.createdAt) - Date.parse(a.createdAt))[0] ?? null
-  return {
-    ...b,
-    room: d.rooms.find((r) => r.id === b.roomId)!,
-    orgName: d.organisations.find((o) => o.id === b.orgId)?.name ?? '',
-    seatLabels,
-    refundRequest,
-  }
-}
+const CAN_BOOK = ['employee', 'manager', 'teacher']
 
 /** Price + rule check without booking anything. */
 export function quoteBooking(req: BookingRequest): Promise<BookingQuote> {
@@ -42,40 +25,7 @@ export function createBooking(req: BookingRequest): Promise<BookingView> {
   return endpoint((d) => {
     const user = requireUser(d)
     requireMembership(d, user.id, req.orgId, CAN_BOOK)
-    const quote = validateAndQuote(d, req)
-    const wallet = userWallet(d, user.id)
-    const room = d.rooms.find((r) => r.id === req.roomId)!
-    const id = uuid()
-    const txn = postTxn(d, {
-      walletId: wallet.id,
-      txnType: 'room_booking',
-      amountCents: -quote.priceCents,
-      referenceType: 'booking',
-      referenceId: id,
-      createdByUserId: user.id,
-      description: `${room.name} booking`,
-    })
-    const period = { start: req.start, end: req.end }
-    const booking: Booking = {
-      id,
-      roomId: room.id,
-      bookedByUserId: user.id,
-      orgId: req.orgId,
-      scope: req.scope,
-      seatCount: quote.seatCount,
-      period,
-      status: 'confirmed',
-      priceCents: quote.priceCents,
-      paidFromWalletId: wallet.id,
-      walletTransactionId: txn.id,
-      createdAt: nowIso(),
-      cancelledAt: null,
-    }
-    d.bookings.push(booking)
-    for (const seatId of req.scope === 'seats' ? (req.seatIds ?? []) : []) {
-      d.bookingSeats.push({ bookingId: id, seatId, period, isActive: true })
-    }
-    return toView(d, booking)
+    return bookingView(d, bookRoom(d, user, req))
   }, 500)
 }
 
@@ -87,7 +37,7 @@ export function listMyBookings(orgId: UUID): Promise<BookingView[]> {
     return d.bookings
       .filter((b) => b.bookedByUserId === user.id && b.orgId === orgId)
       .sort((a, b) => Date.parse(a.period.start) - Date.parse(b.period.start))
-      .map((b) => toView(d, b))
+      .map((b) => bookingView(d, b))
   })
 }
 

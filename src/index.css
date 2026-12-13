@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* the Android project holds a built copy of the app — don't scan it */
+@source not "../android";
 
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

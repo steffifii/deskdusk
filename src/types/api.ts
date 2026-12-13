@@ -4,15 +4,27 @@ import type {
   Booking,
   BookingScope,
   Cents,
+  Class,
+  ClassIncome,
+  ClassSession,
+  DateString,
   OrgType,
   PriceBasis,
   RefundRequest,
+  RevenueShareAgreement,
   RoleCode,
   Room,
+  RoomRate,
+  Seat,
+  SessionAttendance,
+  SettlementStatus,
+  Student,
   Timestamp,
+  TstzRange,
   User,
   UUID,
   WalletTopup,
+  WalletTransaction,
 } from './index'
 
 /** A place a user can "be": one membership, or the platform-admin console. */
@@ -101,6 +113,193 @@ export interface RoomAvailability {
 export interface BookingView extends Booking {
   room: Room
   orgName: string
+  /** company = day booking, tuition_centre = night booking */
+  orgType: OrgType
   seatLabels: string[]
   refundRequest: RefundRequest | null
+}
+
+// ---------------------------------------------------------------------
+// Stage 2 views
+// ---------------------------------------------------------------------
+
+/** A booking seen by someone other than the booker (manager, admin). */
+export interface OrgBookingView extends BookingView {
+  bookedByName: string
+}
+
+export interface TeamMemberView {
+  membershipId: UUID
+  userId: UUID
+  fullName: string
+  email: string
+  roleName: string
+  walletId: UUID
+  balanceCents: Cents
+  monthSpendCents: Cents
+}
+
+export interface SpendingLine {
+  userId: UUID
+  fullName: string
+  bookingsCents: Cents
+  pantryCents: Cents
+  refundsCents: Cents
+  totalCents: Cents
+}
+
+export interface TeamSpendingSummary {
+  month: string // YYYY-MM
+  bookingsCents: Cents
+  pantryCents: Cents
+  refundsCents: Cents
+  totalCents: Cents
+  byMember: SpendingLine[]
+}
+
+export interface CompanyWalletView {
+  walletId: UUID
+  orgName: string
+  balanceCents: Cents
+  transactions: WalletTransaction[]
+}
+
+export interface ClassView extends Class {
+  teacherName: string
+  orgName: string
+  students: Student[]
+  upcomingSessionCount: number
+  nextSession: { period: TstzRange; roomName: string } | null
+  /** % that applies to income reported today (class > teacher > centre rule) */
+  currentShareBps: number | null
+}
+
+export interface SessionView {
+  session: ClassSession
+  classId: UUID
+  className: string
+  classFormat: Class['classFormat']
+  booking: BookingView
+  students: Student[]
+  attendance: SessionAttendance[]
+}
+
+export interface IncomeView extends ClassIncome {
+  className: string
+  studentName: string | null
+}
+
+/** Revenue share for one class in one month. */
+export interface RevenueMonthRow {
+  month: string // YYYY-MM
+  classId: UUID
+  className: string
+  teacherName: string
+  orgId: UUID
+  orgName: string
+  grossIncomeCents: Cents
+  /** null when the % changed part-way through the month */
+  shareBps: number | null
+  shareAmountCents: Cents
+  /** open = month still running; unsettled = month over, no settlement yet */
+  status: 'open' | 'unsettled' | SettlementStatus
+  settlementId: UUID | null
+}
+
+export interface AgreementView extends RevenueShareAgreement {
+  orgName: string
+  level: 'centre' | 'teacher' | 'class'
+  teacherName: string | null
+  className: string | null
+  /** today falls inside effectiveFrom..effectiveTo */
+  isCurrent: boolean
+}
+
+export interface StudentSessionView {
+  sessionId: UUID
+  classId: UUID
+  className: string
+  subject: string | null
+  teacherName: string
+  roomName: string
+  period: TstzRange
+  status: ClassSession['status']
+  /** only the student's own attendance */
+  present: boolean | null
+}
+
+export interface StudentClassView {
+  classId: UUID
+  className: string
+  subject: string | null
+  classFormat: Class['classFormat']
+  teacherName: string
+  classmates: number
+  nextSession: StudentSessionView | null
+}
+
+export interface StudentTimetable {
+  student: Student
+  classes: StudentClassView[]
+  sessions: StudentSessionView[]
+}
+
+export interface CentreTeacherView {
+  userId: UUID
+  fullName: string
+  email: string
+  phone: string | null
+  classCount: number
+  studentCount: number
+  monthIncomeCents: Cents
+}
+
+export interface CentreStudentView extends Student {
+  classNames: string[]
+}
+
+export interface CentreOverview {
+  orgName: string
+  teachers: CentreTeacherView[]
+  classes: ClassView[]
+  students: CentreStudentView[]
+  revenue: RevenueMonthRow[]
+  rules: AgreementView[]
+}
+
+export interface RefundRequestView extends RefundRequest {
+  booking: OrgBookingView
+  requestedByName: string
+  decidedByName: string | null
+}
+
+export interface TopupView extends WalletTopup {
+  paidByName: string
+  walletOwnerName: string
+}
+
+export interface RoomAdminView extends Room {
+  seats: Seat[]
+  rates: RoomRate[]
+}
+
+export interface AdminOverview {
+  pendingRefunds: number
+  bookingsToday: number
+  topupsThisMonthCents: Cents
+  unsettledShareCents: Cents
+  lowStockItems: number
+}
+
+export type RefundDecision =
+  | { action: 'approve_full' }
+  | { action: 'approve_partial'; amountCents: Cents }
+  | { action: 'reject' }
+
+export interface NewAgreement {
+  orgId: UUID
+  teacherUserId: UUID | null
+  classId: UUID | null
+  shareBps: number
+  effectiveFrom: DateString
 }

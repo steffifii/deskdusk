@@ -32,7 +32,7 @@ export default function MyBookingsPage() {
         onChange={setTab}
         options={[
           { value: 'upcoming', label: `Upcoming (${upcoming.length})` },
-          { value: 'past', label: `Past (${past.length})` },
+          { value: 'past', label: `Past & cancelled (${past.length})` },
         ]}
       />
       <div className="mt-4 space-y-3">

@@ -1,6 +1,6 @@
 // Renders the real app and clicks through login, switching and logout for every
 // demo account in ONE continuous session — no page reloads — so the UI must update by itself.
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -34,7 +34,7 @@ async function switchTo(orgName: string, route: string) {
   fireEvent.click(screen.getAllByRole('button', { name: /switch role, company or centre/i })[0])
   const sheet = await screen.findByRole('dialog', undefined, WAIT)
   fireEvent.click(within(sheet).getByRole('button', { name: new RegExp(`^${orgName}`) }))
-  await screen.findByText(orgName, { selector: 'main p' }, WAIT)
+  await waitFor(() => expect(screen.getByTestId('active-org').textContent).toBe(orgName), WAIT)
   expect(path()).toBe(route)
 }
 
@@ -62,10 +62,10 @@ describe('session updates without a page refresh', () => {
 
   const single: Record<string, { route: string; shows: RegExp }> = {
     'Ali Rahman': { route: '/employee/home', shows: /Good (morning|afternoon|evening), Ali/ },
-    'Lina Ong': { route: '/teacher/home', shows: /Hi Lina — Teacher dashboard/ },
-    'Zoe Chen': { route: '/student/home', shows: /Hi Zoe — Student dashboard/ },
-    'Grace Ho': { route: '/centre/home', shows: /Hi Grace — Centre admin dashboard/ },
-    'Sam Lee': { route: '/admin/home', shows: /Hi Sam — Platform admin dashboard/ },
+    'Lina Ong': { route: '/teacher/home', shows: /Good (morning|afternoon|evening), Lina/ },
+    'Zoe Chen': { route: '/student/home', shows: /Good (morning|afternoon|evening), Zoe/ },
+    'Grace Ho': { route: '/centre/home', shows: /Good (morning|afternoon|evening), Grace/ },
+    'Sam Lee': { route: '/admin/home', shows: /Good (morning|afternoon|evening), Sam/ },
   }
   const multi: Record<string, { first: string; second: string; route: string }> = {
     'Mei Tan': { first: 'Acme', second: 'Beta Co', route: '/manager/home' },
@@ -86,7 +86,7 @@ describe('session updates without a page refresh', () => {
         await screen.findByText(/where are you working today/i, undefined, WAIT)
         fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${m.first}`) }))
         await waitForPath(m.route)
-        await screen.findByText(m.first, { selector: 'main p' }, WAIT)
+        await waitFor(() => expect(screen.getByTestId('active-org').textContent).toBe(m.first), WAIT)
         // switch both ways, instantly
         await switchTo(m.second, m.route)
         await switchTo(m.first, m.route)
@@ -98,12 +98,12 @@ describe('session updates without a page refresh', () => {
   it('remembers the last place used: Mei goes straight back to Acme next time', async () => {
     await clickDemo('Mei Tan')
     await waitForPath('/manager/home')
-    await screen.findByText('Acme', { selector: 'main p' }, WAIT)
+    await waitFor(() => expect(screen.getByTestId('active-org').textContent).toBe('Acme'), WAIT)
     await switchTo('Beta Co', '/manager/home')
     await logout()
     await clickDemo('Mei Tan')
     await waitForPath('/manager/home')
-    await screen.findByText('Beta Co', { selector: 'main p' }, WAIT)
+    await waitFor(() => expect(screen.getByTestId('active-org').textContent).toBe('Beta Co'), WAIT)
     await logout()
   })
 

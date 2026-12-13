@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Timestamp, UUID } from '../types'
 import type { BookingRequest } from '../types/api'
-import { bookings, pantry, rooms, wallets } from './index'
+import { admin, bookings, centre, manager, pantry, rooms, student, teacher, wallets } from './index'
 import type { CartLine } from './pantry'
 
 export const qk = {
@@ -50,45 +50,75 @@ export const useMyBookings = (orgId: UUID) =>
 
 export const usePantryItems = () => useQuery({ queryKey: qk.pantryItems, queryFn: pantry.listPantryItems })
 
-export function useCreateBooking() {
+export const useCreateBooking = () => useDataMutation((req: BookingRequest) => bookings.createBooking(req))
+export const useRequestCancellation = () =>
+  useDataMutation((v: { bookingId: UUID; reason: string }) => bookings.requestCancellation(v.bookingId, v.reason))
+export const usePlacePantryOrder = () => useDataMutation((lines: CartLine[]) => pantry.placePantryOrder(lines))
+export const useCreateTopup = () => useMutation({ mutationFn: wallets.createTopup })
+export const usePayTopup = () =>
+  useDataMutation((v: { topupId: UUID; cardNumber: string }) => wallets.payTopup(v.topupId, v.cardNumber))
+
+/**
+ * Mutation that refreshes all data (except the session) when it settles.
+ * Data in this app is small and heavily cross-linked (a refund touches bookings,
+ * wallets, sessions and revenue), so refreshing everything keeps every screen right.
+ */
+function useDataMutation<TVars, TResult>(fn: (v: TVars) => Promise<TResult>) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (req: BookingRequest) => bookings.createBooking(req),
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['bookings'] })
-      qc.invalidateQueries({ queryKey: ['rooms'] })
-      qc.invalidateQueries({ queryKey: ['wallet'] })
-    },
+    mutationFn: fn,
+    onSettled: () => qc.invalidateQueries({ predicate: (q) => q.queryKey[0] !== qk.me[0] }),
   })
 }
 
-export function useRequestCancellation() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (v: { bookingId: UUID; reason: string }) => bookings.requestCancellation(v.bookingId, v.reason),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['bookings'] }),
-  })
-}
+// Manager
+export const useTeam = (orgId: UUID) => useQuery({ queryKey: ['manager', orgId, 'team'], queryFn: () => manager.listTeam(orgId) })
+export const useTeamSpending = (orgId: UUID, month: string) =>
+  useQuery({ queryKey: ['manager', orgId, 'spending', month], queryFn: () => manager.getTeamSpending(orgId, month), placeholderData: keepPreviousData })
+export const useTeamBookings = (orgId: UUID) => useQuery({ queryKey: ['manager', orgId, 'bookings'], queryFn: () => manager.listTeamBookings(orgId) })
+export const useCompanyWallet = (orgId: UUID) => useQuery({ queryKey: ['wallet', 'company', orgId], queryFn: () => manager.getCompanyWallet(orgId) })
 
-export function usePlacePantryOrder() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (lines: CartLine[]) => pantry.placePantryOrder(lines),
-    onSettled: () => {
-      qc.invalidateQueries({ queryKey: ['pantry'] })
-      qc.invalidateQueries({ queryKey: ['wallet'] })
-    },
-  })
-}
+// Teacher (always per centre)
+export const useMyClasses = (orgId: UUID, enabled = true) =>
+  useQuery({ queryKey: ['teacher', orgId, 'classes'], queryFn: () => teacher.listMyClasses(orgId), enabled })
+export const useMySessions = (orgId: UUID) => useQuery({ queryKey: ['teacher', orgId, 'sessions'], queryFn: () => teacher.listMySessions(orgId) })
+export const useMyIncome = (orgId: UUID) => useQuery({ queryKey: ['teacher', orgId, 'income'], queryFn: () => teacher.listMyIncome(orgId) })
+export const useMyRevenueShare = (orgId: UUID) => useQuery({ queryKey: ['teacher', orgId, 'revenue'], queryFn: () => teacher.getMyRevenueShare(orgId) })
+export const useBookClassSession = () => useDataMutation(teacher.bookClassSession)
+export const useSaveAttendance = () =>
+  useDataMutation((v: { orgId: UUID; sessionId: UUID; entries: { studentId: UUID; present: boolean }[] }) => teacher.saveAttendance(v.orgId, v.sessionId, v.entries))
+export const useReportIncome = () => useDataMutation(teacher.reportIncome)
 
-export function useCreateTopup() {
-  return useMutation({ mutationFn: wallets.createTopup })
-}
+// Student
+export const useTimetable = (orgId: UUID) => useQuery({ queryKey: ['student', orgId, 'timetable'], queryFn: () => student.getMyTimetable(orgId) })
 
-export function usePayTopup() {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: (v: { topupId: UUID; cardNumber: string }) => wallets.payTopup(v.topupId, v.cardNumber),
-    onSettled: () => qc.invalidateQueries({ queryKey: ['wallet'] }),
-  })
-}
+// Centre admin
+export const useCentreOverview = (orgId: UUID) => useQuery({ queryKey: ['centre', orgId], queryFn: () => centre.getCentreOverview(orgId) })
+
+// Platform admin
+export const useAdminOverview = () => useQuery({ queryKey: ['admin', 'overview'], queryFn: admin.getOverview })
+export const useRefundRequests = () => useQuery({ queryKey: ['admin', 'refunds'], queryFn: admin.listRefundRequests })
+export const useDecideRefund = () => useDataMutation((v: { id: UUID; decision: Parameters<typeof admin.decideRefund>[1] }) => admin.decideRefund(v.id, v.decision))
+export const useAgreements = () => useQuery({ queryKey: ['admin', 'agreements'], queryFn: admin.listAgreements })
+export const useRuleTargets = () => useQuery({ queryKey: ['admin', 'rule-targets'], queryFn: admin.listRuleTargets })
+export const useAddAgreement = () => useDataMutation(admin.addAgreement)
+export const useRemoveAgreement = () => useDataMutation(admin.removeAgreement)
+export const useRevenueRows = () => useQuery({ queryKey: ['admin', 'revenue'], queryFn: admin.listRevenueRows })
+export const useCreateSettlements = () => useDataMutation(admin.createSettlements)
+export const useSetSettlementStatus = () =>
+  useDataMutation((v: { id: UUID; status: 'invoiced' | 'paid' }) => admin.setSettlementStatus(v.id, v.status))
+export const useBookingsOn = (date: string) =>
+  useQuery({ queryKey: ['admin', 'calendar', date], queryFn: () => admin.listBookingsOn(date), placeholderData: keepPreviousData })
+export const useTopups = () => useQuery({ queryKey: ['admin', 'topups'], queryFn: admin.listTopups })
+export const useRoomsAdmin = () => useQuery({ queryKey: ['admin', 'rooms'], queryFn: admin.listRoomsAdmin })
+export const useUpdateRoom = () =>
+  useDataMutation((v: { id: UUID; patch: Parameters<typeof admin.updateRoom>[1] }) => admin.updateRoom(v.id, v.patch))
+export const useAddSeat = () => useDataMutation(admin.addSeat)
+export const useSetSeatActive = () => useDataMutation((v: { seatId: UUID; isActive: boolean }) => admin.setSeatActive(v.seatId, v.isActive))
+export const useUpdateRate = () =>
+  useDataMutation((v: { id: UUID; patch: Parameters<typeof admin.updateRate>[1] }) => admin.updateRate(v.id, v.patch))
+export const useCreateRoom = () => useDataMutation(admin.createRoom)
+export const usePantryAdmin = () => useQuery({ queryKey: ['admin', 'pantry'], queryFn: admin.listPantryAdmin })
+export const useUpdatePantryItem = () =>
+  useDataMutation((v: { id: UUID; patch: Parameters<typeof admin.updatePantryItem>[1] }) => admin.updatePantryItem(v.id, v.patch))
+export const useCreatePantryItem = () => useDataMutation(admin.createPantryItem)

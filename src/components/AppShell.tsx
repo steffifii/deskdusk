@@ -9,20 +9,51 @@ interface NavItem {
   to: string
   label: string
   icon: IconName
+  /** false = sidebar only (laptop); the mobile tab bar holds at most 5 items */
+  mobile?: boolean
 }
 
 function navFor(ctx: AppContextOption): NavItem[] {
-  const base = basePath(ctx)
-  if (ctx.roleCode === 'employee') {
-    return [
-      { to: `${base}/home`, label: 'Home', icon: 'home' },
-      { to: `${base}/book`, label: 'Book', icon: 'calendarPlus' },
-      { to: `${base}/bookings`, label: 'Bookings', icon: 'list' },
-      { to: `${base}/pantry`, label: 'Pantry', icon: 'coffee' },
-      { to: `${base}/wallet`, label: 'Wallet', icon: 'wallet' },
-    ]
+  const b = basePath(ctx)
+  const item = (path: string, label: string, icon: IconName, mobile = true): NavItem => ({ to: `${b}/${path}`, label, icon, mobile })
+  switch (ctx.roleCode) {
+    case 'employee':
+      return [item('home', 'Home', 'home'), item('book', 'Book', 'calendarPlus'), item('bookings', 'Bookings', 'list'), item('pantry', 'Pantry', 'coffee'), item('wallet', 'Wallet', 'wallet')]
+    case 'manager':
+      return [
+        item('home', 'Home', 'home'),
+        item('book', 'Book', 'calendarPlus'),
+        item('bookings', 'Bookings', 'list'),
+        item('team', 'Team', 'users'),
+        item('wallet', 'Wallet', 'wallet'),
+        item('pantry', 'Pantry', 'coffee', false),
+        item('company', 'Company wallet', 'building', false),
+      ]
+    case 'teacher':
+      return [
+        item('home', 'Home', 'home'),
+        item('classes', 'Classes', 'book'),
+        item('book', 'Book room', 'calendarPlus'),
+        item('income', 'Income', 'cash'),
+        item('wallet', 'Wallet', 'wallet'),
+        item('bookings', 'Room bookings', 'list', false),
+      ]
+    case 'student':
+      return [item('home', 'Timetable', 'calendar'), item('classes', 'My classes', 'book')]
+    case 'centre_admin':
+      return [item('home', 'Overview', 'home'), item('teachers', 'Teachers', 'user'), item('classes', 'Classes', 'book'), item('students', 'Students', 'users')]
+    case 'platform_admin':
+      return [
+        item('home', 'Home', 'home'),
+        item('calendar', 'Calendar', 'calendar'),
+        item('refunds', 'Refunds', 'refresh'),
+        item('revenue', 'Revenue share', 'chart'),
+        item('settlements', 'Settlements', 'receipt'),
+        item('rooms', 'Rooms & rates', 'grid', false),
+        item('pantry', 'Pantry stock', 'box', false),
+        item('topups', 'Top-ups', 'card', false),
+      ]
   }
-  return [{ to: ctx.dashboardRoute, label: 'Home', icon: 'home' }]
 }
 
 /** "/employee/home" -> "/employee" */
@@ -56,6 +87,7 @@ export function AppShell() {
   const { me, logout } = useSession()
   const [accountOpen, setAccountOpen] = useState(false)
   const nav = navFor(ctx)
+  const tabs = nav.filter((i) => i.mobile !== false).slice(0, 5)
   const navigate = useNavigate()
 
   const doLogout = async () => {
@@ -74,7 +106,7 @@ export function AppShell() {
         <div className="px-4">
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} />
         </div>
-        <nav className="mt-4 flex-1 space-y-1 px-3">
+        <nav className="mt-4 min-h-0 flex-1 space-y-1 overflow-y-auto px-3 pb-2">
           {nav.map((item) => (
             <NavLink
               key={item.to}
@@ -118,10 +150,10 @@ export function AppShell() {
       </main>
 
       {/* Mobile bottom tab bar */}
-      {nav.length > 1 && (
+      {tabs.length > 1 && (
         <nav className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden">
-          <div className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}>
-            {nav.map((item) => (
+          <div className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            {tabs.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}

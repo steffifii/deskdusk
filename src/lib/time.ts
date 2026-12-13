@@ -55,6 +55,7 @@ export function overlaps(a: { start: Timestamp; end: Timestamp }, b: { start: Ti
 }
 
 const dateFmt = new Intl.DateTimeFormat('en-SG', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short' })
+const dateYearFmt = new Intl.DateTimeFormat('en-SG', { timeZone: TZ, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
 const timeFmt = new Intl.DateTimeFormat('en-SG', { timeZone: TZ, hour: 'numeric', minute: '2-digit', hour12: true })
 const dateTimeFmt = new Intl.DateTimeFormat('en-SG', {
   timeZone: TZ,
@@ -65,9 +66,10 @@ const dateTimeFmt = new Intl.DateTimeFormat('en-SG', {
   hour12: true,
 })
 
-/** "Sat, 12 Dec" */
+/** "Sat, 12 Dec", with the year added when it isn't this year ("Wed, 1 Jan 2025"). */
 export function formatDate(ts: Timestamp | DateString): string {
-  return dateFmt.format(new Date(ts.length === 10 ? `${ts}T12:00:00${OFFSET}` : ts))
+  const d = new Date(ts.length === 10 ? `${ts}T12:00:00${OFFSET}` : ts)
+  return (sgParts(d).date.slice(0, 4) === sgToday().slice(0, 4) ? dateFmt : dateYearFmt).format(d)
 }
 
 /** "9:30 am" */
@@ -106,4 +108,15 @@ export function formatWallTime(t: TimeString): string {
 
 export function formatHours(hours: number): string {
   return `${hours % 1 === 0 ? hours : hours.toFixed(1)} hr${hours === 1 ? '' : 's'}`
+}
+
+/** "2026-12" -> "Dec 2026" */
+export function formatMonth(month: string): string {
+  return new Intl.DateTimeFormat('en-SG', { month: 'short', year: 'numeric', timeZone: TZ }).format(new Date(`${month}-15T12:00:00${OFFSET}`))
+}
+
+/** "2026-12" -> "2026-11" */
+export function prevMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number)
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`
 }

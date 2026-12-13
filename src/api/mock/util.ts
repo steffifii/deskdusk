@@ -112,3 +112,9 @@ export function postTxn(
   d.walletTransactions.push(txn)
   return txn
 }
+
+export function requireAdmin(d: MockDb) {
+  const user = requireUser(d)
+  if (!user.isPlatformAdmin) throw new ApiError('Only DeskDusk staff can do that.', 403, 'forbidden')
+  return user
+}

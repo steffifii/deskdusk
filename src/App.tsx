@@ -5,13 +5,35 @@ import { useSession } from './session/SessionContext'
 import type { AppContextOption } from './types/api'
 import LoginPage from './pages/LoginPage'
 import ChooseContextPage from './pages/ChooseContextPage'
-import ComingSoonPage from './pages/ComingSoonPage'
+// employee (reused by managers and teachers)
 import EmployeeHomePage from './pages/employee/HomePage'
 import BookRoomPage from './pages/employee/BookRoomPage'
 import MyBookingsPage from './pages/employee/MyBookingsPage'
 import PantryPage from './pages/employee/PantryPage'
 import WalletPage from './pages/employee/WalletPage'
 import TopUpPage from './pages/employee/TopUpPage'
+// manager
+import ManagerHomePage from './pages/manager/ManagerHomePage'
+import TeamPage from './pages/manager/TeamPage'
+import CompanyWalletPage from './pages/manager/CompanyWalletPage'
+// teacher
+import TeacherHomePage from './pages/teacher/TeacherHomePage'
+import ClassesPage from './pages/teacher/ClassesPage'
+import IncomePage from './pages/teacher/IncomePage'
+// student
+import TimetablePage from './pages/student/TimetablePage'
+import StudentClassesPage from './pages/student/StudentClassesPage'
+// centre admin
+import { CentreClassesPage, CentreHomePage, CentreStudentsPage, CentreTeachersPage } from './pages/centre/CentrePages'
+// platform admin
+import AdminHomePage from './pages/admin/AdminHomePage'
+import CalendarPage from './pages/admin/CalendarPage'
+import RefundsPage from './pages/admin/RefundsPage'
+import RevenueSettingsPage from './pages/admin/RevenueSettingsPage'
+import SettlementsPage from './pages/admin/SettlementsPage'
+import RoomsPage from './pages/admin/RoomsPage'
+import PantryAdminPage from './pages/admin/PantryAdminPage'
+import TopupsPage from './pages/admin/TopupsPage'
 
 /** Guards a role's section: must be logged in and working as that role. */
 function RoleRoute({ role }: { role: AppContextOption['roleCode'] }) {
@@ -30,13 +52,18 @@ function RootRedirect() {
   return <Navigate to={active ? active.dashboardRoute : '/choose'} replace />
 }
 
-const comingSoon: [string, AppContextOption['roleCode']][] = [
-  ['/manager', 'manager'],
-  ['/teacher', 'teacher'],
-  ['/student', 'student'],
-  ['/centre', 'centre_admin'],
-  ['/admin', 'platform_admin'],
-]
+/** Pages every company member gets (employees and managers). */
+function companyPages() {
+  return (
+    <>
+      <Route path="book" element={<BookRoomPage />} />
+      <Route path="bookings" element={<MyBookingsPage />} />
+      <Route path="pantry" element={<PantryPage />} />
+      <Route path="wallet" element={<WalletPage />} />
+      <Route path="topup" element={<TopUpPage />} />
+    </>
+  )
+}
 
 export default function App() {
   return (
@@ -47,19 +74,53 @@ export default function App() {
       <Route path="/employee" element={<RoleRoute role="employee" />}>
         <Route index element={<Navigate to="home" replace />} />
         <Route path="home" element={<EmployeeHomePage />} />
-        <Route path="book" element={<BookRoomPage />} />
+        {companyPages()}
+      </Route>
+
+      <Route path="/manager" element={<RoleRoute role="manager" />}>
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<ManagerHomePage />} />
+        <Route path="team" element={<TeamPage />} />
+        <Route path="company" element={<CompanyWalletPage />} />
+        {companyPages()}
+      </Route>
+
+      <Route path="/teacher" element={<RoleRoute role="teacher" />}>
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<TeacherHomePage />} />
+        <Route path="classes" element={<ClassesPage />} />
+        <Route path="book" element={<BookRoomPage forClass />} />
         <Route path="bookings" element={<MyBookingsPage />} />
-        <Route path="pantry" element={<PantryPage />} />
+        <Route path="income" element={<IncomePage />} />
         <Route path="wallet" element={<WalletPage />} />
         <Route path="topup" element={<TopUpPage />} />
       </Route>
 
-      {comingSoon.map(([path, role]) => (
-        <Route key={path} path={path} element={<RoleRoute role={role} />}>
-          <Route index element={<Navigate to="home" replace />} />
-          <Route path="home" element={<ComingSoonPage />} />
-        </Route>
-      ))}
+      <Route path="/student" element={<RoleRoute role="student" />}>
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<TimetablePage />} />
+        <Route path="classes" element={<StudentClassesPage />} />
+      </Route>
+
+      <Route path="/centre" element={<RoleRoute role="centre_admin" />}>
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<CentreHomePage />} />
+        <Route path="teachers" element={<CentreTeachersPage />} />
+        <Route path="classes" element={<CentreClassesPage />} />
+        <Route path="students" element={<CentreStudentsPage />} />
+      </Route>
+
+      <Route path="/admin" element={<RoleRoute role="platform_admin" />}>
+        <Route index element={<Navigate to="home" replace />} />
+        <Route path="home" element={<AdminHomePage />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="refunds" element={<RefundsPage />} />
+        <Route path="revenue" element={<RevenueSettingsPage />} />
+        <Route path="settlements" element={<SettlementsPage />} />
+        <Route path="rooms" element={<RoomsPage />} />
+        <Route path="pantry" element={<PantryAdminPage />} />
+        <Route path="topups" element={<TopupsPage />} />
+      </Route>
 
       <Route path="*" element={<RootRedirect />} />
     </Routes>

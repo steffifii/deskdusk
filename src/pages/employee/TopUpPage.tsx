@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { useCreateTopup, usePayTopup, useTopupTargets } from '../../api/hooks'
 import { DECLINE_CARD, TOPUP_MAX_CENTS, TOPUP_MIN_CENTS } from '../../api/wallets'
 import { Icon } from '../../components/icons'
@@ -26,7 +26,8 @@ export default function TopUpPage() {
   const targets = useTopupTargets(ctx.orgId!)
   const createTopup = useCreateTopup()
 
-  const [walletId, setWalletId] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const [walletId, setWalletId] = useState<string | null>(params.get('wallet'))
   const [preset, setPreset] = useState<number | 'custom'>(2000)
   const [custom, setCustom] = useState('')
   const [topup, setTopup] = useState<WalletTopup | null>(null)
@@ -93,7 +94,7 @@ export default function TopUpPage() {
             <div className="grid grid-cols-4 gap-2">
               {PRESETS.map((p) => (
                 <AmountChip key={p} selected={preset === p} onClick={() => setPreset(p)}>
-                  {formatCents(p).replace('.00', '')}
+                  {formatCents(p)}
                 </AmountChip>
               ))}
               <AmountChip selected={preset === 'custom'} onClick={() => setPreset('custom')}>

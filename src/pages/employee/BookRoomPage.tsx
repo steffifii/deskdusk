@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useAvailability, useCreateBooking, useMyWallet, useQuote, useRoomRates, useRooms, useSeats } from '../../api/hooks'
+import { useAvailability, useBookClassSession, useCreateBooking, useMyClasses, useMyWallet, useQuote, useRoomRates, useRooms, useSeats } from '../../api/hooks'
 import { BookingCard } from '../../components/BookingCard'
 import { Icon } from '../../components/icons'
 import { Money } from '../../components/Money'
@@ -55,13 +55,18 @@ function startSlots(win: { start: number; end: number } | null, date: string): n
   return slots
 }
 
-export default function BookRoomPage() {
+/** forClass: teachers book a room for one of their classes (creates a class session). */
+export default function BookRoomPage({ forClass = false }: { forClass?: boolean }) {
   const ctx = useActiveContext()
   const audience: OrgType = ctx.orgType ?? 'company'
   const rooms = useRooms()
   const rates = useRoomRates()
   const wallet = useMyWallet()
   const create = useCreateBooking()
+  const bookSession = useBookClassSession()
+  const classes = useMyClasses(ctx.orgId ?? '', forClass)
+  const [classId, setClassId] = useState<string | null>(null)
+  const cls = forClass ? (classes.data?.find((c) => c.id === classId) ?? classes.data?.[0] ?? null) : null
   const base = useBase()
 
   const [date, setDate] = useState<string | null>(null)
@@ -111,7 +116,7 @@ export default function BookRoomPage() {
   const freeCount = Math.min(seatCount, Math.max(1, seatsLeft))
 
   const req: BookingRequest | null =
-    room && period && ctx.orgId
+    room && period && ctx.orgId && (!forClass || cls)
       ? effectiveMode === 'whole_room'
         ? { orgId: ctx.orgId, roomId: room.id, start: period.start, end: period.end, scope: 'whole_room' }
         : effectiveMode === 'free'
@@ -124,20 +129,27 @@ export default function BookRoomPage() {
   const balance = wallet.data?.balanceCents ?? 0
   const short = quote.data ? quote.data.priceCents > balance : false
 
+  /** Steps are numbered from 1; class mode adds a "Which class?" step first. */
+  const step0 = forClass ? 1 : 0
   const resetSeats = () => setSeatIds([])
   const confirm = async () => {
     if (!req) return
-    const b = await create.mutateAsync(req)
+    const b = forClass && cls ? (await bookSession.mutateAsync({ ...req, classId: cls.id })).booking : await create.mutateAsync(req)
     setBooked(b)
+    // start fresh for the next booking (this room is now taken at that time)
+    setRoomId(null)
     resetSeats()
+    setSeatCount(1)
   }
 
-  if (rooms.isPending || rates.isPending) return <LoadingBlock />
+  if (rooms.isPending || rates.isPending || (forClass && classes.isPending)) return <LoadingBlock />
+  const saving = create.isPending || bookSession.isPending
+  const saveError = create.error ?? bookSession.error
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Book a room"
+        title={forClass ? "Book a room for a class" : "Book a room"}
         subtitle={
           win ? (
             <>
@@ -147,9 +159,28 @@ export default function BookRoomPage() {
         }
       />
 
+      {forClass && (
+        <Card>
+          <StepTitle n={0 + step0}>Which class?</StepTitle>
+          {classes.data?.length === 0 ? (
+            <p className="text-sm text-slate-500">You have no classes at {ctx.orgName} yet.</p>
+          ) : (
+            <Field label="Class" hint={cls ? `${cls.classFormat === 'group' ? 'Group' : 'One-to-one'} · ${cls.students.length} student${cls.students.length === 1 ? '' : 's'}` : undefined}>
+              <select className={inputClass} value={cls?.id ?? ''} onChange={(e) => setClassId(e.target.value)}>
+                {classes.data?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </Card>
+      )}
+
       {/* 1. When */}
       <Card>
-        <StepTitle n={1}>When?</StepTitle>
+        <StepTitle n={1 + step0}>When?</StepTitle>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Date">
             <input
@@ -208,7 +239,7 @@ export default function BookRoomPage() {
 
       {/* 2. Which room */}
       <Card>
-        <StepTitle n={2}>Which room?</StepTitle>
+        <StepTitle n={2 + step0}>Which room?</StepTitle>
         <div className="space-y-2">
           {rooms.data?.map((r) => (
             <RoomOption
@@ -232,7 +263,7 @@ export default function BookRoomPage() {
       {/* 3. Whole room or seats */}
       {room && period && (
         <Card>
-          <StepTitle n={3}>Whole room or seats?</StepTitle>
+          <StepTitle n={3 + step0}>Whole room or seats?</StepTitle>
           <Segmented<Mode>
             value={effectiveMode}
             onChange={(m) => {
@@ -276,8 +307,8 @@ export default function BookRoomPage() {
 
       {/* 4. Price + pay */}
       {room && period && (
-        <Card className="lg:sticky lg:bottom-4">
-          <StepTitle n={4}>Check and pay</StepTitle>
+        <Card>
+          <StepTitle n={4 + step0}>Check and pay</StepTitle>
           {!req ? (
             <p className="text-sm text-slate-500">Tap at least one seat on the map to see the price.</p>
           ) : quote.isPending ? (
@@ -315,8 +346,8 @@ export default function BookRoomPage() {
                   </Link>
                 </div>
               )}
-              <ErrorBanner error={create.error} />
-              <Button className="w-full" disabled={short} loading={create.isPending} onClick={confirm} icon="wallet">
+              <ErrorBanner error={saveError} />
+              <Button className="w-full" disabled={short} loading={saving} onClick={confirm} icon="wallet">
                 Pay {formatCents(quote.data.priceCents)} and book
               </Button>
             </div>
