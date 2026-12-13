@@ -111,18 +111,29 @@ function DecideForm({ r, mode, onDone }: { r: RefundRequestView; mode: Mode; onD
         {r.requestedByName} · {r.booking.room.name} · paid <Money cents={r.requestedCents} className="font-semibold" />
       </p>
       {mode === 'partial' && (
-        <Field label="Amount to refund (S$)" hint={`Up to ${formatCents(r.requestedCents - 1)}. S$0 cancels the booking without a refund.`}>
+        <Field label="Amount to refund (S$)" hint={
+            partialValid ? (
+              `Up to ${formatCents(r.requestedCents - 1)}. S$0 cancels the booking without a refund.`
+            ) : (
+              <span className="font-semibold text-rose-600">
+                {cents === null ? 'Enter an amount, e.g. 7.50.' : `A part refund must be less than ${formatCents(r.requestedCents)}. Use "Approve full" for the whole amount.`}
+              </span>
+            )
+          }
+        >
           <input className={cx(inputClass, !partialValid && 'ring-rose-400')} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
         </Field>
       )}
       <p className="text-sm text-slate-500">
         {mode === 'reject'
           ? 'The booking stays in place and nothing is refunded.'
-          : `The booking is cancelled, its room and seats are freed, and ${formatCents(mode === 'full' ? r.requestedCents : (cents ?? 0))} goes back to the wallet it was paid from.`}
+          : mode === 'partial' && !partialValid
+            ? 'The booking is cancelled, its room and seats are freed, and the amount you enter goes back to the wallet it was paid from.'
+            : `The booking is cancelled, its room and seats are freed, and ${formatCents(mode === 'full' ? r.requestedCents : (cents ?? 0))} goes back to the wallet it was paid from.`}
       </p>
       <ErrorBanner error={decide.error} />
       <Button className="w-full" variant={mode === 'reject' ? 'danger' : 'primary'} disabled={mode === 'partial' && !partialValid} loading={decide.isPending} onClick={submit}>
-        {mode === 'full' ? `Refund ${formatCents(r.requestedCents)}` : mode === 'partial' ? `Refund ${cents !== null ? formatCents(cents) : '…'}` : 'Reject request'}
+        {mode === 'full' ? `Refund ${formatCents(r.requestedCents)}` : mode === 'partial' ? (partialValid && cents !== null ? `Refund ${formatCents(cents)}` : 'Refund')  : 'Reject request'}
       </Button>
     </div>
   )

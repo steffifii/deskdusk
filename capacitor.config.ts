@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'sg.deskdusk.app',
-  appName: 'DeskDusk',
+  appName: 'Workspace App',
   webDir: 'dist'
 };
 

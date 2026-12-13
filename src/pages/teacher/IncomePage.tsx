@@ -19,9 +19,9 @@ export default function IncomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <PageHeader title="Income & revenue share" subtitle={`Fees your students at ${ctx.orgName} paid you, and DeskDusk's share.`} />
+        <PageHeader title="Income & revenue share" subtitle={`Fees your students at ${ctx.orgName} paid you, and Workspace App's share.`} />
         <InfoBanner>
-          Students pay you directly, outside the app. Report what you received here; DeskDusk's share is worked out per class, using the % in effect on
+          Students pay you directly, outside the app. Report what you received here; Workspace App's share is worked out per class, using the % in effect on
           the day you were paid.
         </InfoBanner>
         <Button className="mt-4 w-full sm:w-auto" icon="plus" onClick={() => setReporting(true)} disabled={!classes.data?.length}>

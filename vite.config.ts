@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'DeskDusk',
-        short_name: 'DeskDusk',
+        name: 'Workspace App',
+        short_name: 'Workspace App',
         description: 'Desks by day. Classes by dusk.',
         lang: 'en-SG',
         start_url: '/',
@@ -31,6 +31,10 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // a new version takes over straight away, so returning visitors always get the latest build
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
         // single-page app: every route serves index.html, also offline
         navigateFallback: '/index.html',
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],

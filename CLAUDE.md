@@ -1,6 +1,8 @@
 # DeskDusk — project memory
 
 Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
+User-facing name is **"Workspace App"** (renamed 2026-12-13). Internal ids keep "deskdusk"
+(package name, Android app id sg.deskdusk.app, localStorage keys, schema file) — never show them to users.
 
 Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
 

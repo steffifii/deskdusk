@@ -61,12 +61,15 @@ export interface MockDb {
   revenueShareSettlements: RevenueShareSettlement[]
 }
 
-const STORAGE_KEY = 'deskdusk.db.v1'
+// v2: the seed changed (renamed admin demo email), so returning visitors start from the new seed
+const STORAGE_KEY = 'deskdusk.db.v2'
+const OLD_STORAGE_KEYS = ['deskdusk.db.v1']
 
 let cache: MockDb | null = null
 
 export function db(): MockDb {
   if (cache) return cache
+  for (const k of OLD_STORAGE_KEYS) localStorage.removeItem(k)
   const raw = localStorage.getItem(STORAGE_KEY)
   if (raw) {
     try {

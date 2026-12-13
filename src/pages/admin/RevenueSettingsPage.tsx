@@ -17,7 +17,7 @@ export default function RevenueSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Revenue share settings" subtitle="DeskDusk's % of the class income teachers report." />
+      <PageHeader title="Revenue share settings" subtitle="Workspace App's % of the class income teachers report." />
       <InfoBanner>
         <p>
           <strong>Most specific rule wins:</strong> a class rule beats a teacher rule, which beats the centre default.

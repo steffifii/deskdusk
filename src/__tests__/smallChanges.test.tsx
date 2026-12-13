@@ -58,7 +58,7 @@ describe('pay from', () => {
 
 describe('revenue share rule form', () => {
   it("starts at the centre's current %", async () => {
-    await auth.loginAsDemo('admin@deskdusk.test')
+    await auth.loginAsDemo('admin@workspaceapp.test')
     const bright = (await admin.listRuleTargets()).find((t) => t.orgName === 'Bright Tuition')!
     await admin.addAgreement({ orgId: bright.orgId, teacherUserId: null, classId: null, shareBps: 1750, effectiveFrom: sgToday() })
     renderAt('/admin/revenue')

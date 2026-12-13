@@ -170,7 +170,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
           <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Icon name="lock" className="size-3.5" /> Stripe Checkout (mock) · {topup.stripeCheckoutSessionId}
           </p>
-          <p className="mt-3 text-sm text-slate-500">DeskDusk wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
+          <p className="mt-3 text-sm text-slate-500">Workspace App wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
           <p className="text-4xl font-extrabold tracking-tight">{formatCents(topup.amountCents)}</p>
         </div>
 

@@ -170,22 +170,22 @@ describe('revenue share rules', () => {
 
     expect(await report('raj@tutors.test', 10000)).toBe(2000) // centre default 20%
 
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     await admin.addAgreement({ orgId: bright, teacherUserId: rajUserId, classId: null, shareBps: 3000, effectiveFrom: sgToday() })
     expect(await report('raj@tutors.test', 10000)).toBe(3000) // teacher rule beats centre
     expect(await report('lina@brighttuition.test', 10000)).toBe(2000) // Lina still on centre default
 
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     await admin.addAgreement({ orgId: bright, teacherUserId: null, classId: maths.id, shareBps: 1000, effectiveFrom: sgToday() })
     expect(await report('raj@tutors.test', 10000)).toBe(1000) // class rule beats teacher
 
     // a future rule doesn't touch today's income
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     await admin.addAgreement({ orgId: bright, teacherUserId: null, classId: maths.id, shareBps: 5000, effectiveFrom: addDays(sgToday(), 30) })
     expect(await report('raj@tutors.test', 10000)).toBe(1000)
 
     // backdated centre change: settled months keep their snapshot
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     await admin.addAgreement({ orgId: bright, teacherUserId: null, classId: null, shareBps: 9000, effectiveFrom: addDays(sgToday(), -90) })
     await as('raj@tutors.test')
     const settledAfter = (await teacher.getMyRevenueShare(bright)).filter((r) => r.settlementId)
@@ -194,7 +194,7 @@ describe('revenue share rules', () => {
   })
 
   it("rule targets report each centre's current %", async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const bright = (await admin.listRuleTargets()).find((t) => t.orgName === 'Bright Tuition')!
     expect(bright.centreShareBps).toBe(2000)
     await admin.addAgreement({ orgId: bright.orgId, teacherUserId: null, classId: null, shareBps: 1750, effectiveFrom: sgToday() })
@@ -202,7 +202,7 @@ describe('revenue share rules', () => {
   })
 
   it('closes the previous rule the day before; only upcoming rules can be removed', async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const star = (await admin.listRuleTargets()).find((c) => c.orgName === 'Star Academy')!.orgId
     const from = addDays(sgToday(), 10)
     const added = await admin.addAgreement({ orgId: star, teacherUserId: null, classId: null, shareBps: 2500, effectiveFrom: from })
@@ -216,7 +216,7 @@ describe('revenue share rules', () => {
   })
 
   it('settlements move pending → invoiced → paid, never backwards', async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const rows = await admin.listRevenueRows()
     const pending = rows.find((r) => r.status === 'pending')!
     await admin.setSettlementStatus(pending.settlementId!, 'invoiced')
@@ -228,7 +228,7 @@ describe('revenue share rules', () => {
 
 describe('refunds', () => {
   it('approve part: refunds that amount, cancels the booking and frees the room', async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const [req] = (await admin.listRefundRequests()).filter((r) => r.status === 'pending')
     expect(req.requestedByName).toBe('Ali Rahman')
     const done = await admin.decideRefund(req.id, { action: 'approve_partial', amountCents: 1500 })
@@ -250,7 +250,7 @@ describe('refunds', () => {
     const r2 = await bookings.requestCancellation(upcoming[0].id, 'Changed plans')
     const before = (await wallets.getMyWallet()).balanceCents
 
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const [first] = (await admin.listRefundRequests()).filter((r) => r.status === 'pending' && r.id !== r2.id)
     await admin.decideRefund(first.id, { action: 'reject' })
     const full = await admin.decideRefund(r2.id, { action: 'approve_full' })
@@ -264,7 +264,7 @@ describe('refunds', () => {
   })
 
   it('a partial refund can’t be the full amount or more', async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const [req] = (await admin.listRefundRequests()).filter((r) => r.status === 'pending')
     expect(await err(admin.decideRefund(req.id, { action: 'approve_partial', amountCents: req.requestedCents + 1 }))).toMatch(/between/)
   })
@@ -292,11 +292,11 @@ describe('student and centre admin', () => {
 describe('platform admin', () => {
   it('only staff can use admin endpoints', async () => {
     await as('mei@acme.test')
-    expect(await err(admin.getOverview())).toMatch(/DeskDusk staff/)
+    expect(await err(admin.getOverview())).toMatch(/Workspace App staff/)
   })
 
   it('manages rooms, seats, rates and pantry stock', async () => {
-    await as('admin@deskdusk.test')
+    await as('admin@workspaceapp.test')
     const meeting = (await admin.listRoomsAdmin()).find((r) => r.name === 'Meeting Room A')!
     expect(await err(admin.addSeat(meeting.id))).toMatch(/raise the capacity/)
     await admin.updateRoom(meeting.id, { capacity: 7 })

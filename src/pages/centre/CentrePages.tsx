@@ -36,7 +36,7 @@ export function CentreHomePage() {
           <section>
             <SectionTitle>Revenue share rules</SectionTitle>
             <Card>
-              <p className="text-sm text-slate-500">Set by DeskDusk. The most specific rule wins: class, then teacher, then the centre default.</p>
+              <p className="text-sm text-slate-500">Set by Workspace App. The most specific rule wins: class, then teacher, then the centre default.</p>
               <ul className="mt-3 divide-y divide-slate-100">
                 {o.data.rules
                   .filter((r) => r.isCurrent || r.effectiveFrom > sgToday())

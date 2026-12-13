@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { NavLink, Outlet, useNavigate } from 'react-router'
+import { useEffect, useState } from 'react'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useActiveContext, useSession } from '../session/SessionContext'
 import type { AppContextOption } from '../types/api'
 import { Icon, type IconName } from './icons'
@@ -75,7 +75,7 @@ export function Logo({ className }: { className?: string }) {
     <div className={cx('flex items-center gap-2.5', className)}>
       <img src="/favicon.svg" alt="" className="size-9 rounded-xl" />
       <div className="leading-tight">
-        <div className="text-lg font-extrabold tracking-tight">DeskDusk</div>
+        <div className="text-lg font-extrabold tracking-tight">Workspace App</div>
         <div className="text-[11px] font-medium text-slate-500">Desks by day. Classes by dusk.</div>
       </div>
     </div>
@@ -89,6 +89,12 @@ export function AppShell() {
   const nav = navFor(ctx)
   const tabs = nav.filter((i) => i.mobile !== false).slice(0, 5)
   const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  // A new page starts at the top, not at the scroll position of the previous one.
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [pathname])
 
   const doLogout = async () => {
     await logout()
@@ -138,7 +144,7 @@ export function AppShell() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur lg:hidden">
         <div className="bg-brand-gradient h-1" />
         <div className="flex items-center justify-between gap-3 px-4 py-2.5">
-          <img src="/favicon.svg" alt="DeskDusk" className="size-9 rounded-xl" />
+          <img src="/favicon.svg" alt="Workspace App" className="size-9 rounded-xl" />
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} compact />
         </div>
       </header>

@@ -69,7 +69,7 @@ export default function LoginPage() {
         <div className="absolute -top-16 -right-16 size-64 rounded-full bg-yellow-200/40 blur-2xl" />
         <div className="relative flex items-center gap-3">
           <img src="/favicon.svg" alt="" className="size-11 rounded-2xl ring-2 ring-white/40" />
-          <span className="text-2xl font-extrabold tracking-tight">DeskDusk</span>
+          <span className="text-2xl font-extrabold tracking-tight">Workspace App</span>
         </div>
         <div className="relative mt-10 lg:mt-0">
           <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">

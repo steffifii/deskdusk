@@ -3,5 +3,5 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  test: { environment: 'jsdom', testTimeout: 60_000 },
+  test: { environment: 'jsdom', testTimeout: 60_000, setupFiles: ['src/testSetup.ts'] },
 })

@@ -11,3 +11,13 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Always re-check the service worker so new versions are picked up straight away.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"

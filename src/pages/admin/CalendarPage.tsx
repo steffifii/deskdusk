@@ -16,6 +16,19 @@ function pos(ts: string, date: string) {
   return ((Math.min(Math.max(min, DAY_START), DAY_END) - DAY_START) / (DAY_END - DAY_START)) * 100
 }
 
+/** Puts overlapping bookings on separate lanes so none hides another. */
+function assignLanes<T extends { period: { start: string; end: string } }>(items: T[]) {
+  const sorted = [...items].sort((a, b) => a.period.start.localeCompare(b.period.start))
+  const laneEnds: string[] = []
+  const placed = sorted.map((item) => {
+    let lane = laneEnds.findIndex((end) => end <= item.period.start)
+    if (lane === -1) lane = laneEnds.length
+    laneEnds[lane] = item.period.end
+    return { item, lane }
+  })
+  return { placed, laneCount: Math.max(1, laneEnds.length) }
+}
+
 export default function CalendarPage() {
   const [date, setDate] = useState(sgToday())
   const rooms = useRooms()
@@ -56,15 +69,15 @@ export default function CalendarPage() {
                 </span>
               ))}
             </div>
-            {rooms.data?.map((r) => (
+            {rooms.data?.map((r) => {
+              const { placed, laneCount } = assignLanes(list.filter((b) => b.roomId === r.id))
+              return (
               <div key={r.id} className="flex items-center border-t border-slate-100 py-2">
                 <div className="w-32 shrink-0 pr-2 text-sm font-semibold">{r.name}</div>
-                <div className="relative h-12 flex-1 rounded-lg bg-slate-50">
+                <div className="relative flex-1 rounded-lg bg-slate-50" style={{ height: Math.max(48, laneCount * 40 + 8) }}>
                   {/* day / night shading */}
                   <div className="absolute inset-y-0 rounded-r-lg bg-violet-100/60" style={{ left: `${((18 * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%`, right: 0 }} />
-                  {list
-                    .filter((b) => b.roomId === r.id)
-                    .map((b) => {
+                  {placed.map(({ item: b, lane }) => {
                       const left = pos(b.period.start, date)
                       const width = Math.max(1.5, pos(b.period.end, date) - left)
                       return (
@@ -72,19 +85,20 @@ export default function CalendarPage() {
                           key={b.id}
                           title={`${b.orgName} · ${b.bookedByName} · ${formatRange(b.period)} · ${describeScope(b)}`}
                           className={cx(
-                            'absolute inset-y-1 overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold text-white',
+                            'absolute overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold text-white',
                             b.orgType === 'tuition_centre' ? 'bg-gradient-to-r from-orange-500 to-fuchsia-600' : b.scope === 'whole_room' ? 'bg-blue-600' : 'bg-sky-500',
                           )}
-                          style={{ left: `${left}%`, width: `${width}%` }}
+                          style={{ left: `${left}%`, width: `${width}%`, top: `calc(${(lane / laneCount) * 100}% + 4px)`, height: `calc(${100 / laneCount}% - 8px)` }}
                         >
                           <span className="block truncate pt-1">{b.orgName}</span>
-                          <span className="block truncate font-normal opacity-90">{b.scope === 'whole_room' ? 'Whole room' : `${b.seatCount} seats`}</span>
+                          <span className="block truncate font-normal opacity-90">{b.scope === 'whole_room' ? 'Whole room' : `${b.seatCount} seat${b.seatCount === 1 ? '' : 's'}`}</span>
                         </div>
                       )
                     })}
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
           <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
             <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-blue-600" /> Company · whole room</span>
