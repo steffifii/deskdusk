@@ -173,7 +173,7 @@ function Hero() {
       />
       <span className="sr-only">Inside the space: shared desks by day, the same room at dusk</span>
 
-      <div className="absolute inset-x-4 bottom-4 max-w-md rounded-2xl border border-white/70 bg-white/[.86] p-5 text-navy shadow-xl shadow-navy/15 backdrop-blur-md supports-[not(backdrop-filter:blur(1px))]:bg-white sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
+      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[28px] p-5 text-navy sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
         <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]">
           <HeadlineLine on={!dusk} side="day">Desks by day.</HeadlineLine>
           <br />
@@ -192,24 +192,25 @@ const HEADLINE = {
   day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)]',
   dusk: 'bg-[linear-gradient(100deg,#c026d3_0%,#7c3aed_50%,#4338ca_100%)]',
 } as const
-const UNDERLINE = {
-  day: 'bg-[linear-gradient(90deg,#ff9a62,#ff6b6b,#f25c9a)]',
-  dusk: 'bg-[linear-gradient(90deg,#c026d3,#7c3aed,#4338ca)]',
+/** The rectangle behind the active line: bright glass with a thin outline in that line's colour. */
+const FRAME = {
+  day: 'bg-white/80 ring-[1.5px] ring-[#ff8a80] shadow-[0_6px_16px_-8px_rgb(255_107_107/.55)]',
+  dusk: 'bg-white/80 ring-[1.5px] ring-[#8b5cf6] shadow-[0_6px_16px_-8px_rgb(124_58_237/.5)]',
 } as const
 
-/** One headline line in its own gradient; a bar glides under whichever line matches the photo. */
+/** One headline line in its own gradient; a rectangle glides to whichever line matches the photo. */
 function HeadlineLine({ on, side, children }: { on: boolean; side: 'day' | 'dusk'; children: string }) {
   return (
-    <span className="relative inline-block pb-1.5">
-      <span className={`${HEADLINE[side]} bg-clip-text text-transparent`}>{children}</span>
+    <span className="relative -mx-2.5 inline-block rounded-xl px-2.5 py-0.5">
       {on && (
         <motion.span
-          layoutId="headline-bar"
+          layoutId="headline-frame"
           aria-hidden="true"
-          className={`absolute inset-x-0 bottom-0 h-1 rounded-full ${UNDERLINE[side]}`}
+          className={`absolute inset-0 rounded-xl ${FRAME[side]}`}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
         />
       )}
+      <span className={`relative ${HEADLINE[side]} bg-clip-text text-transparent`}>{children}</span>
     </span>
   )
 }

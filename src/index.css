@@ -134,10 +134,58 @@ body:has(.app-shell[data-side='dusk']) {
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   backdrop-filter: blur(24px) saturate(180%);
 }
+/* Liquid glass (login photo card only): clear, brightened blur of the photo, a sheen across the top,
+   a bright rim and a soft inner glow. brightness() lifts what shows through so the headline stays AA. */
+@utility liquid-glass {
+  position: relative;
+  isolation: isolate;
+  background-color: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.5);
+  backdrop-filter: blur(24px) saturate(180%) brightness(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    inset 0 0 0 1px rgb(255 255 255 / 0.45),
+    inset 0 0 28px rgb(255 255 255 / 0.35),
+    0 24px 48px -20px rgb(30 27 75 / 0.45);
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.12) 38%, rgb(255 255 255 / 0) 60%),
+      radial-gradient(120% 60% at 100% 100%, rgb(255 255 255 / 0.25), transparent 60%);
+  }
+  /* light-catching rim: bright at the top-left and bottom-right corners, like the edge of real glass */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      135deg,
+      rgb(255 255 255 / 1) 0%,
+      rgb(255 255 255 / 0.35) 22%,
+      rgb(255 255 255 / 0.08) 50%,
+      rgb(255 255 255 / 0.35) 78%,
+      rgb(255 255 255 / 0.95) 100%
+    );
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}
+
 /* No backdrop-filter support: solid fills */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .glass-chrome,
-  .glass-sheet {
+  .glass-sheet,
+  .liquid-glass {
     background-color: #ffffff;
   }
 }
