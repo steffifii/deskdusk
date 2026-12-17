@@ -39,11 +39,11 @@ export default function CalendarPage() {
     <div className="space-y-6">
       <PageHeader title="Bookings calendar" subtitle="Every room, day and night." />
       <div className="flex items-center gap-2">
-        <button onClick={() => setDate(addDays(date, -1))} className="grid size-12 place-items-center rounded-xl bg-white ring-1 ring-slate-200" aria-label="Previous day">
+        <button onClick={() => setDate(addDays(date, -1))} className="grid size-12 place-items-center rounded-xl bg-white/80 ring-1 ring-slate-200" aria-label="Previous day">
           <Icon name="chevronLeft" />
         </button>
         <input type="date" className={cx(inputClass, 'flex-1')} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
-        <button onClick={() => setDate(addDays(date, 1))} className="grid size-12 place-items-center rounded-xl bg-white ring-1 ring-slate-200" aria-label="Next day">
+        <button onClick={() => setDate(addDays(date, 1))} className="grid size-12 place-items-center rounded-xl bg-white/80 ring-1 ring-slate-200" aria-label="Next day">
           <Icon name="chevronRight" />
         </button>
         {/* always rendered so the arrows never move under the pointer */}
@@ -59,7 +59,7 @@ export default function CalendarPage() {
       {rooms.isPending ? (
         <LoadingBlock />
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
+        <div className="overflow-x-auto rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
           <div className="min-w-[640px]">
             <div className="relative mb-2 ml-32 h-5 text-[11px] text-slate-400">
               {HOURS.map((h) => (
@@ -76,7 +76,7 @@ export default function CalendarPage() {
                 <div className="w-32 shrink-0 pr-2 text-sm font-semibold">{r.name}</div>
                 <div className="relative flex-1 rounded-lg bg-slate-50" style={{ height: Math.max(48, laneCount * 40 + 8) }}>
                   {/* day / night shading */}
-                  <div className="absolute inset-y-0 rounded-r-lg bg-violet-100/60" style={{ left: `${((18 * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%`, right: 0 }} />
+                  <div className="absolute inset-y-0 rounded-r-lg bg-evening/10" style={{ left: `${((18 * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%`, right: 0 }} />
                   {placed.map(({ item: b, lane }) => {
                       const left = pos(b.period.start, date)
                       const width = Math.max(1.5, pos(b.period.end, date) - left)
@@ -85,8 +85,8 @@ export default function CalendarPage() {
                           key={b.id}
                           title={`${b.orgName} · ${b.bookedByName} · ${formatRange(b.period)} · ${describeScope(b)}`}
                           className={cx(
-                            'absolute overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold text-white',
-                            b.orgType === 'tuition_centre' ? 'bg-gradient-to-r from-orange-500 to-fuchsia-600' : b.scope === 'whole_room' ? 'bg-blue-600' : 'bg-sky-500',
+                            'absolute overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold',
+                            b.orgType === 'tuition_centre' ? 'bg-evening text-white' : b.scope === 'whole_room' ? 'bg-deep-sky text-white' : 'bg-sky-300 text-navy',
                           )}
                           style={{ left: `${left}%`, width: `${width}%`, top: `calc(${(lane / laneCount) * 100}% + 4px)`, height: `calc(${100 / laneCount}% - 8px)` }}
                         >
@@ -101,10 +101,10 @@ export default function CalendarPage() {
             })}
           </div>
           <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
-            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-blue-600" /> Company · whole room</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-sky-500" /> Company · seats</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-gradient-to-r from-orange-500 to-fuchsia-600" /> Tuition</span>
-            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-violet-100" /> Night rates</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-deep-sky" /> Company · whole room</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-sky-300" /> Company · seats</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-evening" /> Tuition</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded bg-evening/15" /> Night rates</span>
           </div>
         </div>
       )}
@@ -116,7 +116,7 @@ export default function CalendarPage() {
         ) : list.length === 0 ? (
           <EmptyState icon="calendar" title="No bookings this day" />
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+          <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
             {list.map((b) => (
               <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                 <div>

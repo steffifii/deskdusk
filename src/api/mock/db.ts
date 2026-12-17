@@ -61,9 +61,9 @@ export interface MockDb {
   revenueShareSettlements: RevenueShareSettlement[]
 }
 
-// v2: the seed changed (renamed admin demo email), so returning visitors start from the new seed
-const STORAGE_KEY = 'deskdusk.db.v2'
-const OLD_STORAGE_KEYS = ['deskdusk.db.v1']
+// v3: the seed changed (admin demo email is admin@deskdusk.test again), so returning visitors start from the new seed
+const STORAGE_KEY = 'deskdusk.db.v3'
+const OLD_STORAGE_KEYS = ['deskdusk.db.v1', 'deskdusk.db.v2']
 
 let cache: MockDb | null = null
 

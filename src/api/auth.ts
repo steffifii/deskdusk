@@ -12,7 +12,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
   { email: 'lina@brighttuition.test', fullName: 'Lina Ong', label: 'Teacher', description: 'Bright Tuition' },
   { email: 'zoe@students.test', fullName: 'Zoe Chen', label: 'Student', description: 'Bright Tuition' },
   { email: 'grace@brighttuition.test', fullName: 'Grace Ho', label: 'Centre admin', description: 'Bright Tuition' },
-  { email: 'admin@workspaceapp.test', fullName: 'Sam Lee', label: 'Platform admin', description: 'Workspace App staff' },
+  { email: 'admin@deskdusk.test', fullName: 'Sam Lee', label: 'Platform admin', description: 'DeskDusk staff' },
 ]
 
 // The admin console isn't a membership row, so it can't live in users.last_active_membership_id.
@@ -45,7 +45,7 @@ function contextsFor(d: MockDb, user: User): AppContextOption[] {
       roleCode: 'platform_admin',
       roleName: 'Platform admin',
       orgId: null,
-      orgName: 'Workspace App',
+      orgName: 'DeskDusk',
       orgType: null,
       dashboardRoute: '/admin/home',
     })

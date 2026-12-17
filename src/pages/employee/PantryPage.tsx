@@ -58,7 +58,7 @@ export default function PantryPage() {
             const qty = cart[item.id] ?? 0
             const soldOut = item.stockQty === 0
             return (
-              <li key={item.id} className={cx('flex flex-col rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70', qty > 0 && 'ring-2 ring-brand-500')}>
+              <li key={item.id} className={cx('flex flex-col rounded-2xl glass p-3 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70', qty > 0 && 'ring-2 ring-brand-500')}>
                 <div className={cx('grid aspect-[4/3] place-items-center rounded-xl bg-slate-50 text-5xl', soldOut && 'opacity-40 grayscale')}>{emojiFor(item.name)}</div>
                 <div className="mt-2 flex-1">
                   <p className="leading-tight font-bold">{item.name}</p>
@@ -90,11 +90,11 @@ export default function PantryPage() {
 
       {count > 0 && <div className="h-20" aria-hidden="true" />}
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 px-4 pb-3 lg:bottom-0 lg:left-72">
+        <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 px-4 pb-3 lg:bottom-0 lg:left-[19.5rem]">
           <div className="mx-auto max-w-3xl">
             <button
               onClick={() => setReviewOpen(true)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-brand-600 px-4 text-white shadow-lg transition hover:bg-brand-700 active:scale-[.99]"
+              className="flex min-h-14 w-full items-center gap-3 rounded-full btn-gloss px-4 text-white shadow-brand inset-shadow-gloss transition hover:brightness-110 active:scale-[.98] active:inset-shadow-pressed"
             >
               <span className="grid size-8 place-items-center rounded-full bg-white/20 text-sm font-bold">{count}</span>
               <span className="flex-1 text-left font-semibold">View cart</span>

@@ -36,7 +36,7 @@ export function CentreHomePage() {
           <section>
             <SectionTitle>Revenue share rules</SectionTitle>
             <Card>
-              <p className="text-sm text-slate-500">Set by Workspace App. The most specific rule wins: class, then teacher, then the centre default.</p>
+              <p className="text-sm text-slate-500">Set by DeskDusk. The most specific rule wins: class, then teacher, then the centre default.</p>
               <ul className="mt-3 divide-y divide-slate-100">
                 {o.data.rules
                   .filter((r) => r.isCurrent || r.effectiveFrom > sgToday())
@@ -80,7 +80,7 @@ export function CentreTeachersPage() {
       ) : (
         <ul className="space-y-3">
           {o.data.teachers.map((t) => (
-            <li key={t.userId} className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70">
+            <li key={t.userId} className="flex items-center gap-3 rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
               <span className="grid size-11 place-items-center rounded-full bg-brand-50 font-bold text-brand-700">
                 {t.fullName.split(' ').map((p) => p[0]).join('')}
               </span>
@@ -151,7 +151,7 @@ export function CentreStudentsPage() {
       {!o.data ? (
         <LoadingBlock />
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+        <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
           {o.data.students.map((s) => (
             <li key={s.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

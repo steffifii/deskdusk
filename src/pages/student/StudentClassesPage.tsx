@@ -21,7 +21,7 @@ export default function StudentClassesPage() {
         <ul className="space-y-3">
           {tt.data?.classes.map((c) => (
             <li key={c.classId}>
-              <button onClick={() => setOpen(c)} className="flex w-full items-center gap-3 rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200/70 hover:ring-brand-200">
+              <button onClick={() => setOpen(c)} className="flex w-full items-center gap-3 rounded-2xl glass p-4 text-left shadow-glass inset-shadow-glass ring-1 ring-sky-200/70 hover:ring-brand-200">
                 <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
                   <Icon name="book" className="size-6" />
                 </span>

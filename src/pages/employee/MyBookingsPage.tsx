@@ -114,7 +114,7 @@ function CancelSheet({ booking, onClose }: { booking: BookingView | null; onClos
         (done ? (
           <div>
             <p className="text-slate-600">
-              We've sent your request to the Workspace App team. Your booking stays in place until an admin decides. If they approve it, the refund goes back to
+              We've sent your request to the DeskDusk team. Your booking stays in place until an admin decides. If they approve it, the refund goes back to
               your wallet.
             </p>
             <Button className="mt-5 w-full" onClick={close}>

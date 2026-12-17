@@ -9,7 +9,7 @@ export default function ChooseContextPage() {
   if (status === 'loading') return <FullScreenLoader />
   if (!me) return <Navigate to="/login" replace />
   return (
-    <div className="min-h-dvh bg-slate-50">
+    <div className="min-h-dvh">
       <div className="bg-day-to-dusk h-1.5" />
       <div className="mx-auto max-w-md px-4 py-8">
         <Logo className="mb-8" />

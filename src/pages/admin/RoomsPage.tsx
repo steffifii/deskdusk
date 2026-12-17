@@ -58,7 +58,7 @@ export default function RoomsPage() {
                         {s.label}
                         <button
                           onClick={() => setSeat.mutate({ seatId: s.id, isActive: false })}
-                          className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-white hover:text-rose-600"
+                          className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-white hover:text-error"
                           aria-label={`Remove seat ${s.label}`}
                         >
                           <Icon name="x" className="size-3.5" />

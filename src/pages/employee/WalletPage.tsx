@@ -46,7 +46,7 @@ export default function WalletPage() {
           groups.map(([day, list]) => (
             <section key={day}>
               <h3 className="mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">{formatDate(day)}</h3>
-              <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+              <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
                 {list.map((t) => (
                   <TransactionRow key={t.id} t={t} showBalance showWallet />
                 ))}

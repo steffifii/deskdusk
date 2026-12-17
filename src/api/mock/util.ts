@@ -128,6 +128,6 @@ export function payingWallet(d: MockDb, userId: UUID, orgId: UUID | null | undef
 
 export function requireAdmin(d: MockDb) {
   const user = requireUser(d)
-  if (!user.isPlatformAdmin) throw new ApiError('Only Workspace App staff can do that.', 403, 'forbidden')
+  if (!user.isPlatformAdmin) throw new ApiError('Only DeskDusk staff can do that.', 403, 'forbidden')
   return user
 }

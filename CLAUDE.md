@@ -1,8 +1,8 @@
 # DeskDusk — project memory
 
 Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
-User-facing name is **"Workspace App"** (renamed 2026-12-13). Internal ids keep "deskdusk"
-(package name, Android app id sg.deskdusk.app, localStorage keys, schema file) — never show them to users.
+User-facing name is **"DeskDusk"** (was "Workspace App" from 2026-12-13, renamed back 2026-12-17). Internal ids keep "deskdusk"
+(package name, Android app id sg.deskdusk.app, localStorage keys, schema file). Never show "Workspace App" to users.
 
 Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
 
@@ -56,8 +56,18 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
 ## Design
-Clean, modern, friendly. "Day to dusk" palette: daytime blue for the company side (`data-side="day"`),
-dusky orange/purple for the tuition side (`data-side="dusk"`). Use the `brand-*` Tailwind colours, which follow the side.
+Clean, modern, friendly **liquid glass** in **sky blue** (2026-12-17). No pink or purple anywhere.
+- Main: sky #38BDF8 → #0EA5E9 (`bg-brand-gradient`). White text FAILS on sky (2.1 / 2.8:1): sky fills use `text-on-brand`
+  (navy on the company side, white on the tuition side). Deep sky #0369A1 (`brand-700` / `deep-sky`) for text and links.
+- Company side `data-side="day"` = sky; tuition side `data-side="dusk"` = deep evening blue #1E3A8A with sky highlights.
+- Accent: scarlet #E11D2A (`accent`, `btn-gloss` primary buttons, active-nav marker, key badges) — sparingly.
+- Errors: darker red #B91C1C (`text-error`) with the `alert` icon, so they never look like the accent. Danger buttons are outlined.
+- Canvas: cloud white #F8FBFF with faint sky/white blobs (body::before/::after in index.css; slow drift, off for reduced motion).
+- Surfaces: `glass` (cards), `glass-chrome` (top bar, tab bar, sidebar), `glass-sheet` (sheets); edge =
+  `ring-1 ring-sky-200/70 shadow-glass inset-shadow-glass`. Solid fallback when backdrop-filter is unsupported.
+- Login: full-bleed sky panel (#0284C7 → #0369A1 → #1E3A8A, kept dark enough for white text) with a wave edge.
+- Every text/background pair must meet WCAG AA; never #38BDF8 for text on white.
+- `Sheet` renders in a portal (a blurred ancestor would trap its fixed overlay) and copies data-side.
 
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.

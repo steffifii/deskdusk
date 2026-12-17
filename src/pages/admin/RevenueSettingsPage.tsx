@@ -17,7 +17,7 @@ export default function RevenueSettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Revenue share settings" subtitle="Workspace App's % of the class income teachers report." />
+      <PageHeader title="Revenue share settings" subtitle="DeskDusk's % of the class income teachers report." />
       <InfoBanner>
         <p>
           <strong>Most specific rule wins:</strong> a class rule beats a teacher rule, which beats the centre default.
@@ -57,7 +57,7 @@ export default function RevenueSettingsPage() {
                       {r.effectiveFrom > today && (
                         <button
                           onClick={() => remove.mutate(r.id)}
-                          className="min-h-10 rounded-lg px-2 text-sm font-semibold text-rose-700 hover:bg-rose-50"
+                          className="min-h-10 rounded-lg px-2 text-sm font-semibold text-error hover:bg-red-50"
                           aria-label={`Remove upcoming rule ${levelLabel(r)}`}
                         >
                           Remove

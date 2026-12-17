@@ -33,11 +33,11 @@ afterEach(() => {
 })
 
 describe('app name', () => {
-  it('says Workspace App and never DeskDusk', async () => {
+  it('says DeskDusk and never DeskDusk', async () => {
     renderAt('/login')
-    expect(await screen.findByText('Workspace App', undefined, WAIT)).toBeTruthy()
-    expect(document.body.textContent).not.toMatch(/deskdusk/i)
-    expect(DEMO_ACCOUNTS.map((a) => a.email + a.description).join(' ')).not.toMatch(/deskdusk/i)
+    expect(await screen.findByText('DeskDusk', undefined, WAIT)).toBeTruthy()
+    expect(document.body.textContent).not.toMatch(/workspace app/i)
+    expect(DEMO_ACCOUNTS.map((a) => a.email + a.description).join(' ')).not.toMatch(/workspace ?app/i)
   })
 })
 
@@ -56,7 +56,7 @@ describe('page changes', () => {
 
 describe('part refund', () => {
   it('explains an amount that is too high instead of just disabling the button', async () => {
-    await auth.loginAsDemo('admin@workspaceapp.test')
+    await auth.loginAsDemo('admin@deskdusk.test')
     renderAt('/admin/refunds')
     fireEvent.click((await screen.findAllByRole('button', { name: 'Approve part' }, WAIT))[0])
     const sheet = await screen.findByRole('dialog', undefined, WAIT)
@@ -75,7 +75,7 @@ describe('admin calendar', () => {
     const hotDesk = (await rooms.listRooms()).find((r) => r.name === 'Hot Desk Zone')!
     // overlaps Beta Co's 15 seats from 9 am to 5 pm in the seed
     await bookings.createBooking({ orgId, roomId: hotDesk.id, start: `${day}T10:00:00+08:00`, end: `${day}T11:00:00+08:00`, scope: 'seats', seatCount: 1 })
-    await auth.loginAsDemo('admin@workspaceapp.test')
+    await auth.loginAsDemo('admin@deskdusk.test')
     renderAt('/admin/calendar')
     fireEvent.click(await screen.findByRole('button', { name: 'Next day' }, WAIT))
     const block = await screen.findByText('1 seat', undefined, WAIT)

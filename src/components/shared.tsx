@@ -41,7 +41,7 @@ export function StatTile({ label, value, icon, to, tone = 'brand' }: { label: st
       <span className="block text-sm text-slate-500">{label}</span>
     </>
   )
-  const cls = 'block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70'
+  const cls = 'block rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70'
   return to ? (
     <Link to={to} className={cx(cls, 'transition hover:ring-brand-200 active:scale-[.98]')}>
       {body}
@@ -53,7 +53,7 @@ export function StatTile({ label, value, icon, to, tone = 'brand' }: { label: st
 
 export function QuickAction({ to, icon, title, text }: { to: string; icon: IconName; title: string; text: string }) {
   return (
-    <Link to={to} className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 transition hover:ring-brand-200 active:scale-[.98]">
+    <Link to={to} className="group rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70 transition hover:ring-brand-200 active:scale-[.98]">
       <span className="mb-3 grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-brand-100">
         <Icon name={icon} className="size-6" />
       </span>
@@ -104,7 +104,7 @@ export function RevenueTable({
         const gross = list.reduce((n, r) => n + r.grossIncomeCents, 0)
         const share = list.reduce((n, r) => n + r.shareAmountCents, 0)
         return (
-          <section key={month} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
+          <section key={month} className="overflow-hidden rounded-2xl glass shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
             <header className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3">
               <div>
                 <h3 className="font-bold">{formatMonth(month)}</h3>

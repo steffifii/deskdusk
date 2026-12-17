@@ -19,9 +19,9 @@ export default function IncomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <PageHeader title="Income & revenue share" subtitle={`Fees your students at ${ctx.orgName} paid you, and Workspace App's share.`} />
+        <PageHeader title="Income & revenue share" subtitle={`Fees your students at ${ctx.orgName} paid you, and DeskDusk's share.`} />
         <InfoBanner>
-          Students pay you directly, outside the app. Report what you received here; Workspace App's share is worked out per class, using the % in effect on
+          Students pay you directly, outside the app. Report what you received here; DeskDusk's share is worked out per class, using the % in effect on
           the day you were paid.
         </InfoBanner>
         <Button className="mt-4 w-full sm:w-auto" icon="plus" onClick={() => setReporting(true)} disabled={!classes.data?.length}>
@@ -41,7 +41,7 @@ export default function IncomePage() {
         ) : income.data?.length === 0 ? (
           <EmptyState icon="cash" title="No income reported yet" />
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+          <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
             {income.data?.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">

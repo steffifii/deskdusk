@@ -39,7 +39,7 @@ export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionV
         )}
       </div>
       <div className="text-right">
-        <Money cents={t.amountCents} signed className={cx('font-bold', credit ? 'text-emerald-600' : 'text-slate-900')} />
+        <Money cents={t.amountCents} signed className={cx('font-bold', credit ? 'text-emerald-700' : 'text-slate-900')} />
         {showBalance && (!showWallet || t.ownWallet) && (
           <p className="text-xs text-slate-400">
             Bal. <Money cents={t.balanceAfterCents} />

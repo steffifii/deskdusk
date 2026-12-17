@@ -19,7 +19,7 @@ export default function TopupsPage() {
       {topups.isPending ? (
         <LoadingBlock />
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+        <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
           {topups.data?.map((t) => (
             <li key={t.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">

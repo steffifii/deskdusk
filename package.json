@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "android:sync": "npm run build && npx cap sync android",
     "android:open": "npx cap open android",
-    "icons": "pwa-assets-generator && capacitor-assets generate --android --iconBackgroundColor \"#6d6cf2\""
+    "icons": "pwa-assets-generator && capacitor-assets generate --android --iconBackgroundColor \"#0EA5E9\""
   },
   "dependencies": {
     "@capacitor/android": "^9.2.0",

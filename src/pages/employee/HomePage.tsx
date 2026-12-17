@@ -49,7 +49,7 @@ export default function EmployeeHomePage() {
         <SectionTitle action={<Link to={`${base}/wallet`} className="text-sm font-semibold text-brand-700">All activity</Link>}>
           Recent activity
         </SectionTitle>
-        <div className="rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+        <div className="rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
           {txns.isPending ? (
             <LoadingBlock />
           ) : (

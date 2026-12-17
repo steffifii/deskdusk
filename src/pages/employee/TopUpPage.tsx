@@ -71,7 +71,7 @@ export default function TopUpPage() {
                     key={t.walletId}
                     onClick={() => setWalletId(t.walletId)}
                     className={cx(
-                      'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left ring-1 transition',
+                      'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white/80 p-3 text-left ring-1 transition',
                       selected ? 'ring-2 ring-brand-500' : 'ring-slate-200 hover:ring-slate-300',
                     )}
                   >
@@ -107,7 +107,7 @@ export default function TopUpPage() {
                   <div className="relative">
                     <span className="absolute top-1/2 left-3.5 -translate-y-1/2 font-semibold text-slate-500">S$</span>
                     <input
-                      className={cx(inputClass, 'pl-10 text-lg font-semibold', amountError && 'ring-rose-400')}
+                      className={cx(inputClass, 'pl-10 text-lg font-semibold', amountError && 'ring-red-500')}
                       inputMode="decimal"
                       placeholder="25.00"
                       value={custom}
@@ -137,7 +137,7 @@ function AmountChip({ selected, onClick, children }: { selected: boolean; onClic
       onClick={onClick}
       className={cx(
         'min-h-14 rounded-xl text-base font-bold ring-1 transition',
-        selected ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-800 ring-slate-200 hover:ring-slate-300',
+        selected ? 'bg-brand-gradient text-on-brand shadow-brand ring-white/40' : 'bg-white/80 text-slate-800 ring-slate-200 hover:ring-slate-300',
       )}
     >
       {children}
@@ -165,18 +165,18 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
       <div className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-sm font-extrabold tracking-wide text-amber-950 uppercase">
         <Icon name="info" className="size-4" /> Test mode — no real money moves
       </div>
-      <div className="overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-slate-200">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-glass ring-1 ring-sky-200/70">
         <div className="border-b border-slate-100 bg-slate-50 p-5">
           <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Icon name="lock" className="size-3.5" /> Stripe Checkout (mock) · {topup.stripeCheckoutSessionId}
           </p>
-          <p className="mt-3 text-sm text-slate-500">Workspace App wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
+          <p className="mt-3 text-sm text-slate-500">DeskDusk wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
           <p className="text-4xl font-extrabold tracking-tight">{formatCents(topup.amountCents)}</p>
         </div>
 
         {pay.isPending ? (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <Spinner className="size-10 text-indigo-600" />
+            <Spinner className="size-10 text-deep-sky" />
             <p className="font-bold">Payment pending…</p>
             <p className="text-sm text-slate-500">Waiting for Stripe to confirm. Your wallet is credited once the payment succeeds.</p>
           </div>
@@ -200,7 +200,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
             <button
               onClick={submit}
               disabled={card.replace(/\s/g, '').length < 12}
-              className="mt-2 min-h-12 w-full rounded-xl bg-indigo-600 font-bold text-white shadow-sm transition hover:bg-indigo-700 active:scale-[.98] disabled:bg-slate-300"
+              className="mt-2 min-h-12 w-full rounded-xl bg-navy font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[.98] disabled:bg-slate-300"
             >
               Pay {formatCents(topup.amountCents)}
             </button>
@@ -221,7 +221,7 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
   return (
     <div className="mx-auto max-w-md">
       <Card className="py-8 text-center">
-        <div className={cx('mx-auto mb-4 grid size-16 place-items-center rounded-full', ok ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600')}>
+        <div className={cx('mx-auto mb-4 grid size-16 place-items-center rounded-full', ok ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-error')}>
           <Icon name={ok ? 'check' : 'x'} className="size-8" />
         </div>
         {ok ? (
@@ -247,7 +247,7 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
           </>
         )}
         <div className="mt-6 grid gap-2">
-          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-700">
+          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-full btn-gloss font-semibold text-white shadow-brand inset-shadow-gloss hover:brightness-110 active:inset-shadow-pressed">
             Back to home
           </Link>
           <Button variant="ghost" onClick={onAgain}>

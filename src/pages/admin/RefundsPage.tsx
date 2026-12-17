@@ -72,7 +72,7 @@ export default function RefundsPage() {
                     <Button size="md" variant="secondary" onClick={() => setDeciding({ r, mode: 'partial' })}>
                       Approve part
                     </Button>
-                    <Button size="md" variant="secondary" className="text-rose-700" onClick={() => setDeciding({ r, mode: 'reject' })}>
+                    <Button size="md" variant="secondary" className="text-error" onClick={() => setDeciding({ r, mode: 'reject' })}>
                       Reject
                     </Button>
                   </div>
@@ -115,13 +115,13 @@ function DecideForm({ r, mode, onDone }: { r: RefundRequestView; mode: Mode; onD
             partialValid ? (
               `Up to ${formatCents(r.requestedCents - 1)}. S$0 cancels the booking without a refund.`
             ) : (
-              <span className="font-semibold text-rose-600">
+              <span className="font-semibold text-error">
                 {cents === null ? 'Enter an amount, e.g. 7.50.' : `A part refund must be less than ${formatCents(r.requestedCents)}. Use "Approve full" for the whole amount.`}
               </span>
             )
           }
         >
-          <input className={cx(inputClass, !partialValid && 'ring-rose-400')} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
+          <input className={cx(inputClass, !partialValid && 'ring-red-500')} inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoFocus />
         </Field>
       )}
       <p className="text-sm text-slate-500">
