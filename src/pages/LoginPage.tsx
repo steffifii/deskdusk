@@ -192,10 +192,10 @@ const HEADLINE = {
   day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)]',
   dusk: 'bg-[linear-gradient(100deg,#c026d3_0%,#7c3aed_50%,#4338ca_100%)]',
 } as const
-/** The rectangle behind the active line: bright glass with a thin outline in that line's colour. */
+/** The filled rectangle behind the active line (its text turns white: >= 4.6:1 on every stop). */
 const FRAME = {
-  day: 'bg-white/80 ring-[1.5px] ring-[#ff8a80] shadow-[0_6px_16px_-8px_rgb(255_107_107/.55)]',
-  dusk: 'bg-white/80 ring-[1.5px] ring-[#8b5cf6] shadow-[0_6px_16px_-8px_rgb(124_58_237/.5)]',
+  day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)] shadow-[0_8px_20px_-8px_rgb(255_107_107/.6)]',
+  dusk: 'bg-[linear-gradient(100deg,#c026d3_0%,#7c3aed_50%,#4338ca_100%)] shadow-[0_8px_20px_-8px_rgb(124_58_237/.55)]',
 } as const
 
 /** One headline line in its own gradient; a rectangle glides to whichever line matches the photo. */
@@ -210,7 +210,7 @@ function HeadlineLine({ on, side, children }: { on: boolean; side: 'day' | 'dusk
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
         />
       )}
-      <span className={`relative ${HEADLINE[side]} bg-clip-text text-transparent`}>{children}</span>
+      <span className={on ? 'relative text-white' : `relative ${HEADLINE[side]} bg-clip-text text-transparent`}>{children}</span>
     </span>
   )
 }
