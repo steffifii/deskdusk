@@ -138,6 +138,13 @@ function Hero() {
     return () => window.clearInterval(id)
   }, [reduce])
   const dusk = phase === 'dusk'
+  // the card's text colour flips halfway through the glass crossfade, so it always sits on the glass it suits
+  const [textDusk, setTextDusk] = useState(false)
+  useEffect(() => {
+    if (reduce) return setTextDusk(dusk)
+    const id = window.setTimeout(() => setTextDusk(dusk), 400)
+    return () => window.clearTimeout(id)
+  }, [dusk, reduce])
 
   return (
     <div className="relative h-72 overflow-hidden bg-navy sm:h-96 lg:sticky lg:top-0 lg:h-dvh">
@@ -173,16 +180,16 @@ function Hero() {
       />
       <span className="sr-only">Inside the space: shared desks by day, the same room at dusk</span>
 
-      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[28px] p-5 sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
+      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[18px] p-5 sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
         {/* two glass layers crossfade with the photo: white glass by day, greyish glass at dusk */}
-        <motion.div aria-hidden="true" className="glass-layer-day absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 0 : 1 }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
-        <motion.div aria-hidden="true" className="glass-layer-dusk absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 1 : 0 }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
-        <h1 className={`${dusk ? 'text-white' : 'text-navy'} text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]`}>
+        <motion.div aria-hidden="true" className="glass-layer-day absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 0 : 1 }} transition={{ duration: 0.8, ease: 'easeInOut' }} />
+        <motion.div aria-hidden="true" className="glass-layer-dusk absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 1 : 0 }} transition={{ duration: 0.8, ease: 'easeInOut' }} />
+        <h1 className={`${textDusk ? 'text-white' : 'text-navy'} text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]`}>
           <HeadlineLine on={!dusk} side="day">Desks by day.</HeadlineLine>
           <br />
           <HeadlineLine on={dusk} side="dusk">Classes by dusk.</HeadlineLine>
         </h1>
-        <p className={`mt-3 text-sm leading-relaxed lg:text-base ${dusk ? 'text-white' : 'text-slate-700'}`}>
+        <p className={`mt-3 text-sm leading-relaxed lg:text-base ${textDusk ? 'text-white' : 'text-slate-700'}`}>
           One shared space in Singapore: companies work here in the daytime, tuition centres teach in the evening.
         </p>
       </div>
