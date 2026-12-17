@@ -173,13 +173,16 @@ function Hero() {
       />
       <span className="sr-only">Inside the space: shared desks by day, the same room at dusk</span>
 
-      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[28px] p-5 text-navy sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
-        <h1 className="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]">
+      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[28px] p-5 sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
+        {/* two glass layers crossfade with the photo: white glass by day, greyish glass at dusk */}
+        <motion.div aria-hidden="true" className="glass-layer-day absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 0 : 1 }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
+        <motion.div aria-hidden="true" className="glass-layer-dusk absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 1 : 0 }} transition={{ duration: 1.8, ease: 'easeInOut' }} />
+        <h1 className={`${dusk ? 'text-white' : 'text-navy'} text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]`}>
           <HeadlineLine on={!dusk} side="day">Desks by day.</HeadlineLine>
           <br />
           <HeadlineLine on={dusk} side="dusk">Classes by dusk.</HeadlineLine>
         </h1>
-        <p className="mt-3 text-sm leading-relaxed text-slate-700 lg:text-base">
+        <p className={`mt-3 text-sm leading-relaxed lg:text-base ${dusk ? 'text-white' : 'text-slate-700'}`}>
           One shared space in Singapore: companies work here in the daytime, tuition centres teach in the evening.
         </p>
       </div>
@@ -187,11 +190,6 @@ function Hero() {
   )
 }
 
-/** Headline gradients — used here and nowhere else. Day hues are darkened enough to read on the light card. */
-const HEADLINE = {
-  day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)]',
-  dusk: 'bg-[linear-gradient(100deg,#c026d3_0%,#7c3aed_50%,#4338ca_100%)]',
-} as const
 /** The filled rectangle behind the active line (its text turns white: >= 4.6:1 on every stop). */
 const FRAME = {
   day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)] shadow-[0_8px_20px_-8px_rgb(255_107_107/.6)]',
@@ -210,7 +208,7 @@ function HeadlineLine({ on, side, children }: { on: boolean; side: 'day' | 'dusk
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
         />
       )}
-      <span className={on ? 'relative text-white' : `relative ${HEADLINE[side]} bg-clip-text text-transparent`}>{children}</span>
+      <span className={on ? 'relative text-white' : 'relative'}>{children}</span>
     </span>
   )
 }
