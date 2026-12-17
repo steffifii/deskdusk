@@ -10,7 +10,6 @@ export default function ChooseContextPage() {
   if (!me) return <Navigate to="/login" replace />
   return (
     <div className="min-h-dvh">
-      <div className="bg-day-to-dusk h-1.5" />
       <div className="mx-auto max-w-md px-4 py-8">
         <Logo className="mb-8" />
         <h1 className="text-2xl font-bold">Hi {me.user.fullName.split(' ')[0]}, where are you working today?</h1>

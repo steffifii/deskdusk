@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { motion } from 'motion/react'
+import { sheetSpring } from './motion'
 import { Link } from 'react-router'
 import { Icon, type IconName } from './icons'
 
@@ -7,12 +9,14 @@ export function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(' ')
 }
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type Variant = 'primary' | 'cta' | 'secondary' | 'ghost' | 'danger'
 const variants: Record<Variant, string> = {
-  primary: 'btn-gloss text-white shadow-accent inset-shadow-gloss hover:brightness-110 active:brightness-95 active:inset-shadow-pressed disabled:bg-none disabled:bg-slate-300 disabled:shadow-none disabled:brightness-100',
-  secondary: 'bg-white/75 text-slate-800 ring-1 ring-sky-200/70 shadow-glass inset-shadow-glass hover:bg-white/90 active:bg-white/60 active:inset-shadow-pressed disabled:text-slate-400',
+  primary: 'bg-brand-700 text-white hover:bg-brand-800 active:inset-shadow-pressed disabled:bg-slate-300',
+  /** the single main action on a screen */
+  cta: 'btn-gloss text-white shadow-accent hover:brightness-105',
+  secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50 active:bg-slate-100 disabled:text-slate-400',
   ghost: 'text-brand-700 hover:bg-brand-50 active:bg-brand-100 disabled:text-slate-400',
-  danger: 'bg-white/80 text-error ring-1 ring-red-300 shadow-glass hover:bg-red-50 active:inset-shadow-pressed disabled:text-slate-400 disabled:ring-slate-200',
+  danger: 'bg-white text-error ring-1 ring-red-300 hover:bg-red-50 active:inset-shadow-pressed disabled:text-slate-400 disabled:ring-slate-200',
 }
 
 export function Button({
@@ -33,7 +37,7 @@ export function Button({
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition duration-150 select-none active:scale-[.97] disabled:cursor-not-allowed disabled:active:scale-100',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-[transform,filter,background-color] duration-150 select-none active:scale-[.97] disabled:cursor-not-allowed disabled:active:scale-100',
         size === 'lg' ? 'min-h-12 px-5 text-base' : 'min-h-10 px-4 text-sm',
         variants[variant],
         className,
@@ -57,7 +61,7 @@ export function Spinner({ className = 'size-6' }: { className?: string }) {
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-3xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70 sm:p-5', className)}>{children}</div>
+  return <div className={cx('rounded-2xl glass p-4 shadow-glass ring-1 ring-slate-200 sm:p-6', className)}>{children}</div>
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -83,16 +87,15 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
   )
 }
 
-type Tone = 'slate' | 'green' | 'amber' | 'rose' | 'brand' | 'violet' | 'accent'
+type Tone = 'slate' | 'green' | 'amber' | 'rose' | 'brand' | 'violet'
 const tones: Record<Tone, string> = {
   slate: 'bg-slate-100 text-slate-700',
   green: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
   amber: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
   rose: 'bg-red-50 text-error ring-1 ring-red-200',
   brand: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200',
-  violet: 'bg-blue-50 text-blue-800 ring-1 ring-blue-200',
-  accent: 'bg-accent text-white ring-1 ring-accent',
-}
+  violet: 'bg-indigo-50 text-indigo-800 ring-1 ring-indigo-200',
+  }
 export function Badge({ tone = 'slate', children }: { tone?: Tone; children: ReactNode }) {
   return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone])}>{children}</span>
 }
@@ -119,7 +122,7 @@ export function InfoBanner({ children, tone = 'brand' }: { children: ReactNode; 
 
 export function EmptyState({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-3xl border border-dashed border-sky-300/80 bg-white/50 px-6 py-10 text-center">
+    <div className="flex flex-col items-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
       <div className="mb-3 rounded-full bg-brand-50 p-3 text-brand-600">
         <Icon name={icon} className="size-6" />
       </div>
@@ -140,6 +143,9 @@ export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
 /** Bottom sheet on mobile, centred dialog on larger screens.
  *  Rendered into <body>: a frosted (backdrop-filter) ancestor would otherwise trap the fixed overlay.
  *  It copies data-side from where it is used, so brand colours still follow day / dusk. */
+/** Laptop-width screens show sheets as a centred dialog rather than a bottom sheet. */
+const wide = () => typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 640px)').matches
+
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [side, setSide] = useState<string | undefined>()
@@ -163,8 +169,13 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       {open &&
         createPortal(
           <div data-side={side} className="fixed inset-0 z-50 flex items-end justify-center text-slate-900 sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-            <div className="absolute inset-0 bg-[#1e1035]/35" onClick={onClose} />
-            <div className="pb-safe glass-sheet relative max-h-[90vh] w-full overflow-y-auto rounded-t-[28px] p-5 shadow-2xl ring-1 ring-sky-200/70 inset-shadow-glass sm:max-w-md sm:rounded-[28px]">
+            <motion.div className="absolute inset-0 bg-slate-900/30" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
+            <motion.div
+              initial={{ y: wide() ? 40 : '100%', opacity: wide() ? 0 : 1 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={sheetSpring}
+              className="pb-safe glass-sheet relative max-h-[90vh] w-full overflow-y-auto rounded-t-2xl p-5 shadow-xl ring-1 ring-slate-200 sm:max-w-md sm:rounded-2xl"
+            >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-lg font-bold">{title}</h2>
                 <button onClick={onClose} className="-mr-2 grid size-10 place-items-center rounded-full text-slate-500 hover:bg-slate-100" aria-label="Close">
@@ -172,7 +183,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
                 </button>
               </div>
               {children}
-            </div>
+            </motion.div>
           </div>,
           document.body,
         )}
@@ -217,7 +228,7 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 export const inputClass =
-  'block min-h-12 w-full rounded-xl border-0 bg-white/85 px-3.5 text-base text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none'
+  'block min-h-12 w-full rounded-xl border-0 bg-white px-3.5 text-base text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none'
 
 /** Segmented control with big tap targets. */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; disabled?: boolean }[] }) {

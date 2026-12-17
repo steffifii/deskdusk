@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from './components/AppShell'
 import { FullScreenLoader } from './components/ui'
+import { MotionRoot } from './components/motion'
 import { useSession } from './session/SessionContext'
 import type { AppContextOption } from './types/api'
 import LoginPage from './pages/LoginPage'
@@ -67,6 +68,7 @@ function companyPages() {
 
 export default function App() {
   return (
+    <MotionRoot>
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/choose" element={<ChooseContextPage />} />
@@ -124,5 +126,6 @@ export default function App() {
 
       <Route path="*" element={<RootRedirect />} />
     </Routes>
+    </MotionRoot>
   )
 }

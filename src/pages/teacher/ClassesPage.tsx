@@ -81,7 +81,7 @@ export default function ClassesPage() {
                               </Badge>
                             </button>
                           ) : canTakeAttendance(s) ? (
-                            <button onClick={() => setAttending(s)} className="min-h-10 rounded-full btn-gloss px-4 text-sm font-semibold text-white shadow-brand inset-shadow-gloss active:inset-shadow-pressed">
+                            <button onClick={() => setAttending(s)} className="min-h-10 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 active:inset-shadow-pressed">
                               Take attendance
                             </button>
                           ) : (

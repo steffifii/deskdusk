@@ -30,7 +30,7 @@ export function CentreHomePage() {
             <StatTile icon="user" label="Teachers" value={o.data.teachers.length} to={`${base}/teachers`} />
             <StatTile icon="book" label="Classes" value={o.data.classes.length} to={`${base}/classes`} />
             <StatTile icon="users" label="Students" value={o.data.students.length} to={`${base}/students`} />
-            <StatTile icon="cash" label="Income this month" value={<Money cents={thisMonth.reduce((n, r) => n + r.grossIncomeCents, 0)} />} tone="green" />
+            <StatTile icon="cash" label="Income this month" value={<Money countUp cents={thisMonth.reduce((n, r) => n + r.grossIncomeCents, 0)} />} tone="green" />
           </div>
 
           <section>
@@ -80,8 +80,8 @@ export function CentreTeachersPage() {
       ) : (
         <ul className="space-y-3">
           {o.data.teachers.map((t) => (
-            <li key={t.userId} className="flex items-center gap-3 rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
-              <span className="grid size-11 place-items-center rounded-full bg-brand-50 font-bold text-brand-700">
+            <li key={t.userId} className="flex items-center gap-3 rounded-2xl glass p-4 shadow-glass ring-1 ring-slate-200">
+              <span className="grid size-11 place-items-center rounded-full bg-brand-fill font-semibold text-white">
                 {t.fullName.split(' ').map((p) => p[0]).join('')}
               </span>
               <div className="min-w-0 flex-1">
@@ -151,7 +151,7 @@ export function CentreStudentsPage() {
       {!o.data ? (
         <LoadingBlock />
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+        <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass ring-1 ring-slate-200">
           {o.data.students.map((s) => (
             <li key={s.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

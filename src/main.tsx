@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router'
 import { SessionProvider } from './session/SessionContext'
 import App from './App'
+import '@fontsource-variable/inter'
 import './index.css'
 
 const queryClient = new QueryClient({

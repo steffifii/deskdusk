@@ -56,18 +56,25 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
 ## Design
-Clean, modern, friendly **liquid glass** in **sky blue** (2026-12-17). No pink or purple anywhere.
-- Main: sky #38BDF8 → #0EA5E9 (`bg-brand-gradient`). White text FAILS on sky (2.1 / 2.8:1): sky fills use `text-on-brand`
-  (navy on the company side, white on the tuition side). Deep sky #0369A1 (`brand-700` / `deep-sky`) for text and links.
-- Company side `data-side="day"` = sky; tuition side `data-side="dusk"` = deep evening blue #1E3A8A with sky highlights.
-- Accent: scarlet #E11D2A (`accent`, `btn-gloss` primary buttons, active-nav marker, key badges) — sparingly.
-- Errors: darker red #B91C1C (`text-error`) with the `alert` icon, so they never look like the accent. Danger buttons are outlined.
-- Canvas: cloud white #F8FBFF with faint sky/white blobs (body::before/::after in index.css; slow drift, off for reduced motion).
-- Surfaces: `glass` (cards), `glass-chrome` (top bar, tab bar, sidebar), `glass-sheet` (sheets); edge =
-  `ring-1 ring-sky-200/70 shadow-glass inset-shadow-glass`. Solid fallback when backdrop-filter is unsupported.
-- Login: full-bleed sky panel (#0284C7 → #0369A1 → #1E3A8A, kept dark enough for white text) with a wave edge.
-- Every text/background pair must meet WCAG AA; never #38BDF8 for text on white.
+Restrained, real-product look (Linear / Stripe / Apple) with a **day and dusk sky** palette (2026-12-17). Inter font,
+tight heading letter-spacing, generous white space. No blobs, wave edges or illustrations. Colour tokens: src/index.css.
+- Three sides via `data-side` on `.app-shell` (`sideFor()` in AppShell): `day` = company (employee, manager),
+  `dusk` = tuition (teacher, student, centre admin), `admin` = platform admin. `brand-*`, `--brand-gradient` and the canvas follow it.
+- Day: peach #FF9A62 → coral #FF6B6B → pink #F25C9A, main colour coral, canvas #FFF5F0. Soft and warm, never deep red.
+  White text FAILS on coral (2.8:1), so white-text fills use darkened hues #B9541A → #C23D4B → #C92E76; solid day colour #C23D4B.
+- Dusk: magenta #C026D3 → violet #7C3AED → indigo #4338CA, main colour violet, canvas #F7F5FF.
+- Admin: neutral canvas #FAF9FF; company items in day colours (`bg-day`, `bg-day-soft`), tuition items in dusk (`bg-dusk`).
+- Gradients ONLY on: the main button (`Button variant="cta"` / `btn-gloss`, one per screen), active nav pill, avatars
+  (`bg-brand-fill`) and the logo (sunset → dusk). Everything else is solid colour and white (wallet cards = `bg-brand-50` tint).
+- Login only: "Desks by day." in the day gradient, "Classes by dusk." in the dusk gradient; avatars/glow per person's side.
+- Headings #1E1B4B (`slate-900` is remapped to it), body #475569. Errors #B91C1C (`text-error`) + `alert` icon; danger buttons outlined.
+- Glass only on the top bar, bottom tab bar (`glass-chrome`) and sheets (`glass-sheet`). Cards: plain white, `ring-1 ring-slate-200`.
+- Every text/background pair must meet WCAG AA (check numerically when changing colours).
+- Motion (`motion` library, helpers in components/motion.tsx): page fade/slide, staggered login entrance, spring sheets,
+  count-up money (`<Money countUp>`), gliding nav pill. Transform + opacity only. `MotionRoot` makes everything instant
+  for prefers-reduced-motion; index.css kills CSS transitions too.
 - `Sheet` renders in a portal (a blurred ancestor would trap its fixed overlay) and copies data-side.
+- Login photos: public/hero-day-1400.jpg and hero-dusk-1400.jpg are resized copies of hero.jpg / hero-dusk.jpg.
 
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.

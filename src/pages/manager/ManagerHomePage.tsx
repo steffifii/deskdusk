@@ -25,13 +25,13 @@ export default function ManagerHomePage() {
       <Greeting />
       <WalletCard />
 
-      <Link to={`${base}/company`} className="flex items-center gap-4 rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70 transition hover:ring-brand-200">
+      <Link to={`${base}/company`} className="flex items-center gap-4 rounded-2xl glass p-4 shadow-glass ring-1 ring-slate-200 transition hover:ring-brand-200">
         <span className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600">
           <Icon name="building" className="size-6" />
         </span>
         <span className="flex-1">
           <span className="block text-sm text-slate-500">{ctx.orgName} company wallet</span>
-          <span className="block text-xl font-extrabold">{company.data ? <Money cents={company.data.balanceCents} /> : '…'}</span>
+          <span className="block text-xl font-extrabold">{company.data ? <Money countUp cents={company.data.balanceCents} /> : '…'}</span>
         </span>
         <Icon name="chevronRight" className="text-slate-400" />
       </Link>

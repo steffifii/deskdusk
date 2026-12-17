@@ -28,10 +28,10 @@ export default function TimetablePage() {
       ) : (
         <>
           {next ? (
-            <div className="bg-brand-gradient rounded-[28px] p-5 text-on-brand shadow-brand inset-shadow-gloss ring-1 ring-white/40">
-              <p className="text-sm font-medium text-on-brand/80">Next class · {friendlyDate(next.period.start)}</p>
+            <div className="rounded-2xl bg-brand-50 p-5 text-navy ring-1 ring-brand-200">
+              <p className="text-sm font-medium text-brand-700">Next class · {friendlyDate(next.period.start)}</p>
               <p className="mt-1 text-2xl font-extrabold">{next.className}</p>
-              <div className="mt-3 grid gap-1 text-on-brand/90">
+              <div className="mt-3 grid gap-1 text-slate-700">
                 <span className="flex items-center gap-2">
                   <Icon name="clock" className="size-4" /> {formatRange(next.period)}
                 </span>
@@ -85,7 +85,7 @@ export default function TimetablePage() {
 
 function SessionRow({ s, past }: { s: StudentSessionView; past?: boolean }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+    <li className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass ring-1 ring-slate-200">
       <div className="min-w-0 flex-1">
         <p className="font-bold">{s.className}</p>
         <p className="text-sm text-slate-500">

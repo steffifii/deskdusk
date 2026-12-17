@@ -18,16 +18,16 @@ export default function CompanyWalletPage() {
         <LoadingBlock />
       ) : wallet.data ? (
         <>
-          <div className="bg-brand-gradient rounded-[28px] p-5 text-on-brand shadow-brand inset-shadow-gloss ring-1 ring-white/40 sm:p-6">
-            <p className="flex items-center gap-2 text-sm text-on-brand/80">
+          <div className="rounded-2xl bg-brand-50 p-5 text-navy ring-1 ring-brand-200 sm:p-6">
+            <p className="flex items-center gap-2 text-sm text-brand-700">
               <Icon name="building" className="size-4" /> {wallet.data.orgName}
             </p>
-            <p className="mt-1 text-4xl font-extrabold tracking-tight">
-              <Money cents={wallet.data.balanceCents} />
+            <p className="mt-1 text-4xl font-semibold tracking-tight">
+              <Money countUp cents={wallet.data.balanceCents} />
             </p>
             <Link
               to={`${base}/topup?wallet=${wallet.data.walletId}`}
-              className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 font-semibold text-brand-700 shadow-[0_6px_16px_-8px_rgb(30_10_60/.5)] inset-shadow-glass hover:bg-white/90 active:scale-[.97] active:inset-shadow-pressed"
+              className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
             >
               <Icon name="plus" /> Top up company wallet
             </Link>
@@ -36,7 +36,7 @@ export default function CompanyWalletPage() {
           {wallet.data.transactions.length === 0 ? (
             <EmptyState icon="wallet" title="No transactions yet" />
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+            <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass ring-1 ring-slate-200">
               {wallet.data.transactions.map((t) => (
                 <TransactionRow key={t.id} t={t} showBalance />
               ))}

@@ -33,8 +33,8 @@ export default function TeacherHomePage() {
 
       <div className="grid grid-cols-3 gap-3">
         <StatTile icon="calendar" label="Upcoming sessions" value={all.filter((s) => Date.parse(s.booking.period.end) > Date.now()).length} to={`${base}/classes`} />
-        <StatTile icon="cash" label="Income this month" value={<Money cents={monthIncome} />} to={`${base}/income`} tone="green" />
-        <StatTile icon="chart" label="Revenue share owed" value={<Money cents={owed} />} to={`${base}/income`} tone="amber" />
+        <StatTile icon="cash" label="Income this month" value={<Money countUp cents={monthIncome} />} to={`${base}/income`} tone="green" />
+        <StatTile icon="chart" label="Revenue share owed" value={<Money countUp cents={owed} />} to={`${base}/income`} tone="amber" />
       </div>
 
       {needAttendance.length > 0 && (
@@ -73,7 +73,7 @@ export default function TeacherHomePage() {
         ) : (
           <ul className="space-y-2">
             {upcoming.map((s) => (
-              <li key={s.session.id} className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+              <li key={s.session.id} className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass ring-1 ring-slate-200">
                 <div className="w-16 shrink-0 rounded-xl bg-brand-50 py-2 text-center">
                   <p className="text-xs font-semibold text-brand-700">{friendlyDate(s.booking.period.start)}</p>
                 </div>

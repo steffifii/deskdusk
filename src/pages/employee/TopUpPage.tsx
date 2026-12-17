@@ -121,7 +121,7 @@ export default function TopUpPage() {
           </section>
 
           <ErrorBanner error={createTopup.error} />
-          <Button className="w-full" disabled={!valid} loading={createTopup.isPending} onClick={start} icon="lock">
+          <Button variant="cta" className="w-full" disabled={!valid} loading={createTopup.isPending} onClick={start} icon="lock">
             Continue to checkout{valid && amountCents !== null ? ` · ${formatCents(amountCents)}` : ''}
           </Button>
           <p className="text-center text-xs text-slate-500">Prototype: no real card is charged.</p>
@@ -137,7 +137,7 @@ function AmountChip({ selected, onClick, children }: { selected: boolean; onClic
       onClick={onClick}
       className={cx(
         'min-h-14 rounded-xl text-base font-bold ring-1 transition',
-        selected ? 'bg-brand-gradient text-on-brand shadow-brand ring-white/40' : 'bg-white/80 text-slate-800 ring-slate-200 hover:ring-slate-300',
+        selected ? 'bg-brand-700 text-on-brand shadow-brand ring-white/40' : 'bg-white/80 text-slate-800 ring-slate-200 hover:ring-slate-300',
       )}
     >
       {children}
@@ -165,7 +165,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
       <div className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-sm font-extrabold tracking-wide text-amber-950 uppercase">
         <Icon name="info" className="size-4" /> Test mode — no real money moves
       </div>
-      <div className="overflow-hidden rounded-3xl bg-white shadow-glass ring-1 ring-sky-200/70">
+      <div className="overflow-hidden rounded-3xl bg-white shadow-glass ring-1 ring-slate-200">
         <div className="border-b border-slate-100 bg-slate-50 p-5">
           <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Icon name="lock" className="size-3.5" /> Stripe Checkout (mock) · {topup.stripeCheckoutSessionId}
@@ -176,7 +176,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
 
         {pay.isPending ? (
           <div className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-            <Spinner className="size-10 text-deep-sky" />
+            <Spinner className="size-10 text-brand-700" />
             <p className="font-bold">Payment pending…</p>
             <p className="text-sm text-slate-500">Waiting for Stripe to confirm. Your wallet is credited once the payment succeeds.</p>
           </div>
@@ -247,7 +247,7 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
           </>
         )}
         <div className="mt-6 grid gap-2">
-          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-full btn-gloss font-semibold text-white shadow-brand inset-shadow-gloss hover:brightness-110 active:inset-shadow-pressed">
+          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-700 font-semibold text-white hover:bg-brand-800 active:inset-shadow-pressed">
             Back to home
           </Link>
           <Button variant="ghost" onClick={onAgain}>

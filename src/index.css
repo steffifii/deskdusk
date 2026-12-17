@@ -2,41 +2,39 @@
 /* the Android project holds a built copy of the app — don't scan it */
 @source not "../android";
 
-/* ───────────── Liquid glass, sky blue ─────────────
-   Main: sky #38BDF8 → #0EA5E9. White text fails on both (2.1 / 2.8:1), so the company side puts
-   navy text on sky fills (--on-brand) and uses deep sky #0369A1 for text, links and borders.
-   Accent: scarlet #E11D2A, sparingly — primary buttons, the active-nav marker, key badges.
-   Errors use a darker red #B91C1C with a warning icon so they never look like the accent.
-   Tuition (dusk) side: deep evening blue #1E3A8A with sky highlights, white text on its fills.
-   No pink or purple anywhere. */
+/* ───────────── Day and dusk sky ─────────────
+   Day (company side): peach #FF9A62 → coral #FF6B6B → pink #F25C9A, main colour coral, canvas #FFF5F0.
+   Dusk (tuition side): magenta #C026D3 → violet #7C3AED → indigo #4338CA, main colour violet, canvas #F7F5FF.
+   Platform admin: neutral canvas #FAF9FF; company items in day colours, tuition items in dusk colours.
+   - Gradients ONLY on the main button (btn-gloss), active nav, avatars (bg-brand-fill) and the logo.
+     Everything else is solid colour and white.
+   - White text fails on the bright day colours (coral 2.8:1), so fills that carry white text use the same
+     hues darkened: #B9541A → #C8414F → #C92E76 (all ≥ 4.8:1). Solid day colour for text/buttons: #C8414F.
+     The bright gradient is used where nothing sits on it as small text (logo, login headline on dark glass).
+   - Headings #1E1B4B (slate-900 is remapped to it), body text #475569 (slate-600). Errors #B91C1C + warning icon.
+   - Glass only on the top bar, bottom tab bar and sheets. Cards are plain white with a light border.
+   - Motion: transform + opacity only; all of it off for prefers-reduced-motion (see components/motion.tsx). */
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-sky-pop: #38bdf8;
-  --color-deep-sky: #0369a1;
-  --color-navy: #0f172a;
-  --color-evening: #1e3a8a;
-  --color-accent: #e11d2a;
+  --color-canvas: #faf9ff;
+  --color-navy: #1e1b4b;
+  --color-slate-900: #1e1b4b;
+  --color-slate-500: #5d6a7e;
   --color-error: #b91c1c;
+  /* side colours by name, for screens that show both (admin calendar) */
+  --color-day: #c23d4b;
+  --color-day-soft: #ffd5cc;
+  --color-dusk: #7c3aed;
+  --color-dusk-soft: #e4dcff;
+  --color-evening: #4338ca;
 
-  /* Neutrals tuned for glass: pale fills/lines turn translucent so the sky shows through */
-  --color-slate-50: rgb(255 255 255 / 0.55);
-  --color-slate-100: rgb(15 23 42 / 0.05);
-  --color-slate-200: rgb(15 23 42 / 0.1);
-  --color-slate-400: #5c6577;
-  --color-slate-500: #4a5466;
-  --color-slate-600: #3a4456;
-
-  /* glass edge: a faint sky hairline outside, a bright white line inside, a highlight on top */
-  --shadow-glass: 0 1px 2px rgb(3 105 161 / 0.06), 0 12px 32px -16px rgb(3 105 161 / 0.25);
-  --inset-shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 0 0 1px rgb(255 255 255 / 0.55);
-  --inset-shadow-gloss: inset 0 1px 0 rgb(255 255 255 / 0.3);
-  --inset-shadow-pressed: inset 0 2px 6px rgb(15 23 42 / 0.3);
-  --shadow-accent: 0 10px 22px -10px rgb(225 29 42 / 0.6);
+  --shadow-glass: 0 1px 2px rgb(30 27 75 / 0.04);
+  --inset-shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.7);
+  --inset-shadow-pressed: inset 0 1px 3px rgb(30 27 75 / 0.25);
 }
 
-/* brand-* follows the side of the business: day (company) or dusk (tuition) */
 @theme inline {
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
@@ -48,146 +46,132 @@
   --color-brand-700: var(--brand-700);
   --color-brand-800: var(--brand-800);
   --color-on-brand: var(--on-brand);
-  --shadow-brand: 0 10px 24px -12px var(--brand-shadow);
+  --shadow-brand: 0 1px 2px rgb(30 27 75 / 0.1);
+  --shadow-accent: 0 6px 16px -6px var(--brand-glow);
 }
 
-/* Day (companies): sky blue */
+/* Day (companies): warm coral */
 :root,
 [data-side='day'] {
-  --brand-50: rgb(14 165 233 / 0.09);
-  --brand-100: rgb(14 165 233 / 0.16);
-  --brand-200: rgb(14 165 233 / 0.3);
-  --brand-300: #7dd3fc;
-  --brand-400: #38bdf8;
-  --brand-500: #0ea5e9;
-  --brand-600: #0284c7;
-  --brand-700: #0369a1;
-  --brand-800: #075985;
-  --on-brand: #0f172a;
-  --brand-shadow: rgb(14 165 233 / 0.5);
-  --brand-gradient: linear-gradient(120deg, #38bdf8 0%, #0ea5e9 100%);
-
-  --canvas-base: linear-gradient(170deg, #f8fbff 0%, #f3f9ff 55%, #f8fbff 100%);
-  --canvas-blobs:
-    radial-gradient(34% 30% at 16% 18%, rgb(56 189 248 / 0.16), transparent 70%),
-    radial-gradient(30% 26% at 82% 22%, rgb(255 255 255 / 0.9), transparent 70%),
-    radial-gradient(32% 30% at 74% 80%, rgb(14 165 233 / 0.1), transparent 70%),
-    radial-gradient(28% 24% at 22% 82%, rgb(255 255 255 / 0.85), transparent 70%);
-}
-
-/* Dusk (tuition centres): deep evening blue with sky highlights */
-[data-side='dusk'] {
-  --brand-50: rgb(30 58 138 / 0.08);
-  --brand-100: rgb(30 58 138 / 0.14);
-  --brand-200: rgb(30 58 138 / 0.26);
-  --brand-300: #93c5fd;
-  --brand-400: #38bdf8;
-  --brand-500: #0ea5e9;
-  --brand-600: #1e40af;
-  --brand-700: #1e3a8a;
-  --brand-800: #172554;
+  --brand-50: #fff1ec;
+  --brand-100: #ffe4dc;
+  --brand-200: #ffcdc2;
+  --brand-300: #ffa99a;
+  --brand-400: #ff8a80;
+  --brand-500: #ff6b6b;
+  --brand-600: #e0525a;
+  --brand-700: #c23d4b;
+  --brand-800: #a3313f;
+  --brand-gradient: linear-gradient(115deg, #b9541a 0%, #c23d4b 50%, #c92e76 100%);
+  --brand-glow: rgb(255 107 107 / 0.45);
+  --spotlight: rgb(255 138 98 / 0.22);
+  --canvas: #fff5f0;
   --on-brand: #ffffff;
-  --brand-shadow: rgb(30 58 138 / 0.45);
-  --brand-gradient: linear-gradient(120deg, #1e3a8a 0%, #1e40af 60%, #0369a1 100%);
 }
-/* the page canvas follows the side of the active role (the app shell carries data-side) */
+
+/* Dusk (tuition centres): violet */
+[data-side='dusk'] {
+  --brand-50: #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
+  --brand-400: #a78bfa;
+  --brand-500: #8b5cf6;
+  --brand-600: #7c3aed;
+  --brand-700: #6d28d9;
+  --brand-800: #5b21b6;
+  --brand-gradient: linear-gradient(115deg, #c026d3 0%, #7c3aed 50%, #4338ca 100%);
+  --brand-glow: rgb(124 58 237 / 0.4);
+  --spotlight: rgb(139 92 246 / 0.2);
+  --canvas: #f7f5ff;
+  --on-brand: #ffffff;
+}
+
+/* Platform admin: neutral, sunset-to-dusk accents */
+[data-side='admin'] {
+  --brand-50: #f5f3ff;
+  --brand-100: #ede9fe;
+  --brand-200: #ddd6fe;
+  --brand-300: #c4b5fd;
+  --brand-400: #a78bfa;
+  --brand-500: #8b5cf6;
+  --brand-600: #7c3aed;
+  --brand-700: #6d28d9;
+  --brand-800: #5b21b6;
+  --brand-gradient: linear-gradient(115deg, #c8414f 0%, #c92e76 30%, #7c3aed 70%, #4338ca 100%);
+  --brand-glow: rgb(201 46 118 / 0.35);
+  --spotlight: rgb(201 46 118 / 0.16);
+  --canvas: #faf9ff;
+  --on-brand: #ffffff;
+}
+
+/* The page canvas follows the side of whoever is logged in */
+body:has(.app-shell[data-side='day']) {
+  background-color: #fff5f0;
+}
 body:has(.app-shell[data-side='dusk']) {
-  --canvas-base: linear-gradient(170deg, #f5f8ff 0%, #eef4ff 55%, #f5f9ff 100%);
-  --canvas-blobs:
-    radial-gradient(34% 30% at 16% 18%, rgb(30 58 138 / 0.08), transparent 70%),
-    radial-gradient(30% 26% at 82% 22%, rgb(56 189 248 / 0.14), transparent 70%),
-    radial-gradient(28% 26% at 72% 82%, rgb(255 255 255 / 0.85), transparent 70%);
+  background-color: #f7f5ff;
+}
+.app-shell {
+  background-color: var(--canvas);
 }
 
-/* ───────────── The colourful canvas behind the glass ─────────────
-   Two fixed layers: a static base gradient, and soft colour blobs that drift slowly.
-   Only `transform` animates, so the browser can do it on the GPU without repainting. */
-html {
-  background-color: #f8fbff; /* solid fallback */
-}
-body::before,
-body::after {
-  content: '';
-  position: fixed;
-  pointer-events: none;
-}
-body::before {
-  inset: 0;
-  z-index: -2;
-  background: var(--canvas-base);
-}
-body::after {
-  inset: -20%;
-  z-index: -1;
-  background: var(--canvas-blobs);
-  animation: canvas-drift 48s ease-in-out infinite alternate;
-  will-change: transform;
-}
-@keyframes canvas-drift {
-  0% {
-    transform: translate3d(-3%, -2%, 0) rotate(0deg) scale(1);
-  }
-  50% {
-    transform: translate3d(2%, 3%, 0) rotate(6deg) scale(1.06);
-  }
-  100% {
-    transform: translate3d(4%, -2%, 0) rotate(-4deg) scale(1.02);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body::after {
-    animation: none;
-  }
-}
-
-/* ───────────── Glass surfaces ─────────────
-   glass         cards and panels: see-through white with a light frosted blur. On the pale canvas
-                 even 0.5 white keeps body text far above AA. Phones get a lighter blur radius.
-   glass-chrome  the always-visible chrome (top bar, tab bar, sidebar).
-   glass-sheet   bottom sheets / dialogs: the strongest fill.
-   Edges: ring-1 ring-sky-200/70 (hairline) + inset-shadow-glass (bright inner line + top highlight). */
+/* ───────────── Surfaces ─────────────
+   glass         plain white card (the name stays so existing markup keeps working) — no blur.
+   glass-chrome  top bar and bottom tab bar: frosted.
+   glass-sheet   sheets / pop-ups: frosted, strongest fill.
+   Edges: ring-1 ring-slate-200 + shadow-glass. */
 @utility glass {
-  background-color: rgb(255 255 255 / 0.5);
-  -webkit-backdrop-filter: blur(10px) saturate(160%);
-  backdrop-filter: blur(10px) saturate(160%);
-  @media (min-width: 64rem) {
-    -webkit-backdrop-filter: blur(16px) saturate(170%);
-    backdrop-filter: blur(16px) saturate(170%);
-  }
+  background-color: #ffffff;
 }
 @utility glass-chrome {
-  background-color: rgb(255 255 255 / 0.6);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
+  background-color: rgb(255 255 255 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
 }
 @utility glass-sheet {
-  background-color: rgb(255 255 255 / 0.85);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
+  background-color: rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
 }
-/* No backdrop-filter support: solid fills, so text never sits on a busy background */
+/* No backdrop-filter support: solid fills */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
   .glass-chrome,
   .glass-sheet {
-    background-color: rgb(255 255 255 / 0.95);
+    background-color: #ffffff;
   }
 }
 
-/* Primary call to action: scarlet glossy pill (white text 4.6:1+; the lighter top band sits above the text) */
+/* The main action on a screen: the brand gradient with a shine sweep on hover (transform only) */
 @utility btn-gloss {
-  background-image:
-    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.03) 48%, rgb(255 255 255 / 0) 50%),
-    linear-gradient(180deg, #e11d2a 0%, #e11d2a 50%, #c8161f 100%);
-  text-shadow: 0 1px 1px rgb(60 0 0 / 0.2);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--brand-700);
+  background-image: var(--brand-gradient);
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
+    transform: translateX(-110%);
+    pointer-events: none;
+  }
+  &:hover:not(:disabled)::after {
+    transform: translateX(110%);
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  &:disabled {
+    background-image: none;
+    background-color: var(--color-slate-300);
+  }
 }
 
-.bg-brand-gradient {
+/* Gradient fill: ONLY active nav and avatars (white text, AA on every stop) */
+.bg-brand-fill {
+  background-color: var(--brand-700);
   background-image: var(--brand-gradient);
-}
-/* choose page strip: day sky into the evening blue (decorative, no text on it) */
-.bg-day-to-dusk {
-  background-image: linear-gradient(120deg, #38bdf8 0%, #0ea5e9 45%, #1e3a8a 100%);
 }
 
 html,
@@ -195,15 +179,36 @@ body,
 #root {
   min-height: 100%;
 }
+html,
+body {
+  background-color: var(--color-canvas);
+}
 body {
   @apply text-slate-900 antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  color: var(--color-slate-900);
   -webkit-tap-highlight-color: transparent;
 }
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
 :focus-visible {
-  outline: 2px solid var(--brand-500);
+  outline: 2px solid var(--brand-600);
   outline-offset: 2px;
 }
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0s !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
 }

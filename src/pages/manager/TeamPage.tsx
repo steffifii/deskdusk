@@ -36,8 +36,8 @@ export default function TeamPage() {
         ) : (
           <ul className="space-y-2">
             {team.data?.map((m) => (
-              <li key={m.userId} className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-50 font-bold text-brand-700">
+              <li key={m.userId} className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass ring-1 ring-slate-200">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-fill font-semibold text-white">
                   {m.fullName.split(' ').map((p) => p[0]).join('')}
                 </span>
                 <div className="min-w-0 flex-1">

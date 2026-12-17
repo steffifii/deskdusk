@@ -14,8 +14,8 @@ export default function AdminHomePage() {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <StatTile icon="refresh" label="Refund requests waiting" value={o.data.pendingRefunds} to="/admin/refunds" tone={o.data.pendingRefunds ? 'amber' : 'brand'} />
           <StatTile icon="calendar" label="Bookings today" value={o.data.bookingsToday} to="/admin/calendar" />
-          <StatTile icon="card" label="Top-ups this month" value={<Money cents={o.data.topupsThisMonthCents} />} to="/admin/topups" tone="green" />
-          <StatTile icon="chart" label="Revenue share not yet paid" value={<Money cents={o.data.unsettledShareCents} />} to="/admin/settlements" />
+          <StatTile icon="card" label="Top-ups this month" value={<Money countUp cents={o.data.topupsThisMonthCents} />} to="/admin/topups" tone="green" />
+          <StatTile icon="chart" label="Revenue share not yet paid" value={<Money countUp cents={o.data.unsettledShareCents} />} to="/admin/settlements" />
           <StatTile icon="box" label="Pantry items low on stock" value={o.data.lowStockItems} to="/admin/pantry" tone={o.data.lowStockItems ? 'amber' : 'brand'} />
         </div>
       )}

@@ -41,7 +41,7 @@ export default function IncomePage() {
         ) : income.data?.length === 0 ? (
           <EmptyState icon="cash" title="No income reported yet" />
         ) : (
-          <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+          <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass ring-1 ring-slate-200">
             {income.data?.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">

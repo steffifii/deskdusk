@@ -349,7 +349,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
                 </div>
               )}
               <ErrorBanner error={saveError} />
-              <Button className="w-full" disabled={short} loading={saving} onClick={confirm} icon="wallet">
+              <Button variant="cta" className="w-full" disabled={short} loading={saving} onClick={confirm} icon="wallet">
                 Pay {formatCents(quote.data.priceCents)} and book
               </Button>
             </div>
@@ -365,7 +365,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
 function StepTitle({ n, children }: { n: number; children: string }) {
   return (
     <h2 className="mb-3 flex items-center gap-2 font-bold">
-      <span className="grid size-7 place-items-center rounded-full bg-brand-gradient text-sm text-on-brand shadow-brand">{n}</span>
+      <span className="grid size-7 place-items-center rounded-full bg-brand-700 text-sm text-on-brand shadow-brand">{n}</span>
       {children}
     </h2>
   )
@@ -418,7 +418,7 @@ function RoomOption({
         selected ? 'bg-brand-50 ring-2 ring-brand-500' : 'bg-white/80 ring-slate-200 hover:ring-slate-300',
       )}
     >
-      <span className={cx('grid size-12 shrink-0 place-items-center rounded-xl', selected ? 'bg-brand-gradient text-on-brand shadow-brand' : 'bg-slate-100 text-slate-600')}>
+      <span className={cx('grid size-12 shrink-0 place-items-center rounded-xl', selected ? 'bg-brand-700 text-on-brand shadow-brand' : 'bg-slate-100 text-slate-600')}>
         <Icon name="door" className="size-6" />
       </span>
       <span className="min-w-0 flex-1">
@@ -480,7 +480,7 @@ function SeatPicker({
           taken
             ? 'cursor-not-allowed bg-slate-100 text-slate-300 line-through'
             : isSel
-              ? 'bg-brand-gradient text-on-brand shadow-brand ring-2 ring-white/70'
+              ? 'bg-brand-700 text-on-brand shadow-brand ring-2 ring-white/70'
               : 'bg-white/80 text-slate-700 ring-1 ring-slate-300 hover:ring-brand-400',
         )}
       >
@@ -512,7 +512,7 @@ function SeatPicker({
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
         <Legend className="bg-white/80 ring-1 ring-slate-300" label="Free" />
-        <Legend className="bg-brand-gradient" label="Your pick" />
+        <Legend className="bg-brand-700" label="Your pick" />
         <Legend className="bg-slate-200" label="Taken" />
         <span className="ml-auto font-semibold text-slate-700">
           {selected.length} seat{selected.length === 1 ? '' : 's'} selected
@@ -541,7 +541,7 @@ function BookedSheet({ booking, onClose }: { booking: BookingView | null; onClos
             Paid {formatCents(booking.priceCents)} from {booking.paidFrom === 'company' ? `the ${booking.orgName} company wallet` : 'your wallet'}. Need to cancel? Send a request from My bookings.
           </p>
           <div className="grid gap-2">
-            <Link to={`${base}/bookings`} className="inline-flex min-h-12 items-center justify-center rounded-full btn-gloss font-semibold text-white shadow-brand inset-shadow-gloss hover:brightness-110 active:inset-shadow-pressed">
+            <Link to={`${base}/bookings`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-700 font-semibold text-white hover:bg-brand-800 active:inset-shadow-pressed">
               View my bookings
             </Link>
             <Button variant="ghost" onClick={onClose}>

@@ -21,14 +21,14 @@ export function BookingStatusBadge({ b }: { b: BookingView }) {
   if (rr?.status === 'pending') return <Badge tone="amber">Cancellation requested</Badge>
   if (b.status === 'no_show') return <Badge tone="rose">No-show</Badge>
   if (b.status === 'completed' || Date.parse(b.period.end) <= Date.now()) return <Badge>Completed</Badge>
-  if (Date.parse(b.period.start) <= Date.now()) return <Badge tone="accent">Happening now</Badge>
+  if (Date.parse(b.period.start) <= Date.now()) return <Badge tone="brand">Happening now</Badge>
   if (b.status === 'pending_payment') return <Badge tone="amber">Awaiting payment</Badge>
   return <Badge tone="green">Confirmed</Badge>
 }
 
 export function BookingCard({ b, action, footer }: { b: BookingView; action?: ReactNode; footer?: ReactNode }) {
   return (
-    <div className="rounded-2xl glass p-4 shadow-glass inset-shadow-glass ring-1 ring-sky-200/70">
+    <div className="rounded-2xl glass p-4 shadow-glass ring-1 ring-slate-200">
       <div className="flex items-start gap-3">
         <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-600">
           <Icon name={b.scope === 'whole_room' ? 'door' : 'seat'} className="size-6" />
