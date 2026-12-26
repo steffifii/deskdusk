@@ -69,50 +69,74 @@ function useDuskAmount(side: Side, ms: number) {
   return t
 }
 
-/** A soft round glow texture for the sun and the moon. */
-function useGlowTexture() {
-  return useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 128
-    const g = c.getContext('2d')!
-    const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-    grd.addColorStop(0, 'rgba(255,255,255,1)')
-    grd.addColorStop(0.32, 'rgba(255,255,255,0.95)')
-    grd.addColorStop(0.36, 'rgba(255,255,255,0.35)')
-    grd.addColorStop(1, 'rgba(255,255,255,0)')
-    g.fillStyle = grd
-    g.fillRect(0, 0, 128, 128)
-    const tex = new THREE.CanvasTexture(c)
-    tex.colorSpace = THREE.SRGBColorSpace
-    return tex
-  }, [])
+/*
+ * The sun / moon disc and its glow, drawn by our own tiny shader. Three's built-in sprite shader
+ * showed up as coloured noise on iPhone (shadergradient rewrites some of Three's shared shader
+ * chunks); this one uses none of them, and computes the disc mathematically, so it stays smooth.
+ */
+const ORB_VERTEX = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`
+const ORB_FRAGMENT = /* glsl */ `
+precision highp float;
+uniform vec3 uColor;
+uniform float uOpacity;
+varying vec2 vUv;
+void main() {
+  float d = length(vUv - 0.5) * 2.0;            // 0 at the centre, 1 at the edge of the quad
+  float disc = 1.0 - smoothstep(0.3, 0.335, d);  // the crisp body
+  float glow = pow(max(0.0, 1.0 - d), 2.2) * 0.5; // soft halo around it
+  float a = clamp(disc + glow, 0.0, 1.0) * uOpacity;
+  gl_FragColor = vec4(uColor, a);
+}`
+
+function Orb({ color, orbRef }: { color: string; orbRef: React.RefObject<THREE.Mesh | null> }) {
+  const uniforms = useMemo(() => ({ uColor: { value: new THREE.Color(color) }, uOpacity: { value: 1 } }), [color])
+  return (
+    <mesh ref={orbRef} renderOrder={10} frustumCulled={false}>
+      <planeGeometry args={[1, 1]} />
+      <shaderMaterial
+        vertexShader={ORB_VERTEX}
+        fragmentShader={ORB_FRAGMENT}
+        uniforms={uniforms}
+        transparent
+        depthTest={false}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </mesh>
+  )
 }
 
 /** Sun by day, moon by dusk: kept in front of the camera, it sets on the right as the moon rises on the left. */
 function SunMoon({ dusk, still }: { dusk: number; still: boolean }) {
   const { camera, size } = useThree()
-  const sun = useRef<THREE.Sprite>(null)
-  const moon = useRef<THREE.Sprite>(null)
-  const tex = useGlowTexture()
+  const sun = useRef<THREE.Mesh>(null)
+  const moon = useRef<THREE.Mesh>(null)
   const tmp = useMemo(() => ({ dir: new THREE.Vector3(), right: new THREE.Vector3(), up: new THREE.Vector3() }), [])
 
   useFrame(({ clock }) => {
     const aspect = size.width / Math.max(1, size.height)
     const drift = still ? 0 : Math.sin(clock.elapsedTime * 0.25) * 0.03
-    const place = (s: THREE.Sprite | null, x: number, y: number, scale: number, opacity: number) => {
-      if (!s) return
+    const place = (m: THREE.Mesh | null, x: number, y: number, scale: number, opacity: number) => {
+      if (!m) return
       camera.getWorldDirection(tmp.dir)
       tmp.right.crossVectors(tmp.dir, camera.up).normalize()
       tmp.up.crossVectors(tmp.right, tmp.dir).normalize()
       const d = 1.2
       const h = Math.tan(THREE.MathUtils.degToRad((camera as THREE.PerspectiveCamera).fov / 2)) * d
-      s.position
+      m.position
         .copy(camera.position)
         .addScaledVector(tmp.dir, d)
         .addScaledVector(tmp.right, x * h * aspect)
         .addScaledVector(tmp.up, y * h)
-      s.scale.setScalar(scale * h)
-      ;(s.material as THREE.SpriteMaterial).opacity = opacity
+      m.quaternion.copy(camera.quaternion) // always face the camera
+      m.scale.setScalar(scale * h)
+      ;(m.material as THREE.ShaderMaterial).uniforms.uOpacity.value = opacity
+      m.visible = opacity > 0.001
     }
     // the sun sinks below the bottom-right edge; the moon climbs in from the left
     place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, 1 - dusk)
@@ -121,12 +145,8 @@ function SunMoon({ dusk, still }: { dusk: number; still: boolean }) {
 
   return (
     <>
-      <sprite ref={sun} renderOrder={10}>
-        <spriteMaterial map={tex} color="#fff1d6" transparent depthTest={false} depthWrite={false} />
-      </sprite>
-      <sprite ref={moon} renderOrder={10}>
-        <spriteMaterial map={tex} color="#efe6ff" transparent depthTest={false} depthWrite={false} />
-      </sprite>
+      <Orb color="#fff1d6" orbRef={sun} />
+      <Orb color="#efe6ff" orbRef={moon} />
     </>
   )
 }
