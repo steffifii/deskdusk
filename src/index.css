@@ -517,3 +517,33 @@ body.sky-theme .glass-strong {
     height 0.6s cubic-bezier(0.34, 1.45, 0.6, 1),
     opacity 0.3s ease;
 }
+
+/* The rest of the name after the logo "D": a tight line box, nudged down so the letters' baseline
+   lands on the logo's bottom edge (the drop below the baseline is the font's descent). */
+.wordmark-rest {
+  line-height: 1;
+  transform: translateY(0.09em);
+}
+
+/*
+ * Accent follows the account, not light / dark: desks (companies) are warm coral from the day
+ * palette, classes (tuition) are cool violet from the night palette. data-accent sits next to
+ * data-side; these override the side's own brand colours.
+ */
+.sky-theme[data-side='day'][data-accent='cool'],
+body.sky-theme[data-side='day'][data-accent='cool'] {
+  --brand-50: #f3effa;
+  --brand-100: #e9e0fb;
+  --brand-200: #d6c6f7;
+  --brand-500: #8b5cf6;
+  --brand-600: #6a3fd0;
+  --brand-700: #5a32b5;
+  --brand-800: #47288f;
+}
+.sky-theme[data-side='dusk'][data-accent='warm'],
+body.sky-theme[data-side='dusk'][data-accent='warm'] {
+  --brand-500: #ffcbb8;
+  --brand-600: #e0524f;
+  --brand-700: #ffc2ae;
+  --brand-800: #fff;
+}

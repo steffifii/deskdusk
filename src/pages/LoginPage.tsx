@@ -77,9 +77,13 @@ export default function LoginPage() {
       </div>
       {/* Left: the name and tagline */}
       <section className="relative flex min-h-[22rem] flex-col justify-between px-6 pt-7 pb-9 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:p-14">
-        <div className="relative flex items-center gap-3">
-          <LiquidLogo size={38} tint={sky} />
-          <span className="font-display text-[1.6rem] leading-none">DeskDusk</span>
+        {/* the mark is the first letter: it reads D + "eskDusk" */}
+        <div className="relative flex items-end gap-[3px]">
+          <LiquidLogo size={38} tint={sky} className="translate-y-[3px]" />
+          <span className="wordmark-rest font-display text-[1.6rem]">
+            <span className="sr-only">DeskDusk</span>
+            <span aria-hidden="true">eskDusk</span>
+          </span>
         </div>
         <div className="relative mt-16">
           <h1 className="font-display text-[3.2rem] leading-[0.94] sm:text-[4.5rem] lg:text-[5.25rem]">

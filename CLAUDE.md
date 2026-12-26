@@ -75,6 +75,11 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
 - Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
+- Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
+  nudged down 3px; screen readers get "DeskDusk"). Light/dark switch top right (`ModeToggle`, src/components/theme.tsx):
+  defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
+  The accent never follows the mode (user, 2026-12-26): `data-accent` warm (desks: coral, day palette) or cool
+  (classes: violet, night palette) from the account, via `accentFor()` / `useAccent()`; logo tint follows it too.
 - Logo: `<LiquidLogo tint>` (liquid-metal WebGL, after liquid-logo) under a glass lens: coral by day, violet by
   dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
   Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).

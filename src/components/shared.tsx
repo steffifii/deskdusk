@@ -9,7 +9,7 @@ import { Money } from './Money'
 import { Badge, cx } from './ui'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
-import { sideFor } from './AppShell'
+import { useAccent, useSide } from './theme'
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
@@ -39,14 +39,16 @@ export function Greeting({ children }: { children?: ReactNode }) {
 
 /** The one big card on a page (wallet, next class): a thick liquid-glass lens over the moving sky. */
 export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
-  const ctx = useActiveContext()
-  const day = sideFor(ctx) === 'day'
+  const day = useSide() === 'day'
+  const accent = useAccent()
   const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
   return (
     <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:p-6', className)}>
       {/* by day the app is white-based, so the hero carries the colour: its own moving sky */}
-      {day && <MovingGradient side="day" />}
-      {day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#a8304a]/40 via-[#b83c50]/10 to-transparent" />}
+      {day && <MovingGradient side={accent === 'warm' ? 'day' : 'dusk'} />}
+      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-r to-transparent', accent === 'warm' ? 'from-[#a8304a]/40 via-[#b83c50]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
+      {/* dark mode for desks: warm the glass so the hero still reads as day */}
+      {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e0524f]/45 via-[#f08a3e]/15 to-transparent" />}
       <div className="relative">{children}</div>
     </div>
   )

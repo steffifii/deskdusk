@@ -7,6 +7,7 @@ import { Sheet, Spinner, cx } from './ui'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
+import { AccentContext, ModeToggle, SideContext, accentFor, useMode, useSide } from './theme'
 
 /**
  * A liquid-glass lens that slides (with a little overshoot) to whichever link in `container`
@@ -122,12 +123,16 @@ export function contextIcon(ctx: AppContextOption): IconName {
 
 export function Logo({ className, side }: { className?: string; side?: 'day' | 'dusk' }) {
   return (
-    <div className={cx('flex items-center gap-3', className)}>
-      <LiquidLogo size={34} tint={side ?? 'neutral'} />
-      <div className="leading-none">
-        <div className="font-display text-[1.35rem] text-slate-900">DeskDusk</div>
-        <div className="mt-1 text-[11px] text-slate-500">Desks by day. Classes by dusk.</div>
+    <div className={cx('leading-none', className)}>
+      {/* the mark is the first letter: it reads D + "eskDusk", sitting on the same bottom line */}
+      <div className="flex items-end gap-[3px]">
+        <LiquidLogo size={34} tint={side ?? 'neutral'} className="translate-y-[3px]" />
+        <span className="wordmark-rest font-display text-[1.35rem] text-slate-900">
+          <span className="sr-only">DeskDusk</span>
+          <span aria-hidden="true">eskDusk</span>
+        </span>
       </div>
+      <div className="mt-1.5 text-[11px] text-slate-500">Desks by day. Classes by dusk.</div>
     </div>
   )
 }
@@ -140,7 +145,10 @@ export function AppShell() {
   const tabs = nav.filter((i) => i.mobile !== false).slice(0, 5)
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const side = sideFor(ctx)
+  // light / dark: follows the account until the user flips the switch (top right)
+  const [side, toggleMode] = useMode(sideFor(ctx))
+  // the accent never changes with light / dark: warm for desks, cool for classes
+  const accent = accentFor(sideFor(ctx))
   const headerGlass = useLiquidGlass<HTMLElement>({ strength: 8 })
   const tabGlass = useLiquidGlass<HTMLElement>({ strength: 12 })
   const sideGlass = useLiquidGlass<HTMLElement>({ strength: 16, blur: 6 })
@@ -150,12 +158,14 @@ export function AppShell() {
   // Sheets are portalled to <body>; give them the same day/dusk colours.
   useEffect(() => {
     document.body.dataset.side = side
+    document.body.dataset.accent = accent
     document.body.classList.add('sky-theme')
     return () => {
       delete document.body.dataset.side
+      delete document.body.dataset.accent
       document.body.classList.remove('sky-theme')
     }
-  }, [side])
+  }, [side, accent])
 
   // A new page starts at the top, not at the scroll position of the previous one.
   useEffect(() => {
@@ -168,7 +178,13 @@ export function AppShell() {
   }
 
   return (
-    <div data-side={side} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
+    <SideContext.Provider value={side}>
+    <AccentContext.Provider value={accent}>
+    <div data-side={side} data-accent={accent} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
+      {/* laptop: the light / dark switch sits at the top right of the page */}
+      <div className="fixed top-4 right-5 z-30 hidden lg:block">
+        <ModeToggle side={side} onToggle={toggleMode} />
+      </div>
       {/* the moving sky behind every page; a light wash by day keeps white text readable */}
       <div className="fixed inset-0 -z-10">
         <MovingGradient side={side} calm />
@@ -178,7 +194,7 @@ export function AppShell() {
       {/* Laptop sidebar: a floating liquid-glass panel */}
       <aside ref={sideGlass} className="glass-strong fixed inset-y-3 left-3 z-30 hidden w-[17.25rem] flex-col rounded-[28px] lg:flex">
         <div className="p-5">
-          <Logo side={side} />
+          <Logo side={accent === 'warm' ? 'day' : 'dusk'} />
         </div>
         <div className="px-4">
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} />
@@ -218,8 +234,11 @@ export function AppShell() {
       {/* Mobile header */}
       <header ref={headerGlass} className="glass-strong sticky top-0 z-30 rounded-none border-x-0 border-t-0 lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}>
-          <LiquidLogo size={36} tint={side} label="DeskDusk" />
-          <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} compact />
+          <LiquidLogo size={36} tint={accent === 'warm' ? 'day' : 'dusk'} label="DeskDusk" />
+          <div className="flex min-w-0 items-center justify-end gap-2">
+            <ModeToggle side={side} onToggle={toggleMode} />
+            <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} compact />
+          </div>
         </div>
       </header>
 
@@ -262,6 +281,8 @@ export function AppShell() {
 
       <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} onLogout={doLogout} />
     </div>
+    </AccentContext.Provider>
+    </SideContext.Provider>
   )
 }
 
@@ -310,6 +331,7 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
   const { switchTo } = useSession()
   const navigate = useNavigate()
   const [pending, setPending] = useState<string | null>(null)
+  const side = useSide()
 
   const pick = async (c: AppContextOption) => {
     if (c.key === activeKey) {
@@ -332,7 +354,7 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
       {contexts.map((c) => {
         const isActive = c.key === activeKey
         return (
-          <li key={c.key} data-side={sideFor(c)} className="sky-theme bg-transparent">
+          <li key={c.key} data-side={side} data-accent={accentFor(sideFor(c))} className="sky-theme bg-transparent">
             <button
               onClick={() => pick(c)}
               disabled={pending !== null}
