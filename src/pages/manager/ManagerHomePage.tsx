@@ -26,7 +26,7 @@ export default function ManagerHomePage() {
       <WalletCard />
 
       <Link to={`${base}/company`} className="flex items-center gap-4 rounded-xl surface p-4 transition hover:ring-brand-200">
-        <span className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600">
+        <span className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-700">
           <Icon name="building" className="size-6" />
         </span>
         <span className="flex-1">

@@ -7,8 +7,7 @@ import type { RevenueMonthRow } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { Money } from './Money'
 import { Badge, cx } from './ui'
-import { sideFor } from './AppShell'
-import { MovingGradient } from '../brand/MovingGradient'
+import { useLiquidGlass } from '../brand/liquidGlass'
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
@@ -36,20 +35,11 @@ export function Greeting({ children }: { children?: ReactNode }) {
   )
 }
 
-/** The one dark card on a page (wallet, next class), with a moving shadergradient behind it. */
+/** The one big card on a page (wallet, next class): a thick liquid-glass lens over the moving sky. */
 export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
-  const ctx = useActiveContext()
+  const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
   return (
-    <div className={cx('ink-card relative isolate overflow-hidden rounded-xl p-5 text-white sm:p-6', className)}>
-      <MovingGradient side={sideFor(ctx)} />
-      {/* plum scrim so white text always reads, whatever the sky is doing */}
-      <div
-        aria-hidden="true"
-        className={cx(
-          'absolute inset-0 bg-gradient-to-r to-transparent transition-colors duration-[1400ms]',
-          sideFor(ctx) === 'dusk' ? 'from-[#160a33]/55 via-[#160a33]/15' : 'from-[#b23a3a]/45 via-[#c2464a]/10',
-        )}
-      />
+    <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:p-6', className)}>
       <div className="relative">{children}</div>
     </div>
   )
@@ -77,7 +67,7 @@ export function StatTile({ label, value, to, tone = 'brand' }: { label: string; 
 export function QuickAction({ to, icon, title, text }: { to: string; icon: IconName; title: string; text: string }) {
   return (
     <Link to={to} className="group flex items-center gap-3 rounded-xl surface px-4 py-3.5 transition hover:bg-slate-50">
-      <Icon name={icon} className="size-5 shrink-0 text-brand-600" />
+      <Icon name={icon} className="size-5 shrink-0 text-brand-700" />
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{title}</span>
         <span className="block text-sm leading-snug text-slate-500">{text}</span>

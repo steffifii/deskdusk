@@ -135,4 +135,4 @@ with HTTP calls that return the same types. The UI doesn't need to change.
 - Liquid glass refraction model adapted from [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) by Armagan Amcalar (MIT License).
 - Moving gradients: [shadergradient](https://github.com/ruucm/shadergradient) by ruucm (MIT License), via `@shadergradient/react`.
 - Sun and moon in the hero sky: built with [react-three-fiber](https://github.com/pmndrs/react-three-fiber) (pmndrs, MIT License) and Three.js (MIT License).
-- Fonts: Bricolage Grotesque and Instrument Sans (SIL Open Font License), via Fontsource.
+- Fonts: Bricolage Grotesque and Instrument Sans (SIL Open Font License), via Fontsource. The script "D" in the logo is traced from Dancing Script Bold (SIL Open Font License).

@@ -10,7 +10,7 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white hover:brightness-110 disabled:bg-slate-300 shadow-[0_8px_20px_-10px_var(--brand-600)]',
+  primary: 'bg-[var(--btn,var(--brand-600))] text-[var(--btn-ink,#fff)] [text-shadow:none] hover:brightness-95 disabled:opacity-50 shadow-[0_10px_24px_-12px_rgb(40_10_40/.55)]',
   secondary: 'tile text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50 disabled:text-slate-400',
   ghost: 'text-brand-700 hover:bg-slate-100 disabled:text-slate-400',
   danger: 'bg-[#d23a55] text-white hover:bg-[#b82e47] disabled:bg-slate-300',

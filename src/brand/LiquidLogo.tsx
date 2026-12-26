@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../components/ui'
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './liquidLogoShader'
 import { useLiquidGlass } from './liquidGlass'
-import { GLYPH_PATH, MARK, TILE_PATH } from './mark'
+import { GLYPH_PATH, GLYPH_STROKE, MARK, TILE_PATH } from './mark'
 
 /** The metal's colour: coral by day, violet by dusk (matches brand-* in index.css). */
 const TINTS = {
@@ -90,7 +90,7 @@ export function StaticMark({ className, side = 'day' }: { className?: string; si
         </linearGradient>
       </defs>
       <path d={TILE_PATH} fill={`url(#${gradient})`} />
-      <path d={GLYPH_PATH} fill={m.glyph} fillRule="evenodd" />
+      <path d={GLYPH_PATH} fill={m.glyph} stroke={m.glyph} strokeWidth={GLYPH_STROKE} strokeLinejoin="round" />
     </svg>
   )
 }
@@ -138,16 +138,22 @@ function startLiquidLogo(canvas: HTMLCanvasElement, size: number, tintRef: { cur
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-  // Mask texture: the tile with the D cut out (its counter stays metal).
+  // Mask texture: the tile with the (thickened) script D cut out.
   const mask = document.createElement('canvas')
   mask.width = px
   mask.height = px
   const ctx = mask.getContext('2d')
   if (!ctx) return null
   ctx.scale(px / 100, px / 100)
-  const shape = new Path2D(`${TILE_PATH} ${GLYPH_PATH}`)
   ctx.fillStyle = '#fff'
-  ctx.fill(shape, 'evenodd')
+  ctx.fill(new Path2D(TILE_PATH))
+  const glyph = new Path2D(GLYPH_PATH)
+  ctx.globalCompositeOperation = 'destination-out'
+  ctx.fill(glyph)
+  ctx.lineWidth = GLYPH_STROKE
+  ctx.lineJoin = 'round'
+  ctx.stroke(glyph)
+  ctx.globalCompositeOperation = 'source-over'
 
   const texture = gl.createTexture()
   gl.bindTexture(gl.TEXTURE_2D, texture)

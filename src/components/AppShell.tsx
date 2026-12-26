@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useActiveContext, useSession } from '../session/SessionContext'
 import type { AppContextOption } from '../types/api'
@@ -6,6 +6,50 @@ import { Icon, type IconName } from './icons'
 import { Sheet, Spinner, cx } from './ui'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
+import { MovingGradient } from '../brand/MovingGradient'
+
+/**
+ * A liquid-glass lens that slides (with a little overshoot) to whichever link in `container`
+ * is the current page. Measured from the DOM, so it works for the tab bar and the sidebar.
+ */
+function NavLens({ container, pathname }: { container: RefObject<HTMLElement | null>; pathname: string }) {
+  const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
+  const lens = useLiquidGlass<HTMLSpanElement>({ strength: 9, blur: 1, saturate: 1.8 })
+  const measure = useCallback(() => {
+    const el = container.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    setBox(el ? { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } : null)
+  }, [container])
+  useLayoutEffect(measure, [measure, pathname])
+  useEffect(() => {
+    if (!container.current || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
+    ro.observe(container.current)
+    return () => ro.disconnect()
+  }, [container, measure])
+  return (
+    <span
+      ref={lens}
+      aria-hidden="true"
+      className="glass-sky nav-lens pointer-events-none absolute top-0 left-0 rounded-[20px]"
+      style={{
+        opacity: box ? 1 : 0,
+        width: box?.w ?? 0,
+        height: box?.h ?? 0,
+        transform: `translate(${box?.x ?? 0}px, ${box?.y ?? 0}px)`,
+      }}
+    />
+  )
+}
+
+/** Glass cards catch a soft light where the pointer is (laptop). */
+function followPointer(e: ReactPointerEvent) {
+  if (e.pointerType !== 'mouse') return
+  const card = (e.target as Element).closest?.<HTMLElement>('.surface, .tile, .glass-hero')
+  if (!card) return
+  const r = card.getBoundingClientRect()
+  card.style.setProperty('--mx', `${e.clientX - r.left}px`)
+  card.style.setProperty('--my', `${e.clientY - r.top}px`)
+}
 
 interface NavItem {
   to: string
@@ -99,12 +143,17 @@ export function AppShell() {
   const side = sideFor(ctx)
   const headerGlass = useLiquidGlass<HTMLElement>({ strength: 8 })
   const tabGlass = useLiquidGlass<HTMLElement>({ strength: 12 })
+  const sideGlass = useLiquidGlass<HTMLElement>({ strength: 16, blur: 6 })
+  const tabRow = useRef<HTMLDivElement>(null)
+  const sideNav = useRef<HTMLElement>(null)
 
   // Sheets are portalled to <body>; give them the same day/dusk colours.
   useEffect(() => {
     document.body.dataset.side = side
+    document.body.classList.add('sky-theme')
     return () => {
       delete document.body.dataset.side
+      document.body.classList.remove('sky-theme')
     }
   }, [side])
 
@@ -119,26 +168,31 @@ export function AppShell() {
   }
 
   return (
-    <div data-side={side} className="app-wallpaper min-h-dvh">
-      {/* Laptop sidebar: a floating glass panel */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col bg-[var(--glass-bg)] shadow-[1px_0_0_var(--glass-edge),12px_0_40px_-28px_var(--card-shadow)] backdrop-blur-2xl lg:flex">
+    <div data-side={side} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
+      {/* the moving sky behind every page; a light wash by day keeps white text readable */}
+      <div className="fixed inset-0 -z-10">
+        <MovingGradient side={side} />
+        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#6a1e46]/12' : 'bg-[#0c0420]/20')} />
+      </div>
+
+      {/* Laptop sidebar: a floating liquid-glass panel */}
+      <aside ref={sideGlass} className="glass-strong fixed inset-y-3 left-3 z-30 hidden w-[17.25rem] flex-col rounded-[28px] lg:flex">
         <div className="p-5">
           <Logo side={side} />
         </div>
         <div className="px-4">
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} />
         </div>
-        <nav className="mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+        <nav ref={sideNav} className="relative mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+          <NavLens container={sideNav} pathname={pathname} />
           {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
                 cx(
-                  'relative flex min-h-11 items-center gap-3 rounded-md px-3 text-[15px] transition',
-                  isActive
-                    ? 'bg-brand-50 font-semibold text-brand-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+                  'relative flex min-h-11 items-center gap-3 rounded-[20px] px-3.5 text-[15px] transition',
+                  isActive ? 'font-semibold text-white' : 'text-slate-600 hover:bg-white/10 hover:text-white',
                 )
               }
             >
@@ -169,7 +223,7 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="lg:pl-72">
+      <main className="lg:pl-[18.75rem]">
         <div className="mx-auto max-w-3xl px-4 pt-5 pb-36 sm:px-6 lg:pt-10 lg:pb-12">
           {/* keyed by page, so each page eases in once when you arrive */}
           <div key={pathname} className="page-enter">
@@ -185,15 +239,16 @@ export function AppShell() {
           className="glass-strong fixed inset-x-3 z-30 mx-auto max-w-lg rounded-[26px] p-1.5 lg:hidden"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)' }}
         >
-          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+          <div ref={tabRow} className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
+            <NavLens container={tabRow} pathname={pathname} />
             {tabs.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
                   cx(
-                    'flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition',
-                    isActive ? 'bg-brand-50 text-brand-700 shadow-[inset_0_0_0_1px_var(--glass-edge)]' : 'text-slate-500 active:bg-brand-50',
+                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition active:scale-95',
+                    isActive ? 'text-white' : 'text-slate-500',
                   )
                 }
               >
@@ -215,7 +270,7 @@ function ContextButton({ ctx, onClick, canSwitch, compact }: { ctx: AppContextOp
     <button
       onClick={onClick}
       className={cx(
-        'flex min-h-12 items-center gap-2.5 rounded-lg bg-slate-100 text-left transition hover:bg-slate-200/70',
+        'glass-sky flex min-h-12 items-center gap-2.5 rounded-[18px] text-left active:scale-[.98]',
         compact ? 'max-w-[70%] px-3' : 'w-full px-3 py-2',
       )}
       aria-label={canSwitch ? 'Switch role, company or centre' : 'Account'}
@@ -277,7 +332,7 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
       {contexts.map((c) => {
         const isActive = c.key === activeKey
         return (
-          <li key={c.key} data-side={sideFor(c)}>
+          <li key={c.key} data-side={sideFor(c)} className="sky-theme bg-transparent">
             <button
               onClick={() => pick(c)}
               disabled={pending !== null}
@@ -297,9 +352,9 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
                 </span>
               </span>
               {pending === c.key ? (
-                <Spinner className="size-5 text-brand-600" />
+                <Spinner className="size-5 text-brand-700" />
               ) : isActive ? (
-                <Icon name="check" className="size-5 text-brand-600" />
+                <Icon name="check" className="size-5 text-brand-700" />
               ) : (
                 <Icon name="chevronRight" className="size-5 text-slate-400" />
               )}
