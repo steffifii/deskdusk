@@ -53,8 +53,8 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
     >
       {/* the "D" seen through the cut-out: frosted glass, so the page behind shows faintly */}
       <span
-        className="absolute rounded-[22%] backdrop-blur-[2px] transition-colors duration-[900ms]"
-        style={{ inset: '9%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} ${tint === 'dusk' ? 88 : 75}%, transparent)` }}
+        className="absolute rounded-[24%] backdrop-blur-[2px] transition-colors duration-[900ms]"
+        style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} ${tint === 'dusk' ? 95 : 92}%, transparent)` }}
       />
       {!live && <StaticMark side={tint === 'dusk' ? 'dusk' : 'day'} className="absolute inset-0 size-full opacity-90" />}
       <span ref={hostRef} className="absolute inset-0 opacity-90" />

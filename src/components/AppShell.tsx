@@ -171,8 +171,8 @@ export function AppShell() {
     <div data-side={side} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
       {/* the moving sky behind every page; a light wash by day keeps white text readable */}
       <div className="fixed inset-0 -z-10">
-        <MovingGradient side={side} />
-        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#6a1e46]/12' : 'bg-[#0c0420]/20')} />
+        <MovingGradient side={side} calm />
+        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#fffaf8]/82' : 'bg-[#06021a]/40')} />
       </div>
 
       {/* Laptop sidebar: a floating liquid-glass panel */}
@@ -192,7 +192,7 @@ export function AppShell() {
               className={({ isActive }) =>
                 cx(
                   'relative flex min-h-11 items-center gap-3 rounded-[20px] px-3.5 text-[15px] transition',
-                  isActive ? 'font-semibold text-white' : 'text-slate-600 hover:bg-white/10 hover:text-white',
+                  isActive ? 'font-semibold text-brand-700' : 'text-slate-600 hover:bg-white/10 hover:text-slate-900',
                 )
               }
             >
@@ -248,7 +248,7 @@ export function AppShell() {
                 className={({ isActive }) =>
                   cx(
                     'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition active:scale-95',
-                    isActive ? 'text-white' : 'text-slate-500',
+                    isActive ? 'text-brand-700' : 'text-slate-500',
                   )
                 }
               >

@@ -62,19 +62,21 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - The whole app sits on the sky: AppShell (and the login and choose pages) render one fixed `<MovingGradient side>`
   (src/brand/: @shadergradient/react + our own react-three-fiber sun/moon, drawn with a custom shader because Three's
   sprite shader was noisy on iPhone). Keep three at 0.182. Reduced motion stills it.
-- `.sky-theme` (on the AppShell root and <body>, for portalled sheets) remaps Tailwind `slate-*` to whites,
-  `brand-*` and status colours to light-on-glass versions, and makes `.surface`/`.tile` clear liquid glass
-  (blur + bright rim + a light that follows the mouse via --mx/--my). Text on the sky is white.
-  Primary buttons are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
+- In the app the sky is `calm` (slower, softer, no sun/moon). Day (user, 2026-12-26: "brown is ugly, keep it white based")
+  = a white veil over it, frosted white glass cards, plum ink; the day hero card carries the colour with its own vivid
+  sky. Dusk = a dark veil, violet glass, white text. Never a dark wash by day.
+- `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
+  a light that follows the mouse via --mx/--my); at dusk it also remaps slate-*/brand-*/status colours for white text.
+  Primary buttons at dusk are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
   Don't add bg-white/bg-slate-900 surfaces; use the classes. Elements with their own data-side inside the shell also
-  need `sky-theme` (see ContextList), or they fall back to the light day tokens.
+  need `sky-theme` (see ContextList).
 - Liquid glass (useLiquidGlass, after liquid-glass-js, refraction on Chromium only): floating sidebar, phone header and
   tab bar, sheets, `<HeroCard>` (`.glass-hero`), login card and panes (`.on-sky`, `.glass-pane`), `.glass-sky` buttons,
   and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
 - Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
 - Logo: `<LiquidLogo tint>` (liquid-metal WebGL, after liquid-logo) under a glass lens: coral by day, violet by
-  dusk, with a script "D" traced from Dancing Script Bold (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
+  dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
   Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).
 
 ## Build stages (user reviews after each stage — don't build ahead)
