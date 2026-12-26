@@ -365,7 +365,7 @@ export default function BookRoomPage({ forClass = false }: { forClass?: boolean 
 function StepTitle({ n, children }: { n: number; children: string }) {
   return (
     <h2 className="mb-3 flex items-center gap-2 font-bold">
-      <span className="grid size-7 place-items-center rounded-full bg-brand-600 text-sm text-white">{n}</span>
+      <span className="grid size-6 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 ring-1 ring-brand-200">{n}</span>
       {children}
     </h2>
   )

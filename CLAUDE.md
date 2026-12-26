@@ -62,10 +62,12 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - The whole app sits on the sky: AppShell (and the login and choose pages) render one fixed `<MovingGradient side>`
   (src/brand/: @shadergradient/react + our own react-three-fiber sun/moon, drawn with a custom shader because Three's
   sprite shader was noisy on iPhone). Keep three at 0.182. Reduced motion stills it.
-- In the app the sky is `calm` (slower, softer, no sun/moon). The hero card has its own sky: by day the account's sky with the
-  sun; in dark mode the night sky with the moon on the right (`moonRight`, bigger, clear of the balance). Day (user, 2026-12-26: "brown is ugly, keep it white based")
+- In the app the sky is `calm` (slower, softer, no sun/moon). The hero card has its own sky: by day the account's sky (no sun,
+  so no glare); in dark mode the night sky with the moon on the right (`moonRight`, bigger, clear of the balance). Day (user, 2026-12-26: "brown is ugly, keep it white based")
   = a white veil over it, frosted white glass cards, plum ink; the day hero card carries the colour with its own vivid
   sky. Dusk = a dark veil, violet glass, white text. Never a dark wash by day.
+- After login (user, 2026-12-26: "more professional"): near-white wash, white cards with a hairline edge and a short
+  neutral shadow by day, smaller page titles, rounded-xl buttons on the hero, quiet outlined step numbers.
 - `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
   a light that follows the mouse via --mx/--my); at dusk it also remaps slate-*/brand-*/status colours for white text.
   Primary buttons at dusk are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
@@ -81,7 +83,8 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
   The accent never follows the mode (user, 2026-12-26): `data-accent` warm (desks: coral, day palette) or cool
   (classes: violet, night palette) from the account, via `accentFor()` / `useAccent()`; logo tint follows it too.
-- Logo: `<LiquidLogo tint>` (liquid-metal WebGL, after liquid-logo) under a glass lens: coral by day, violet by
+- Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: studio reflection, bevel from a blurred
+  height map, one slow sheen; no fine swirls or grain, the user found those "glittery") under a thin glass lens: coral by day, violet by
   dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
   Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).
 

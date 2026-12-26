@@ -24,7 +24,7 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
   const tintRef = useRef<readonly number[]>(TINTS[tint])
   tintRef.current = TINTS[tint]
   // a liquid-glass lens over the metal: its rim bends the flowing metal underneath (Chromium)
-  const lens = useLiquidGlass<HTMLSpanElement>({ strength: Math.max(2, Math.round(size * 0.07)), blur: 0.3, saturate: 1.6 })
+  const lens = useLiquidGlass<HTMLSpanElement>({ strength: Math.max(1, Math.round(size * 0.03)), blur: 0, saturate: 1.2 })
   const radius = Math.round(size * 0.24)
 
   useEffect(() => {
@@ -57,18 +57,18 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
         style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} ${tint === 'dusk' ? 95 : 92}%, transparent)` }}
       />
       {!live && <StaticMark side={tint === 'dusk' ? 'dusk' : 'day'} className="absolute inset-0 size-full opacity-90" />}
-      <span ref={hostRef} className="absolute inset-0 opacity-90" />
+      <span ref={hostRef} className="absolute inset-0" />
       {/* the glass lens: clear, with a bright rim and a curved highlight across the top */}
       <span
         ref={lens}
         className="pointer-events-none absolute inset-0"
         style={{
           borderRadius: radius,
-          border: '1px solid rgb(255 255 255 / 0.55)',
+          border: '0.5px solid rgb(255 255 255 / 0.4)',
           backgroundImage:
-            'radial-gradient(120% 70% at 30% -10%, rgb(255 255 255 / 0.65) 0%, rgb(255 255 255 / 0.18) 38%, transparent 40%), linear-gradient(160deg, rgb(255 255 255 / 0.18) 0%, transparent 50%, rgb(255 255 255 / 0.14) 100%)',
+            'linear-gradient(170deg, rgb(255 255 255 / 0.16) 0%, transparent 42%)',
           boxShadow:
-            'inset 0 1px 1px rgb(255 255 255 / 0.85), inset 0 -2px 3px rgb(255 255 255 / 0.25), inset 0 0 6px rgb(255 255 255 / 0.2), 0 6px 16px -6px color-mix(in srgb, var(--brand-600) 55%, transparent)',
+            'inset 0 1px 0.5px rgb(255 255 255 / 0.7), inset 0 -1px 1px rgb(0 0 0 / 0.12), 0 4px 12px -5px color-mix(in srgb, var(--brand-700) 50%, transparent)',
         }}
       />
     </span>
@@ -138,21 +138,44 @@ function startLiquidLogo(canvas: HTMLCanvasElement, size: number, tintRef: { cur
   gl.enableVertexAttribArray(loc)
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
 
-  // Mask texture: the tile with the (thickened) script D cut out.
+  // Mask texture: alpha = the tile with the (thickened) script D cut out (sharp);
+  // red = the same shape blurred, a height map the shader turns into a bevel.
   const mask = document.createElement('canvas')
   mask.width = px
   mask.height = px
   const ctx = mask.getContext('2d')
   if (!ctx) return null
-  ctx.scale(px / 100, px / 100)
-  ctx.fillStyle = '#fff'
-  ctx.fill(new Path2D(TILE_PATH))
   const glyph = new Path2D(GLYPH_PATH)
-  ctx.globalCompositeOperation = 'destination-out'
-  ctx.fill(glyph)
-  ctx.lineWidth = GLYPH_STROKE
-  ctx.lineJoin = 'round'
-  ctx.stroke(glyph)
+  const tile = new Path2D(TILE_PATH)
+  const shape = (c: CanvasRenderingContext2D) => {
+    c.fillStyle = '#fff'
+    c.fill(tile)
+    c.globalCompositeOperation = 'destination-out'
+    c.fill(glyph)
+    c.lineWidth = GLYPH_STROKE
+    c.lineJoin = 'round'
+    c.stroke(glyph)
+    c.globalCompositeOperation = 'source-over'
+  }
+  // blurred height: drawn far off-canvas and brought back as its shadow (shadowBlur works everywhere)
+  ctx.fillStyle = '#000'
+  ctx.fillRect(0, 0, px, px)
+  const height = document.createElement('canvas')
+  height.width = px
+  height.height = px
+  const hctx = height.getContext('2d')
+  if (!hctx) return null
+  hctx.scale(px / 100, px / 100)
+  shape(hctx)
+  ctx.save()
+  ctx.shadowColor = '#fff'
+  ctx.shadowBlur = px * 0.05
+  ctx.shadowOffsetX = px * 4
+  ctx.drawImage(height, -px * 4, 0)
+  ctx.restore()
+  // keep only the sharp shape as alpha
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.drawImage(height, 0, 0)
   ctx.globalCompositeOperation = 'source-over'
 
   const texture = gl.createTexture()

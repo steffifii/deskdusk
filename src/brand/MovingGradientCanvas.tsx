@@ -139,7 +139,7 @@ function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean;
       m.visible = opacity > 0.001
     }
     // the sun sinks below the bottom-right edge; the moon climbs in from the left
-    place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, 1 - dusk)
+    place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, moonX > 0 ? 0 : 1 - dusk) // cards (moonX > 0) show only the moon
     place(moon.current, moonX, -1.1 + dusk * 1.5 - drift, moonX > 0 ? 1.15 : 0.42, dusk)
   })
 

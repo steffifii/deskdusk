@@ -188,7 +188,7 @@ export function AppShell() {
       {/* the moving sky behind every page; a light wash by day keeps white text readable */}
       <div className="fixed inset-0 -z-10">
         <MovingGradient side={side} calm />
-        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#fffaf8]/82' : 'bg-[#06021a]/40')} />
+        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#fbf9f8]/90' : 'bg-[#06021a]/40')} />
       </div>
 
       {/* Laptop sidebar: a floating liquid-glass panel */}

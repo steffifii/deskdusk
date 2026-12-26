@@ -29,7 +29,7 @@ export function Greeting({ children }: { children?: ReactNode }) {
       <p className="text-sm text-slate-500">
         <span data-testid="active-org" className="font-semibold text-slate-700">{ctx.orgName}</span>, {todayLabel()}
       </p>
-      <h1 className="mt-1 font-display text-[2.3rem] leading-[1.04] sm:text-[2.9rem]">
+      <h1 className="mt-1 font-display text-[2rem] leading-[1.08] sm:text-[2.4rem]">
         {greeting()}, {me?.user.fullName.split(' ')[0]}
       </h1>
       {children && <p className="mt-2 text-[15px] text-slate-500">{children}</p>}
@@ -43,7 +43,7 @@ export function HeroCard({ children, className }: { children: ReactNode; classNa
   const accent = useAccent()
   const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
   return (
-    <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:p-6', className)}>
+    <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[22px] p-5 text-white sm:p-6', className)}>
       {/* by day the app is white-based, so the hero carries the colour: its own moving sky */}
       {/* its own moving sky: the account's sky by day, the night sky with the moon (on the right) by dark */}
       <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} moonRight />

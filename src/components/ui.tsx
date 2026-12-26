@@ -78,7 +78,7 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
           <Icon name="arrowLeft" className="size-4" /> Back
         </Link>
       )}
-      <h1 className="font-display text-[2rem] leading-[1.08] text-slate-900 sm:text-[2.5rem]">{title}</h1>
+      <h1 className="font-display text-[1.85rem] leading-[1.1] text-slate-900 sm:text-[2.2rem]">{title}</h1>
       {subtitle && <p className="mt-1.5 max-w-xl text-[15px] text-slate-500">{subtitle}</p>}
     </header>
   )

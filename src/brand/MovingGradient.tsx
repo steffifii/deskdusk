@@ -42,7 +42,8 @@ export function MovingGradient({ side, className, calm, moonRight }: { side: Sid
   const still = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   return (
     <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0', className)}>
-      <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: STILL.day, opacity: side === 'day' ? 1 : 0 }} />
+      {/* cards (moonRight) get the day sky without the painted sun glow */}
+      <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: moonRight ? STILL.day.slice(STILL.day.indexOf('), ') + 3) : STILL.day, opacity: side === 'day' ? 1 : 0 }} />
       <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: STILL.dusk, opacity: side === 'dusk' ? 1 : 0 }} />
       {hasWebGL() && (
         <Fallback>

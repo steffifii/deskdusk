@@ -11,7 +11,6 @@ export function WalletCard({ showHistoryLink = true }: { showHistoryLink?: boole
   const base = useBase()
   const wallet = useMyWallet()
   const topUpGlass = useLiquidGlass<HTMLAnchorElement>({ strength: 10, blur: 4 })
-  const historyGlass = useLiquidGlass<HTMLAnchorElement>({ strength: 10, blur: 4 })
   return (
     <HeroCard>
       <p className="flex items-center gap-2 text-sm font-medium text-white/80">
@@ -24,12 +23,12 @@ export function WalletCard({ showHistoryLink = true }: { showHistoryLink?: boole
         <Link
           ref={topUpGlass}
           to={`${base}/topup`}
-          className="glass-sky glass-sky-solid inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold text-[#2a1640] active:scale-[.98]"
+          className="glass-sky glass-sky-solid inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold text-[#2a1640] active:scale-[.98]"
         >
           <Icon name="plus" /> Top up
         </Link>
         {showHistoryLink && (
-          <Link ref={historyGlass} to={`${base}/wallet`} className="glass-sky inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold text-white active:scale-[.98]">
+          <Link to={`${base}/wallet`} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 font-semibold text-white ring-1 ring-white/45 transition hover:bg-white/10 active:scale-[.98]">
             History
           </Link>
         )}
