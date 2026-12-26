@@ -38,7 +38,7 @@ class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
  * The moving sky (shadergradient + a react-three-fiber sun/moon). Put it first inside a
  * `relative overflow-hidden` box; content after it sits on top. Changing `side` crossfades day ↔ dusk.
  */
-export function MovingGradient({ side, className, calm }: { side: Side; className?: string; calm?: boolean }) {
+export function MovingGradient({ side, className, calm, moonRight }: { side: Side; className?: string; calm?: boolean; moonRight?: boolean }) {
   const still = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   return (
     <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0', className)}>
@@ -47,7 +47,7 @@ export function MovingGradient({ side, className, calm }: { side: Side; classNam
       {hasWebGL() && (
         <Fallback>
           <Suspense fallback={null}>
-            <MovingGradientCanvas side={side} still={still} calm={calm} />
+            <MovingGradientCanvas side={side} still={still} calm={calm} moonRight={moonRight} />
           </Suspense>
         </Fallback>
       )}

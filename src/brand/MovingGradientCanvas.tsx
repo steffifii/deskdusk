@@ -112,7 +112,7 @@ function Orb({ color, orbRef }: { color: string; orbRef: React.RefObject<THREE.M
 }
 
 /** Sun by day, moon by dusk: kept in front of the camera, it sets on the right as the moon rises on the left. */
-function SunMoon({ dusk, still }: { dusk: number; still: boolean }) {
+function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean; moonX?: number }) {
   const { camera, size } = useThree()
   const sun = useRef<THREE.Mesh>(null)
   const moon = useRef<THREE.Mesh>(null)
@@ -140,7 +140,7 @@ function SunMoon({ dusk, still }: { dusk: number; still: boolean }) {
     }
     // the sun sinks below the bottom-right edge; the moon climbs in from the left
     place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, 1 - dusk)
-    place(moon.current, -0.55, -1.1 + dusk * 1.5 - drift, 0.42, dusk)
+    place(moon.current, moonX, -1.1 + dusk * 1.5 - drift, moonX > 0 ? 1.15 : 0.42, dusk)
   })
 
   return (
@@ -152,14 +152,14 @@ function SunMoon({ dusk, still }: { dusk: number; still: boolean }) {
 }
 
 /** `calm` is the in-app sky: deeper, slower, no sun or moon, so it sits behind work without glaring. */
-export default function MovingGradientCanvas({ side, still, calm = false }: { side: Side; still: boolean; calm?: boolean }) {
+export default function MovingGradientCanvas({ side, still, calm = false, moonRight = false }: { side: Side; still: boolean; calm?: boolean; moonRight?: boolean }) {
   const dusk = useDuskAmount(side, still ? 1 : 1400)
   const [c1, c2, c3] = SKY.day.colors.map((c, i) => lerpHex(c, SKY.dusk.colors[i], dusk))
   const brightness = (SKY.day.brightness + (SKY.dusk.brightness - SKY.day.brightness) * dusk) * (calm ? 0.72 : 1)
   return (
     <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={1} fov={45} pointerEvents="none" lazyLoad>
       <ShaderGradient {...BASE} uSpeed={calm ? 0.08 : BASE.uSpeed} uStrength={calm ? 1.6 : BASE.uStrength} uDensity={calm ? 0.9 : BASE.uDensity} animate={still ? 'off' : 'on'} brightness={brightness} color1={c1} color2={c2} color3={c3} />
-      {!calm && <SunMoon dusk={dusk} still={still} />}
+      {!calm && <SunMoon dusk={dusk} still={still} moonX={moonRight ? 0.6 : -0.55} />}
     </ShaderGradientCanvas>
   )
 }

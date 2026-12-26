@@ -45,7 +45,9 @@ export function HeroCard({ children, className }: { children: ReactNode; classNa
   return (
     <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[26px] p-5 text-white sm:p-6', className)}>
       {/* by day the app is white-based, so the hero carries the colour: its own moving sky */}
-      {day && <MovingGradient side={accent === 'warm' ? 'day' : 'dusk'} />}
+      {/* its own moving sky: the account's sky by day, the night sky with the moon (on the right) by dark */}
+      <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} moonRight />
+      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0e0626]/50 via-[#140a33]/15 to-transparent" />}
       {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-r to-transparent', accent === 'warm' ? 'from-[#a8304a]/40 via-[#b83c50]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
       {/* dark mode for desks: warm the glass so the hero still reads as day */}
       {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e0524f]/45 via-[#f08a3e]/15 to-transparent" />}

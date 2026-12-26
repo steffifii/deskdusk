@@ -62,7 +62,8 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - The whole app sits on the sky: AppShell (and the login and choose pages) render one fixed `<MovingGradient side>`
   (src/brand/: @shadergradient/react + our own react-three-fiber sun/moon, drawn with a custom shader because Three's
   sprite shader was noisy on iPhone). Keep three at 0.182. Reduced motion stills it.
-- In the app the sky is `calm` (slower, softer, no sun/moon). Day (user, 2026-12-26: "brown is ugly, keep it white based")
+- In the app the sky is `calm` (slower, softer, no sun/moon). The hero card has its own sky: by day the account's sky with the
+  sun; in dark mode the night sky with the moon on the right (`moonRight`, bigger, clear of the balance). Day (user, 2026-12-26: "brown is ugly, keep it white based")
   = a white veil over it, frosted white glass cards, plum ink; the day hero card carries the colour with its own vivid
   sky. Dusk = a dark veil, violet glass, white text. Never a dark wash by day.
 - `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
