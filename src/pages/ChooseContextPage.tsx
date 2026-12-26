@@ -9,13 +9,14 @@ export default function ChooseContextPage() {
   if (status === 'loading') return <FullScreenLoader />
   if (!me) return <Navigate to="/login" replace />
   return (
-    <div className="min-h-dvh bg-slate-50">
-      <div className="bg-day-to-dusk h-1.5" />
+    <div data-side="day" className="app-wallpaper min-h-dvh">
       <div className="mx-auto max-w-md px-4 py-8">
         <Logo className="mb-8" />
-        <h1 className="text-2xl font-bold">Hi {me.user.fullName.split(' ')[0]}, where are you working today?</h1>
-        <p className="mt-1 mb-6 text-slate-500">You can switch any time from the top of the app. We'll remember your choice.</p>
-        <ContextList contexts={me.contexts} activeKey={active?.key ?? null} />
+        <div className="surface rounded-xl p-5 sm:p-6">
+          <h1 className="font-display text-[2rem] leading-tight">Hi {me.user.fullName.split(' ')[0]}, where are you working today?</h1>
+          <p className="mt-1 mb-6 text-slate-500">You can switch any time from the top of the app. We'll remember your choice.</p>
+          <ContextList contexts={me.contexts} activeKey={active?.key ?? null} />
+        </div>
       </div>
     </div>
   )

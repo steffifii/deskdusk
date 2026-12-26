@@ -45,7 +45,7 @@ export default function ClassesPage() {
                   </div>
                 </div>
 
-                <h3 className="mt-4 mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Students ({c.students.length})</h3>
+                <h3 className="mt-4 mb-1 text-sm font-semibold text-slate-500">Students ({c.students.length})</h3>
                 <ul className="flex flex-wrap gap-2">
                   {c.students.map((s) => (
                     <li key={s.id} className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium" title={s.guardianName ? `Guardian: ${s.guardianName} ${s.guardianPhone ?? ''}` : undefined}>
@@ -54,7 +54,7 @@ export default function ClassesPage() {
                   ))}
                 </ul>
 
-                <h3 className="mt-4 mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">Sessions</h3>
+                <h3 className="mt-4 mb-1 text-sm font-semibold text-slate-500">Sessions</h3>
                 {list.length === 0 ? (
                   <p className="text-sm text-slate-500">
                     None yet.{' '}
@@ -63,7 +63,7 @@ export default function ClassesPage() {
                     </Link>
                   </p>
                 ) : (
-                  <ul className="divide-y divide-slate-100">
+                  <ul className="divide-y divide-slate-200">
                     {list.map((s) => {
                       const presentCount = s.attendance.filter((a) => a.present).length
                       return (

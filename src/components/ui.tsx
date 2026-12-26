@@ -1,4 +1,6 @@
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { useLiquidGlass } from '../brand/liquidGlass'
 import { Link } from 'react-router'
 import { Icon, type IconName } from './icons'
 
@@ -8,10 +10,10 @@ export function cx(...classes: (string | false | null | undefined)[]) {
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 shadow-sm disabled:bg-slate-300',
-  secondary: 'bg-white text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50 disabled:text-slate-400',
-  ghost: 'text-brand-700 hover:bg-brand-50 disabled:text-slate-400',
-  danger: 'bg-rose-600 text-white hover:bg-rose-700 disabled:bg-slate-300',
+  primary: 'bg-brand-600 text-white hover:brightness-110 disabled:bg-slate-300 shadow-[0_8px_20px_-10px_var(--brand-600)]',
+  secondary: 'tile text-slate-800 ring-1 ring-slate-200 hover:bg-slate-50 disabled:text-slate-400',
+  ghost: 'text-brand-700 hover:bg-slate-100 disabled:text-slate-400',
+  danger: 'bg-[#d23a55] text-white hover:bg-[#b82e47] disabled:bg-slate-300',
 }
 
 export function Button({
@@ -32,7 +34,7 @@ export function Button({
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[.98] disabled:cursor-not-allowed disabled:active:scale-100',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition active:translate-y-px disabled:cursor-not-allowed disabled:active:translate-y-0',
         size === 'lg' ? 'min-h-12 px-5 text-base' : 'min-h-10 px-4 text-sm',
         variants[variant],
         className,
@@ -56,13 +58,13 @@ export function Spinner({ className = 'size-6' }: { className?: string }) {
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cx('rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 sm:p-5', className)}>{children}</div>
+  return <div className={cx('surface rounded-xl p-4 sm:p-5', className)}>{children}</div>
 }
 
 export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-center justify-between gap-3">
-      <h2 className="text-lg font-bold text-slate-900">{children}</h2>
+    <div className="mb-3 flex items-baseline justify-between gap-3">
+      <h2 className="font-display text-[1.15rem] text-slate-900">{children}</h2>
       {action}
     </div>
   )
@@ -76,8 +78,8 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
           <Icon name="arrowLeft" className="size-4" /> Back
         </Link>
       )}
-      <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{title}</h1>
-      {subtitle && <p className="mt-1 text-slate-500">{subtitle}</p>}
+      <h1 className="font-display text-[2rem] leading-[1.08] text-slate-900 sm:text-[2.5rem]">{title}</h1>
+      {subtitle && <p className="mt-1.5 max-w-xl text-[15px] text-slate-500">{subtitle}</p>}
     </header>
   )
 }
@@ -85,21 +87,21 @@ export function PageHeader({ title, subtitle, back }: { title: string; subtitle?
 type Tone = 'slate' | 'green' | 'amber' | 'rose' | 'brand' | 'violet'
 const tones: Record<Tone, string> = {
   slate: 'bg-slate-100 text-slate-700',
-  green: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  amber: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200',
-  rose: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  brand: 'bg-brand-50 text-brand-700 ring-1 ring-brand-200',
-  violet: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
+  green: 'bg-emerald-50 text-emerald-800',
+  amber: 'bg-amber-50 text-amber-900',
+  rose: 'bg-rose-50 text-rose-800',
+  brand: 'bg-brand-50 text-brand-800',
+  violet: 'bg-violet-50 text-violet-800',
 }
 export function Badge({ tone = 'slate', children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold', tones[tone])}>{children}</span>
+  return <span className={cx('inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold whitespace-nowrap', tones[tone])}>{children}</span>
 }
 
 export function ErrorBanner({ error }: { error: unknown }) {
   if (!error) return null
   const message = error instanceof Error ? error.message : String(error)
   return (
-    <div role="alert" className="flex gap-2 rounded-xl bg-rose-50 p-3 text-sm text-rose-800 ring-1 ring-rose-200">
+    <div role="alert" className="flex gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
       <Icon name="info" className="mt-0.5 size-4 shrink-0" />
       <span>{message}</span>
     </div>
@@ -108,7 +110,7 @@ export function ErrorBanner({ error }: { error: unknown }) {
 
 export function InfoBanner({ children, tone = 'brand' }: { children: ReactNode; tone?: 'brand' | 'amber' }) {
   return (
-    <div className={cx('flex gap-2 rounded-xl p-3 text-sm', tone === 'brand' ? 'bg-brand-50 text-brand-800' : 'bg-amber-50 text-amber-900')}>
+    <div className={cx('flex gap-2 rounded-lg border-l-2 p-3 text-sm', tone === 'brand' ? 'border-brand-500 bg-brand-50 text-brand-800' : 'border-amber-500 bg-amber-50 text-amber-900')}>
       <Icon name="info" className="mt-0.5 size-4 shrink-0" />
       <div>{children}</div>
     </div>
@@ -117,8 +119,8 @@ export function InfoBanner({ children, tone = 'brand' }: { children: ReactNode; 
 
 export function EmptyState({ icon, title, children }: { icon: IconName; title: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center">
-      <div className="mb-3 rounded-full bg-slate-100 p-3 text-slate-500">
+    <div className="flex flex-col items-center rounded-xl border border-dashed border-slate-300 px-6 py-10 text-center">
+      <div className="mb-3 text-slate-400">
         <Icon name={icon} className="size-6" />
       </div>
       <p className="font-semibold text-slate-800">{title}</p>
@@ -137,6 +139,7 @@ export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
 
 /** Bottom sheet on mobile, centred dialog on larger screens. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const glassRef = useLiquidGlass<HTMLDivElement>({ strength: 10, active: open })
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -149,28 +152,30 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     }
   }, [open, onClose])
   if (!open) return null
-  return (
+  // Portalled to <body> so a glass card (backdrop-filter) around it can't trap the fixed overlay.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="pb-safe relative max-h-[90vh] w-full overflow-y-auto rounded-t-3xl bg-white p-5 shadow-xl sm:max-w-md sm:rounded-3xl">
+      <div className="absolute inset-0 bg-[#1a0d24]/45 backdrop-blur-[2px]" onClick={onClose} />
+      <div ref={glassRef} className="glass-strong pb-safe relative max-h-[90vh] w-full overflow-y-auto rounded-t-[28px] p-5 sm:max-w-md sm:rounded-[28px]">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">{title}</h2>
-          <button onClick={onClose} className="-mr-2 grid size-10 place-items-center rounded-full text-slate-500 hover:bg-slate-100" aria-label="Close">
+          <h2 className="font-display text-[1.4rem] leading-tight">{title}</h2>
+          <button onClick={onClose} className="-mr-2 grid size-10 place-items-center rounded-full text-slate-500 hover:bg-slate-900/5" aria-label="Close">
             <Icon name="x" />
           </button>
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
 export function QtyStepper({ value, onChange, min = 0, max, label }: { value: number; onChange: (n: number) => void; min?: number; max?: number; label: string }) {
   return (
-    <div className="inline-flex items-center rounded-xl bg-slate-100 p-1" aria-label={label}>
+    <div className="inline-flex items-center rounded-lg bg-slate-100 p-1" aria-label={label}>
       <button
         type="button"
-        className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-white disabled:text-slate-300 disabled:hover:bg-transparent"
+        className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-[var(--surface)] disabled:text-slate-300 disabled:hover:bg-transparent"
         onClick={() => onChange(value - 1)}
         disabled={value <= min}
         aria-label={`Fewer ${label}`}
@@ -180,7 +185,7 @@ export function QtyStepper({ value, onChange, min = 0, max, label }: { value: nu
       <span className="w-10 text-center text-lg font-bold tabular-nums">{value}</span>
       <button
         type="button"
-        className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-white disabled:text-slate-300 disabled:hover:bg-transparent"
+        className="grid size-10 place-items-center rounded-lg text-slate-700 hover:bg-[var(--surface)] disabled:text-slate-300 disabled:hover:bg-transparent"
         onClick={() => onChange(value + 1)}
         disabled={max !== undefined && value >= max}
         aria-label={`More ${label}`}
@@ -194,7 +199,7 @@ export function QtyStepper({ value, onChange, min = 0, max, label }: { value: nu
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-slate-700">{label}</span>
+      <span className="mb-1.5 block text-[13px] font-semibold text-slate-700">{label}</span>
       {children}
       {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
     </label>
@@ -202,12 +207,12 @@ export function Field({ label, hint, children }: { label: string; hint?: ReactNo
 }
 
 export const inputClass =
-  'block min-h-12 w-full rounded-xl border-0 bg-white px-3.5 text-base text-slate-900 ring-1 ring-slate-300 placeholder:text-slate-400 focus:ring-2 focus:ring-brand-500 focus:outline-none'
+  'block min-h-12 w-full rounded-lg border border-slate-300 bg-[var(--surface)] px-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none'
 
 /** Segmented control with big tap targets. */
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; disabled?: boolean }[] }) {
   return (
-    <div className="grid gap-1 rounded-xl bg-slate-100 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div className="grid gap-1 rounded-lg bg-slate-100 p-1" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -215,8 +220,8 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
           disabled={o.disabled}
           onClick={() => onChange(o.value)}
           className={cx(
-            'min-h-11 rounded-lg px-2 text-sm font-semibold transition disabled:text-slate-300',
-            value === o.value ? 'bg-white text-brand-700 shadow-sm' : 'text-slate-600 hover:text-slate-900',
+            'min-h-11 rounded-md px-2 text-sm font-semibold transition disabled:text-slate-300',
+            value === o.value ? 'bg-[var(--surface)] text-slate-900 shadow-[0_1px_0_rgba(29,28,26,.08),0_0_0_1px_rgba(29,28,26,.06)]' : 'text-slate-500 hover:text-slate-900',
           )}
         >
           {o.label}

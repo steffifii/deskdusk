@@ -98,7 +98,7 @@ export function buildSeed(): MockDb {
   const lina = user('Lina Ong', 'lina@brighttuition.test', '+65 9123 4506')
   const grace = user('Grace Ho', 'grace@brighttuition.test', '+65 9123 4507')
   const zoeUser = user('Zoe Chen', 'zoe@students.test', null)
-  user('Sam Lee', 'admin@workspaceapp.test', '+65 6000 0000', true)
+  user('Sam Lee', 'admin@deskdusk.test', '+65 6000 0000', true)
 
   // --- memberships -----------------------------------------------------
   const member = (u: User, o: Organisation, roleId: number, reportsTo: OrgMembership | null = null) => {

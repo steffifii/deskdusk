@@ -1,4 +1,4 @@
-# Workspace App
+# DeskDusk
 
 **Desks by day. Classes by dusk.** A clickable prototype of a shared-space app for Singapore:
 companies book rooms and seats during the day, and tuition centres teach in the evening.
@@ -44,7 +44,7 @@ On the login screen, tap a person to log straight in. No password is needed.
 | Lina Ong | Teacher | Bright Tuition |
 | Zoe Chen | Student | Bright Tuition |
 | Grace Ho | Centre admin | Bright Tuition |
-| Sam Lee | Platform admin | Workspace App staff |
+| Sam Lee | Platform admin | DeskDusk staff |
 
 Test cards on the mock checkout: `4242 4242 4242 4242` succeeds and `4000 0000 0000 0002` is declined.
 
@@ -70,14 +70,14 @@ iPhones only install web apps from a **secure (https) address**. Put the built a
 3. On the iPhone, open the https address in **Safari**.
 4. Tap **Share** (the square with an arrow), then **Add to Home Screen**, then **Add**.
 
-Workspace App now has its own icon and opens without the Safari address bar.
+DeskDusk now has its own icon and opens without the Safari address bar.
 
 To check the PWA on a computer: `npm run build && npm run preview`, open http://localhost:4173 in Chrome,
 and use the install icon in the address bar.
 
 ## Build the Android app (APK) with Capacitor
 
-The Android project is already set up in `android/` (app id `sg.deskdusk.app`, with the Workspace App icon).
+The Android project is already set up in `android/` (app id `sg.deskdusk.app`, with the DeskDusk icon).
 
 **One-time setup on your computer**
 
@@ -128,3 +128,11 @@ public/         Icons and logo
 
 To connect a real Spring Boot + PostgreSQL backend later, replace the bodies of the functions in `src/api/*.ts`
 with HTTP calls that return the same types. The UI doesn't need to change.
+
+## Credits
+
+- Animated logo shader adapted from [liquid-logo](https://github.com/collidingScopes/liquid-logo) by Alan Ang (MIT License).
+- Liquid glass refraction model adapted from [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) by Armagan Amcalar (MIT License).
+- Moving gradients: [shadergradient](https://github.com/ruucm/shadergradient) by ruucm (MIT License), via `@shadergradient/react`.
+- Sun and moon in the hero sky: built with [react-three-fiber](https://github.com/pmndrs/react-three-fiber) (pmndrs, MIT License) and Three.js (MIT License).
+- Fonts: Bricolage Grotesque and Instrument Sans (SIL Open Font License), via Fontsource.

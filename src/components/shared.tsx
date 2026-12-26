@@ -7,6 +7,12 @@ import type { RevenueMonthRow } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { Money } from './Money'
 import { Badge, cx } from './ui'
+import { sideFor } from './AppShell'
+import { MovingGradient } from '../brand/MovingGradient'
+
+function todayLabel(): string {
+  return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
+}
 
 export function greeting(): string {
   const h = Number(new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
@@ -19,31 +25,48 @@ export function Greeting({ children }: { children?: ReactNode }) {
   const ctx = useActiveContext()
   return (
     <div>
-      <p className="text-sm font-medium text-slate-500" data-testid="active-org">
-        {ctx.orgName}
+      <p className="text-sm text-slate-500">
+        <span data-testid="active-org" className="font-semibold text-slate-700">{ctx.orgName}</span>, {todayLabel()}
       </p>
-      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+      <h1 className="mt-1 font-display text-[2.3rem] leading-[1.04] sm:text-[2.9rem]">
         {greeting()}, {me?.user.fullName.split(' ')[0]}
       </h1>
-      {children && <p className="mt-1 text-slate-500">{children}</p>}
+      {children && <p className="mt-2 text-[15px] text-slate-500">{children}</p>}
     </div>
   )
 }
 
-export function StatTile({ label, value, icon, to, tone = 'brand' }: { label: string; value: ReactNode; icon: IconName; to?: string; tone?: 'brand' | 'amber' | 'green' }) {
-  const toneClass = { brand: 'bg-brand-50 text-brand-600', amber: 'bg-amber-50 text-amber-600', green: 'bg-emerald-50 text-emerald-600' }[tone]
+/** The one dark card on a page (wallet, next class), with a moving shadergradient behind it. */
+export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
+  const ctx = useActiveContext()
+  return (
+    <div className={cx('ink-card relative isolate overflow-hidden rounded-xl p-5 text-white sm:p-6', className)}>
+      <MovingGradient side={sideFor(ctx)} />
+      {/* plum scrim so white text always reads, whatever the sky is doing */}
+      <div
+        aria-hidden="true"
+        className={cx(
+          'absolute inset-0 bg-gradient-to-r to-transparent transition-colors duration-[1400ms]',
+          sideFor(ctx) === 'dusk' ? 'from-[#160a33]/55 via-[#160a33]/15' : 'from-[#b23a3a]/45 via-[#c2464a]/10',
+        )}
+      />
+      <div className="relative">{children}</div>
+    </div>
+  )
+}
+
+/** A figure with its label: no icon box, just the number set large. `icon` is kept for callers but not drawn. */
+export function StatTile({ label, value, to, tone = 'brand' }: { label: string; value: ReactNode; icon?: IconName; to?: string; tone?: 'brand' | 'amber' | 'green' }) {
+  const toneClass = { brand: 'text-slate-900', amber: 'text-amber-800', green: 'text-emerald-800' }[tone]
   const body = (
     <>
-      <span className={cx('mb-2 grid size-9 place-items-center rounded-lg', toneClass)}>
-        <Icon name={icon} className="size-5" />
-      </span>
-      <span className="block text-xl font-extrabold tracking-tight tabular-nums">{value}</span>
-      <span className="block text-sm text-slate-500">{label}</span>
+      <span className={cx('block font-display text-[clamp(1.3rem,5.4vw,1.75rem)] leading-none tabular-nums', toneClass)}>{value}</span>
+      <span className="mt-1.5 block text-sm text-slate-500">{label}</span>
     </>
   )
-  const cls = 'block rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70'
+  const cls = 'block rounded-xl surface px-4 py-4'
   return to ? (
-    <Link to={to} className={cx(cls, 'transition hover:ring-brand-200 active:scale-[.98]')}>
+    <Link to={to} className={cx(cls, 'transition hover:bg-slate-50')}>
       {body}
     </Link>
   ) : (
@@ -53,12 +76,12 @@ export function StatTile({ label, value, icon, to, tone = 'brand' }: { label: st
 
 export function QuickAction({ to, icon, title, text }: { to: string; icon: IconName; title: string; text: string }) {
   return (
-    <Link to={to} className="group rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/70 transition hover:ring-brand-200 active:scale-[.98]">
-      <span className="mb-3 grid size-11 place-items-center rounded-xl bg-brand-50 text-brand-600 group-hover:bg-brand-100">
-        <Icon name={icon} className="size-6" />
+    <Link to={to} className="group flex items-center gap-3 rounded-xl surface px-4 py-3.5 transition hover:bg-slate-50">
+      <Icon name={icon} className="size-5 shrink-0 text-brand-600" />
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{title}</span>
+        <span className="block text-sm leading-snug text-slate-500">{text}</span>
       </span>
-      <span className="block font-bold">{title}</span>
-      <span className="block text-sm text-slate-500">{text}</span>
     </Link>
   )
 }
@@ -104,8 +127,8 @@ export function RevenueTable({
         const gross = list.reduce((n, r) => n + r.grossIncomeCents, 0)
         const share = list.reduce((n, r) => n + r.shareAmountCents, 0)
         return (
-          <section key={month} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/70">
-            <header className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-4 py-3">
+          <section key={month} className="overflow-hidden rounded-xl surface ">
+            <header className="flex flex-wrap items-center justify-between gap-2 bg-white/40 px-4 py-3">
               <div>
                 <h3 className="font-bold">{formatMonth(month)}</h3>
                 <p className="text-xs text-slate-500">
@@ -114,7 +137,7 @@ export function RevenueTable({
               </div>
               {monthAction?.(month, list)}
             </header>
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-200">
               {list.map((r) => (
                 <Fragment key={r.classId + r.month}>
                   <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">

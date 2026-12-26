@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'Workspace App',
-        short_name: 'Workspace App',
+        name: 'DeskDusk',
+        short_name: 'DeskDusk',
         description: 'Desks by day. Classes by dusk.',
         lang: 'en-SG',
         start_url: '/',

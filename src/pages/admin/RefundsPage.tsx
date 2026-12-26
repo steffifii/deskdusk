@@ -38,7 +38,7 @@ export default function RefundsPage() {
               key={r.id}
               b={r.booking}
               footer={
-                <div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-sm">
+                <div className="mt-3 space-y-1 rounded-xl surface-inset p-3 text-sm">
                   <p>
                     <span className="font-semibold">{r.requestedByName}</span> ({r.booking.orgName}) asked on {formatDateTime(r.createdAt)}
                   </p>

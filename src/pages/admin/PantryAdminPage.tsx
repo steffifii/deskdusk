@@ -21,7 +21,7 @@ export default function PantryAdminPage() {
       {items.isPending ? (
         <LoadingBlock />
       ) : (
-        <ul className="divide-y divide-slate-100 rounded-2xl bg-white px-4 shadow-sm ring-1 ring-slate-200/70">
+        <ul className="divide-y divide-slate-200 rounded-xl surface px-4 ">
           {items.data?.map((i) => (
             <li key={i.id} className={cx('flex flex-wrap items-center gap-3 py-3', !i.isActive && 'opacity-50')}>
               <button onClick={() => setEditing(i)} className="min-w-0 flex-1 text-left">
@@ -36,7 +36,7 @@ export default function PantryAdminPage() {
                 {i.stockQty === 0 ? <Badge tone="rose">Sold out</Badge> : i.stockQty <= 5 ? <Badge tone="amber">Low</Badge> : null}
                 <div className="inline-flex items-center rounded-xl bg-slate-100 p-1">
                   <button
-                    className="grid size-10 place-items-center rounded-lg hover:bg-white disabled:text-slate-300"
+                    className="grid size-10 place-items-center rounded-lg hover:bg-[var(--surface)] disabled:text-slate-300"
                     disabled={i.stockQty === 0}
                     onClick={() => update.mutate({ id: i.id, patch: { stockQty: i.stockQty - 1 } })}
                     aria-label={`One fewer ${i.name}`}
@@ -44,7 +44,7 @@ export default function PantryAdminPage() {
                     <Icon name="minus" />
                   </button>
                   <span className="w-10 text-center font-bold tabular-nums">{i.stockQty}</span>
-                  <button className="grid size-10 place-items-center rounded-lg hover:bg-white" onClick={() => update.mutate({ id: i.id, patch: { stockQty: i.stockQty + 1 } })} aria-label={`One more ${i.name}`}>
+                  <button className="grid size-10 place-items-center rounded-lg hover:bg-[var(--surface)]" onClick={() => update.mutate({ id: i.id, patch: { stockQty: i.stockQty + 1 } })} aria-label={`One more ${i.name}`}>
                     <Icon name="plus" />
                   </button>
                 </div>

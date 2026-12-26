@@ -5,6 +5,7 @@ import { Badge, EmptyState, LoadingBlock, SectionTitle } from '../../components/
 import { formatRange, friendlyDate, sgParts } from '../../lib/time'
 import { useActiveContext } from '../../session/SessionContext'
 import type { StudentSessionView } from '../../types/api'
+import { HeroCard } from '../../components/shared'
 
 export default function TimetablePage() {
   const ctx = useActiveContext()
@@ -28,9 +29,9 @@ export default function TimetablePage() {
       ) : (
         <>
           {next ? (
-            <div className="bg-brand-gradient rounded-3xl p-5 text-white shadow-lg">
+            <HeroCard>
               <p className="text-sm font-medium text-white/80">Next class · {friendlyDate(next.period.start)}</p>
-              <p className="mt-1 text-2xl font-extrabold">{next.className}</p>
+              <p className="mt-1 font-display text-[2rem] leading-tight">{next.className}</p>
               <div className="mt-3 grid gap-1 text-white/90">
                 <span className="flex items-center gap-2">
                   <Icon name="clock" className="size-4" /> {formatRange(next.period)}
@@ -42,7 +43,7 @@ export default function TimetablePage() {
                   <Icon name="user" className="size-4" /> {next.teacherName}
                 </span>
               </div>
-            </div>
+            </HeroCard>
           ) : (
             <EmptyState icon="calendar" title="No classes coming up" />
           )}
@@ -55,7 +56,7 @@ export default function TimetablePage() {
               <div className="space-y-4">
                 {[...byDay.entries()].map(([day, list]) => (
                   <div key={day}>
-                    <h3 className="mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">{friendlyDate(day)}</h3>
+                    <h3 className="mb-1 text-sm font-semibold text-slate-500">{friendlyDate(day)}</h3>
                     <ul className="space-y-2">
                       {list.map((s) => (
                         <SessionRow key={s.sessionId} s={s} />
@@ -85,7 +86,7 @@ export default function TimetablePage() {
 
 function SessionRow({ s, past }: { s: StudentSessionView; past?: boolean }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-slate-200/70">
+    <li className="flex items-center gap-3 rounded-xl surface p-3 ">
       <div className="min-w-0 flex-1">
         <p className="font-bold">{s.className}</p>
         <p className="text-sm text-slate-500">

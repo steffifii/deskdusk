@@ -1,23 +1,30 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { auth } from '../api'
 import { DEMO_ACCOUNTS } from '../api/auth'
-import { Icon } from '../components/icons'
+import { LiquidLogo } from '../brand/LiquidLogo'
+import { MovingGradient } from '../brand/MovingGradient'
+import { useLiquidGlass } from '../brand/liquidGlass'
 import { Button, ErrorBanner, Field, FullScreenLoader, Spinner, cx, inputClass } from '../components/ui'
 import { useSession } from '../session/SessionContext'
 import type { Me } from '../types/api'
 
-const roleStyle: Record<string, string> = {
-  Employee: 'bg-sky-100 text-sky-700',
-  Manager: 'bg-blue-100 text-blue-700',
-  Teacher: 'bg-orange-100 text-orange-700',
-  Student: 'bg-amber-100 text-amber-800',
-  'Centre admin': 'bg-fuchsia-100 text-fuchsia-700',
-  'Platform admin': 'bg-violet-100 text-violet-700',
+/** The login sky goes from day to dusk and back, so the name explains itself. Still if reduced motion is on. */
+function useSkyCycle(ms = 7000) {
+  const [sky, setSky] = useState<'day' | 'dusk'>('day')
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setSky((s) => (s === 'day' ? 'dusk' : 'day')), ms)
+    return () => window.clearInterval(id)
+  }, [ms])
+  return sky
 }
 
 export default function LoginPage() {
   const { status, me, active, login, loginAsDemo } = useSession()
+  const sky = useSkyCycle()
+  const card = useLiquidGlass<HTMLDivElement>({ strength: 26, blur: 3, saturate: 1.9 })
+  const list = useLiquidGlass<HTMLUListElement>({ strength: 16, blur: 2, saturate: 2 })
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -63,69 +70,74 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-2">
-      {/* Hero */}
-      <div className="bg-day-to-dusk relative overflow-hidden px-6 pt-10 pb-16 text-white lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="absolute -top-16 -right-16 size-64 rounded-full bg-yellow-200/40 blur-2xl" />
+    <div data-side="day" className="relative isolate min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
+      {/* the moving sky fills the screen; the sign-in card is liquid glass floating on it */}
+      <div className="fixed inset-0 -z-10">
+        <MovingGradient side={sky} />
+      </div>
+      {/* Left: the name and tagline */}
+      <section className="relative flex min-h-[22rem] flex-col justify-between px-6 pt-7 pb-9 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:p-14">
         <div className="relative flex items-center gap-3">
-          <img src="/favicon.svg" alt="" className="size-11 rounded-2xl ring-2 ring-white/40" />
-          <span className="text-2xl font-extrabold tracking-tight">Workspace App</span>
+          <LiquidLogo size={38} tint={sky} />
+          <span className="font-display text-[1.6rem] leading-none">DeskDusk</span>
         </div>
-        <div className="relative mt-10 lg:mt-0">
-          <h1 className="text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+        <div className="relative mt-16">
+          <h1 className="font-display text-[3.2rem] leading-[0.94] sm:text-[4.5rem] lg:text-[5.25rem]">
             Desks by day.
             <br />
             Classes by dusk.
           </h1>
-          <p className="mt-3 max-w-md text-white/85">
-            One shared space in Singapore. Companies book rooms and seats in the daytime; tuition centres teach in the evening.
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/80">
+            One shared space in Singapore. Companies book rooms and seats in the daytime; tuition centres teach there in the evening.
           </p>
         </div>
-        <p className="relative mt-6 hidden text-sm text-white/70 lg:block">Prototype · demo data only · no real payments</p>
-      </div>
+        <p className="relative mt-10 text-xs text-white/70">A prototype with demo data. No real payments are taken.</p>
+      </section>
 
-      {/* Sign in */}
-      <div className="relative -mt-8 rounded-t-3xl bg-slate-50 px-4 pt-6 pb-10 sm:px-8 lg:mt-0 lg:flex lg:items-center lg:rounded-none">
-        <div className="mx-auto w-full max-w-md">
-          <h2 className="text-xl font-bold">Try a demo account</h2>
-          <p className="mb-4 text-sm text-slate-500">One tap logs you straight in — no password needed.</p>
+      {/* Right: sign in */}
+      <section className="px-3 pb-6 sm:px-10 lg:flex lg:items-center lg:py-14">
+        <div
+          ref={card}
+          className="glass-strong on-sky mx-auto w-full max-w-md rounded-[28px] px-4 py-6 sm:p-8"
+          style={{ '--glass-bg': 'rgb(70 20 60 / 0.16)', '--glass-edge': 'rgb(255 255 255 / 0.55)' } as CSSProperties}
+        >
+          <h2 className="font-display text-[2rem] leading-none">Sign in</h2>
+          <p className="mt-2 mb-7 text-[15px] text-slate-500">Pick a demo account below. No password needed.</p>
 
-          <ul className="space-y-2">
+          <h3 className="mb-2 font-semibold">Demo accounts</h3>
+          <ul ref={list} className="glass-pane divide-y divide-white/50 overflow-hidden rounded-2xl">
             {DEMO_ACCOUNTS.map((a) => (
               <li key={a.email}>
                 <button
                   type="button"
                   onClick={() => demoLogin(a.email)}
                   disabled={busy !== null}
-                  className="flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-slate-300 active:scale-[.99] disabled:opacity-70"
+                  className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-white/10 disabled:opacity-70"
                 >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-slate-100 font-bold text-slate-600">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.6),inset_0_0_0_1px_rgb(255_255_255/.35)]">
                     {a.fullName.split(' ').map((p) => p[0]).join('')}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold">{a.fullName}</span>
-                      <span className={cx('rounded-full px-2 py-0.5 text-[11px] font-bold', roleStyle[a.label])}>{a.label}</span>
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-semibold">{a.fullName}</span>
+                      <span className="text-sm text-slate-500">{a.label}</span>
                     </span>
                     <span className="block truncate text-sm text-slate-500">{a.description}</span>
                   </span>
-                  {busy === a.email ? <Spinner className="size-5 text-slate-400" /> : <Icon name="chevronRight" className="size-5 text-slate-400" />}
+                  {busy === a.email && <Spinner className="size-5 text-slate-400" />}
                 </button>
               </li>
             ))}
           </ul>
           {demoError ? <div className="mt-3"><ErrorBanner error={demoError} /></div> : null}
 
-          <div className="my-6 flex items-center gap-3 text-xs font-semibold tracking-wide text-slate-400 uppercase">
-            <span className="h-px flex-1 bg-slate-200" /> or sign in with email <span className="h-px flex-1 bg-slate-200" />
-          </div>
-
+          <h3 className="mt-9 mb-3 font-semibold">Or sign in with email</h3>
           <form onSubmit={onSubmit} className="space-y-3">
             <Field label="Email">
-              <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ali@acme.test" required />
+              <input className={cx(inputClass, 'glass-pane')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ali@acme.test" required />
             </Field>
             <Field label="Password" hint="Demo accounts accept any password.">
-              <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <input className={cx(inputClass, 'glass-pane')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Field>
             <ErrorBanner error={error} />
             <Button type="submit" className="w-full" loading={busy === 'form'}>
@@ -133,17 +145,17 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-8 text-center text-sm text-slate-500">
+          <div className="mt-6 text-sm text-slate-500">
             {resetDone ? (
-              <span className="font-semibold text-emerald-700">Demo data restored ✓</span>
+              <span className="font-semibold text-emerald-800">Demo data restored.</span>
             ) : (
-              <button onClick={reset} disabled={busy !== null} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 font-semibold hover:bg-slate-100">
-                <Icon name="refresh" className="size-4" /> Reset demo data
+              <button onClick={reset} disabled={busy !== null} className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 -ml-2 font-medium underline decoration-slate-300 underline-offset-4 hover:text-slate-900">
+                Reset demo data
               </button>
             )}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   )
 }

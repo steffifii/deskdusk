@@ -1,8 +1,7 @@
 # DeskDusk — project memory
 
 Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
-User-facing name is **"Workspace App"** (renamed 2026-12-13). Internal ids keep "deskdusk"
-(package name, Android app id sg.deskdusk.app, localStorage keys, schema file) — never show them to users.
+The app is called **DeskDusk** (a brief rename to "Workspace App" was reverted by the user on 2026-12-26 — don't rename it).
 
 Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
 
@@ -55,9 +54,29 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
 - Top-ups: mock Stripe Checkout clearly labelled TEST MODE; S$10 / S$20 / S$50 / custom; choose whose wallet
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
-## Design
-Clean, modern, friendly. "Day to dusk" palette: daytime blue for the company side (`data-side="day"`),
-dusky orange/purple for the tuition side (`data-side="dusk"`). Use the `brand-*` Tailwind colours, which follow the side.
+## Design (golden hour to violet hour, chosen by the user 2026-12-26)
+One room whose light changes. Day (companies) = warm peach, coral, soft pink, bright. Dusk (tuition) = deep purple/violet,
+calm. `data-side="day|dusk"` (from sideFor() in AppShell) switches every colour; the colours are registered @property
+values in src/index.css, so a change crossfades (~0.9s). Earlier rejected looks: glassy "AI slop", concrete/blue.
+Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word accented in italic or colour, "→" on buttons.
+- Fonts: Bricolage Grotesque (`font-display`: page titles, big figures) + Instrument Sans (everything else).
+- Tailwind `slate-*` is the app's neutral scale and flips per side (plum ink on peach / lavender on violet), and so do
+  `brand-*` (coral #d9442f / violet #7c55f0) and the status colours. So don't use bg-white/bg-slate-900 for surfaces:
+  use `.surface` (white card on a coral shadow by day, frosted violet glass by dusk), `.surface-inset`, `.tile`,
+  `bg-[var(--surface)]`. On the hero sky use fixed colours (white button, text-[#2a1640]). `.force-light` keeps the mock
+  Stripe checkout light. Hover on filled buttons = hover:brightness-110 (brand-700 is a light text colour at dusk).
+- Sky: `<MovingGradient side>` / `<HeroCard>` (src/brand/): @shadergradient/react plus our own react-three-fiber
+  sun/moon in the same canvas; changing side tweens the colours and sets the sun as the moon rises. Lazy-loaded with
+  Three.js. Only the login panel (cycles day/dusk every 7s) and one hero card per page. Keep three at 0.182.
+- Motion: pages ease in once (`.page-enter`, keyed by path in AppShell), `.press` tap feedback, link cards lift on
+  hover. prefers-reduced-motion turns it all off (and stills the sky).
+- Liquid glass (`.glass-strong` + `useLiquidGlass()`, after liquid-glass-js) on things floating over the page:
+  phone header, tab bar, sheets, laptop sidebar, the login sign-in card (over a full-screen sky) and `.glass-sky`
+  buttons on hero cards. Sheets portal to <body>, which AppShell gives `data-side`.
+- Logo: `<LiquidLogo tint>` (liquid-metal WebGL "D" mark, after liquid-logo) under a liquid-glass lens (useLiquidGlass +
+  highlight): coral metal by day, violet by dusk, frosted light "D"
+  (colours in MARK, src/brand/mark.ts; the tint eases between sides). Static fallback `StaticMark`. Shapes in
+  src/brand/mark.ts; icons from public/logo.svg via `npm run icons` (assets/*.png feed the Android icons).
 
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.

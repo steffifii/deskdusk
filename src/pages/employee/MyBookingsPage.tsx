@@ -83,7 +83,7 @@ function RefundNote({ b }: { b: BookingView }) {
         ? `Cancellation approved. ${formatCents(rr.approvedCents ?? 0)} refunded to your wallet.`
         : 'Your cancellation request was declined. The booking stands.'
   return (
-    <div className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
+    <div className="mt-3 rounded-xl surface-inset p-3 text-sm text-slate-600">
       {text}
       {rr.reason && <p className="mt-1 text-slate-500 italic">“{rr.reason}”</p>}
     </div>
@@ -114,7 +114,7 @@ function CancelSheet({ booking, onClose }: { booking: BookingView | null; onClos
         (done ? (
           <div>
             <p className="text-slate-600">
-              We've sent your request to the Workspace App team. Your booking stays in place until an admin decides. If they approve it, the refund goes back to
+              We've sent your request to the DeskDusk team. Your booking stays in place until an admin decides. If they approve it, the refund goes back to
               your wallet.
             </p>
             <Button className="mt-5 w-full" onClick={close}>
@@ -123,7 +123,7 @@ function CancelSheet({ booking, onClose }: { booking: BookingView | null; onClos
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="rounded-xl bg-slate-50 p-3 text-sm">
+            <div className="rounded-xl surface-inset p-3 text-sm">
               <p className="font-bold">{booking.room.name}</p>
               <p className="text-slate-600">
                 {friendlyDate(booking.period.start)} · {formatRange(booking.period)} · {describeScope(booking)}

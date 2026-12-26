@@ -71,7 +71,7 @@ export default function TopUpPage() {
                     key={t.walletId}
                     onClick={() => setWalletId(t.walletId)}
                     className={cx(
-                      'flex min-h-16 w-full items-center gap-3 rounded-2xl bg-white p-3 text-left ring-1 transition',
+                      'flex min-h-16 w-full items-center gap-3 rounded-lg tile p-3 text-left ring-1 transition',
                       selected ? 'ring-2 ring-brand-500' : 'ring-slate-200 hover:ring-slate-300',
                     )}
                   >
@@ -137,7 +137,7 @@ function AmountChip({ selected, onClick, children }: { selected: boolean; onClic
       onClick={onClick}
       className={cx(
         'min-h-14 rounded-xl text-base font-bold ring-1 transition',
-        selected ? 'bg-brand-600 text-white ring-brand-600' : 'bg-white text-slate-800 ring-slate-200 hover:ring-slate-300',
+        selected ? 'bg-brand-600 text-white ring-brand-600' : 'tile text-slate-800 ring-slate-200 hover:ring-slate-300',
       )}
     >
       {children}
@@ -162,16 +162,16 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
 
   return (
     <div className="mx-auto max-w-md">
-      <div className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-sm font-extrabold tracking-wide text-amber-950 uppercase">
+      <div className="mb-4 flex items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-sm font-bold tracking-wide text-amber-950 uppercase">
         <Icon name="info" className="size-4" /> Test mode — no real money moves
       </div>
-      <div className="overflow-hidden rounded-3xl bg-white shadow-xl ring-1 ring-slate-200">
+      <div className="force-light overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-slate-200">
         <div className="border-b border-slate-100 bg-slate-50 p-5">
           <p className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <Icon name="lock" className="size-3.5" /> Stripe Checkout (mock) · {topup.stripeCheckoutSessionId}
           </p>
-          <p className="mt-3 text-sm text-slate-500">Workspace App wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
-          <p className="text-4xl font-extrabold tracking-tight">{formatCents(topup.amountCents)}</p>
+          <p className="mt-3 text-sm text-slate-500">DeskDusk wallet top-up for {target.relation === 'self' ? 'you' : target.ownerName}</p>
+          <p className="text-4xl font-bold tracking-tight">{formatCents(topup.amountCents)}</p>
         </div>
 
         {pay.isPending ? (
@@ -204,7 +204,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
             >
               Pay {formatCents(topup.amountCents)}
             </button>
-            <button onClick={onCancel} className="min-h-11 w-full rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-50">
+            <button onClick={onCancel} className="min-h-11 w-full rounded-xl text-sm font-semibold text-slate-500 hover:bg-slate-100">
               Cancel and go back
             </button>
           </div>
@@ -232,9 +232,9 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
               {target.relation === 'self' ? 'your wallet' : `${target.ownerName}'s wallet`}.
             </p>
             {result.newBalanceCents !== null && (
-              <div className="mt-6 rounded-2xl bg-brand-50 p-4">
+              <div className="mt-6 rounded-lg bg-brand-50 p-4">
                 <p className="text-sm font-medium text-brand-700">New balance</p>
-                <p className="text-3xl font-extrabold text-brand-800">
+                <p className="text-3xl font-bold text-brand-800">
                   <Money cents={result.newBalanceCents} />
                 </p>
               </div>
@@ -247,7 +247,7 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
           </>
         )}
         <div className="mt-6 grid gap-2">
-          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-600 font-semibold text-white hover:bg-brand-700">
+          <Link to={`${base}/home`} className="inline-flex min-h-12 items-center justify-center rounded-xl bg-brand-600 font-semibold text-white hover:brightness-110">
             Back to home
           </Link>
           <Button variant="ghost" onClick={onAgain}>

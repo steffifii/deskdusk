@@ -21,12 +21,10 @@ export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionV
   const m = meta[t.txnType]
   const credit = t.amountCents > 0
   return (
-    <li className="flex items-center gap-3 py-3">
-      <span className={cx('grid size-10 shrink-0 place-items-center rounded-full', credit ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-600')}>
-        <Icon name={m.icon} className="size-5" />
-      </span>
+    <li className="flex items-baseline gap-3 py-3">
+      <Icon name={m.icon} className={cx('size-4 shrink-0 translate-y-0.5', credit ? 'text-emerald-700' : 'text-slate-400')} />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold">{t.description ?? m.label}</p>
+        <p className="truncate font-medium">{t.description ?? m.label}</p>
         <p className="text-xs text-slate-500">
           {m.label} · {formatDateTime(t.createdAt)}
         </p>
@@ -39,7 +37,7 @@ export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionV
         )}
       </div>
       <div className="text-right">
-        <Money cents={t.amountCents} signed className={cx('font-bold', credit ? 'text-emerald-600' : 'text-slate-900')} />
+        <Money cents={t.amountCents} signed className={cx('font-semibold tabular-nums', credit ? 'text-emerald-700' : 'text-slate-900')} />
         {showBalance && (!showWallet || t.ownWallet) && (
           <p className="text-xs text-slate-400">
             Bal. <Money cents={t.balanceAfterCents} />

@@ -1,12 +1,19 @@
 @import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 /* the Android project holds a built copy of the app — don't scan it */
 @source not "../android";
 
+/*
+ * DeskDusk — "golden hour to violet hour".
+ * One room whose light changes: day is peach, coral and pink; dusk is deep violet.
+ * Every colour below is a registered custom property, so switching data-side crossfades the whole app.
+ */
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* brand-* follows the side of the business: day (company) or dusk (tuition) */
 @theme inline {
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
@@ -17,34 +24,135 @@
   --color-brand-800: var(--brand-800);
 }
 
+/* ---------- Day: golden hour ---------- */
 :root,
 [data-side='day'] {
-  --brand-50: #eff6ff;
-  --brand-100: #dbeafe;
-  --brand-200: #bfdbfe;
-  --brand-500: #3b82f6;
-  --brand-600: #2563eb;
-  --brand-700: #1d4ed8;
-  --brand-800: #1e40af;
-  --brand-gradient: linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #4f46e5 100%);
+  /* "slate" is the app's neutral scale: plum ink on peach */
+  --color-slate-50: #fff6f2;
+  --color-slate-100: #fdeae3;
+  --color-slate-200: #f6dbd2;
+  --color-slate-300: #e9c3b8;
+  --color-slate-400: #c09a95;
+  --color-slate-500: #8f6a72;
+  --color-slate-600: #74525d;
+  --color-slate-700: #5d3e4a;
+  --color-slate-800: #4a2e39;
+  --color-slate-900: #3b1e2a;
+
+  --brand-50: #fff0eb;
+  --brand-100: #ffe0d6;
+  --brand-200: #ffc1b0;
+  --brand-500: #f2664f;
+  --brand-600: #d9442f;
+  --brand-700: #b8361f;
+  --brand-800: #922a19;
+
+  --page: #fff3ec;
+  --surface: #ffffff;
+  --card-bg: #ffffff;
+  --card-edge: rgb(255 255 255 / 0);
+  --card-shadow: rgb(217 68 47 / 0.14);
+  --inset-bg: #fff4ef;
+  --glass-bg: rgb(255 250 247 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glow-1: rgb(255 155 120 / 0.55);
+  --glow-2: rgb(255 158 181 / 0.5);
+  --glow-3: rgb(255 214 170 / 0.55);
 }
 
+/* ---------- Dusk: violet hour ---------- */
 [data-side='dusk'] {
-  --brand-50: #fff7ed;
-  --brand-100: #ffedd5;
-  --brand-200: #fed7aa;
-  --brand-500: #f97316;
-  --brand-600: #ea580c;
-  --brand-700: #c2410c;
-  --brand-800: #7c2d12;
-  --brand-gradient: linear-gradient(135deg, #f97316 0%, #db2777 50%, #7c3aed 100%);
+  --color-slate-50: #2a1d4a;
+  --color-slate-100: #33255a;
+  --color-slate-200: #3f3068;
+  --color-slate-300: #57478a;
+  --color-slate-400: #8474b0;
+  --color-slate-500: #a898d0;
+  --color-slate-600: #bfb1e2;
+  --color-slate-700: #d4c8f0;
+  --color-slate-800: #e6ddfa;
+  --color-slate-900: #f3edff;
+
+  --brand-50: #34245e;
+  --brand-100: #3f2d70;
+  --brand-200: #55409a;
+  --brand-500: #a07cff;
+  --brand-600: #7c55f0;
+  --brand-700: #c7adff;
+  --brand-800: #ded0ff;
+
+  --page: #1a1030;
+  --surface: #251845;
+  --card-bg: rgb(255 255 255 / 0.065);
+  --card-edge: rgb(255 255 255 / 0.1);
+  --card-shadow: rgb(8 2 24 / 0.55);
+  --inset-bg: rgb(255 255 255 / 0.05);
+  --glass-bg: rgb(38 24 70 / 0.7);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glow-1: rgb(124 85 240 / 0.45);
+  --glow-2: rgb(255 139 203 / 0.22);
+  --glow-3: rgb(64 40 140 / 0.6);
+
+  /* status colours, re-tuned to read on violet */
+  --color-emerald-50: rgb(52 211 153 / 0.14);
+  --color-emerald-700: #7ee6bd;
+  --color-emerald-800: #9af0cd;
+  --color-amber-50: rgb(251 191 36 / 0.14);
+  --color-amber-700: #fcd77a;
+  --color-amber-800: #fde08f;
+  --color-amber-900: #fde9ad;
+  --color-rose-50: rgb(251 113 133 / 0.15);
+  --color-rose-600: #fb8ea0;
+  --color-rose-700: #fda4b3;
+  --color-rose-800: #fdb4c0;
+  --color-rose-900: #fec5cf;
+  --color-violet-50: rgb(196 181 253 / 0.15);
+  --color-violet-800: #ddd6fe;
+  --color-emerald-100: rgb(52 211 153 / 0.2);
+  --color-emerald-600: #6ee0b3;
+  --color-amber-100: rgb(251 191 36 / 0.2);
+  --color-amber-200: rgb(251 191 36 / 0.35);
+  --color-amber-300: rgb(251 191 36 / 0.45);
+  --color-rose-100: rgb(251 113 133 / 0.2);
+  --color-rose-200: rgb(251 113 133 / 0.35);
 }
 
-.bg-brand-gradient {
-  background-image: var(--brand-gradient);
-}
-.bg-day-to-dusk {
-  background-image: linear-gradient(160deg, #38bdf8 0%, #3b82f6 30%, #8b5cf6 65%, #f97316 100%);
+/* Register the colours so they interpolate instead of jumping. */
+@property --page { syntax: '<color>'; inherits: true; initial-value: #fff3ec; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --card-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --card-edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --card-shadow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --inset-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --glass-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --glass-edge { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-50 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-100 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-200 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-300 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-400 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --color-slate-500 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --color-slate-600 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --color-slate-700 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --color-slate-800 { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --color-slate-900 { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --brand-50 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-100 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-200 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-500 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --brand-600 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --brand-700 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --brand-800 { syntax: '<color>'; inherits: true; initial-value: #444; }
+
+[data-side] {
+  transition:
+    --page 0.9s ease, --surface 0.9s ease, --card-bg 0.9s ease, --card-edge 0.9s ease, --card-shadow 0.9s ease,
+    --inset-bg 0.9s ease, --glass-bg 0.9s ease, --glass-edge 0.9s ease,
+    --color-slate-50 0.9s ease, --color-slate-100 0.9s ease, --color-slate-200 0.9s ease, --color-slate-300 0.9s ease,
+    --color-slate-400 0.9s ease, --color-slate-500 0.9s ease, --color-slate-600 0.9s ease, --color-slate-700 0.9s ease,
+    --color-slate-800 0.9s ease, --color-slate-900 0.9s ease,
+    --brand-50 0.9s ease, --brand-100 0.9s ease, --brand-200 0.9s ease, --brand-500 0.9s ease, --brand-600 0.9s ease,
+    --brand-700 0.9s ease, --brand-800 0.9s ease;
 }
 
 html,
@@ -53,10 +161,230 @@ body,
   min-height: 100%;
 }
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  background: var(--page);
+  color: var(--color-slate-900);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-optical-sizing: auto;
+  font-weight: 650;
+  letter-spacing: -0.024em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+}
+
+/* ---------- The sky behind every page: two light layers that crossfade ---------- */
+.app-wallpaper {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  color: var(--color-slate-900);
+}
+.app-wallpaper::before,
+.app-wallpaper::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+.app-wallpaper::before {
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgb(255 155 120 / 0.5) 0%, transparent 70%),
+    radial-gradient(60% 40% at 0% 8%, rgb(255 158 181 / 0.45) 0%, transparent 70%),
+    radial-gradient(70% 50% at 50% 110%, rgb(255 214 170 / 0.55) 0%, transparent 70%),
+    #fff3ec;
+  opacity: 1;
+}
+.app-wallpaper::after {
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgb(124 85 240 / 0.45) 0%, transparent 70%),
+    radial-gradient(55% 40% at 0% 10%, rgb(255 139 203 / 0.18) 0%, transparent 70%),
+    radial-gradient(80% 55% at 50% 110%, rgb(64 40 140 / 0.65) 0%, transparent 70%),
+    linear-gradient(180deg, #1a1030 0%, #23163f 100%);
+  opacity: 0;
+}
+.app-wallpaper[data-side='dusk']::after {
+  opacity: 1;
+}
+
+@layer components {
+  /* Cards: day = white lifted on a warm coral shadow; dusk = frosted violet glass */
+  .surface {
+    background-color: var(--card-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--card-edge),
+      0 1px 2px color-mix(in srgb, var(--card-shadow) 40%, transparent),
+      0 14px 32px -18px var(--card-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .surface-inset {
+    background-color: var(--inset-bg);
+  }
+  .tile {
+    background-color: var(--card-bg);
+  }
+  /* hero cards: the sky shows through */
+  .ink-card {
+    background-color: #2a1640;
+    color: #fff;
+  }
+  /* things that must stay light whatever the hour (the mock Stripe checkout) */
+  .force-light {
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+    --surface: #ffffff;
+    color: #0f172a;
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-slate-500);
+  }
+
+  /*
+   * Liquid glass for the floating layer (phone header, tab bar, sheets).
+   * Gradient after liquid-glass-js (dashersw, MIT): white to 0.7 grey at tintOpacity 0.2.
+   * src/brand/liquidGlass.ts adds the edge refraction on Chromium.
+   */
+  .glass-strong {
+    border: 1px solid var(--glass-edge);
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(179 179 179 / 0.2) 100%),
+      linear-gradient(var(--glass-bg), var(--glass-bg));
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 14px 36px -18px var(--card-shadow);
+  }
+  /* Liquid glass for controls sitting on the moving sky: clear, so the bent sky shows through. */
+  .glass-sky {
+    border: 1px solid rgb(255 255 255 / 0.45);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26) 0%, rgb(179 179 179 / 0.12) 100%);
+    -webkit-backdrop-filter: blur(4px) saturate(160%);
+    backdrop-filter: blur(4px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 8px 22px -12px rgb(20 6 40 / 0.5);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .glass-sky:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+  .glass-sky-solid {
+    background-color: rgb(255 255 255 / 0.82);
+  }
+  .glass-sky-solid:hover {
+    background-color: rgb(255 255 255 / 0.92);
+  }
+  [data-side='dusk'] .glass-strong,
+  [data-side='dusk'].glass-strong {
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.08) 0%, rgb(179 179 179 / 0.04) 100%),
+      linear-gradient(var(--glass-bg), var(--glass-bg));
+  }
+}
+
+/* ---------- Motion ---------- */
+/* A page arrives once: its top-level blocks ease in, one after another. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.page-enter > * > * {
+  animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.page-enter > * > *:nth-child(2) { animation-delay: 50ms; }
+.page-enter > * > *:nth-child(3) { animation-delay: 100ms; }
+.page-enter > * > *:nth-child(4) { animation-delay: 150ms; }
+.page-enter > * > *:nth-child(5) { animation-delay: 200ms; }
+.page-enter > * > *:nth-child(n + 6) { animation-delay: 250ms; }
+
+/* tap feedback for anything pressable */
+.press {
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.press:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  a.surface:hover,
+  button.surface:hover {
+    transform: translateY(-2px);
+  }
+}
+a.surface,
+button.surface {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+/*
+ * Clear liquid glass on the moving sky (the login card and what's inside it).
+ * Unlayered on purpose, so it wins over the utilities on inputClass etc.
+ * Text inside turns white: the neutral scale is remapped to whites here.
+ */
+.on-sky {
+  --color-slate-300: rgb(255 255 255 / 0.45);
+  --color-slate-400: rgb(255 255 255 / 0.7);
+  --color-slate-500: rgb(255 255 255 / 0.82);
+  --color-slate-600: rgb(255 255 255 / 0.88);
+  --color-slate-700: #fff;
+  --color-slate-800: #fff;
+  --color-slate-900: #fff;
+  --surface: transparent;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(40 10 40 / 0.18);
+}
+.glass-pane {
+  background-color: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 60%);
+  -webkit-backdrop-filter: blur(1.5px) saturate(180%);
+  backdrop-filter: blur(1.5px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 18px rgb(255 255 255 / 0.12),
+    0 10px 26px -18px rgb(40 10 40 / 0.5);
+}
+input.glass-pane::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+input.glass-pane:focus {
+  background-color: rgb(255 255 255 / 0.14);
+}
+.on-sky.glass-strong {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(var(--glass-bg), var(--glass-bg));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 40px rgb(255 255 255 / 0.08), 0 24px 60px -30px rgb(40 10 40 / 0.55);
 }
