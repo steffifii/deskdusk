@@ -38,19 +38,37 @@ export function Greeting({ children }: { children?: ReactNode }) {
 }
 
 /** The one big card on a page (wallet, next class): a thick liquid-glass lens over the moving sky. */
-export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
+/** The account's vivid moving sky (with its scrims): coral by day for desks, the night sky by dark; the sun or moon sits in the open space below the menu (`tall`).
+ *  Used behind the laptop sidebar. Absolutely positioned: put it in a relative, overflow-hidden box. */
+export function AccountSky() {
   const day = useSide() === 'day'
   const accent = useAccent()
-  const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
   return (
-    <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[22px] p-5 text-white sm:p-6', className)}>
-      {/* by day the app is white-based, so the hero carries the colour: its own moving sky */}
-      {/* its own moving sky: the account's sky by day, the night sky with the moon (on the right) by dark */}
-      <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} moonRight />
-      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#0e0626]/50 via-[#140a33]/15 to-transparent" />}
-      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-r to-transparent', accent === 'warm' ? 'from-[#a8304a]/40 via-[#b83c50]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
-      {/* dark mode for desks: warm the glass so the hero still reads as day */}
+    <>
+      <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} tall />
+      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0e0626]/50 via-[#140a33]/15 to-transparent" />}
+      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-b to-transparent', accent === 'warm' ? 'from-[#a8304a]/40 via-[#b83c50]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
+      {/* dark mode for desks: warm the glass so it still reads as day */}
       {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e0524f]/45 via-[#f08a3e]/15 to-transparent" />}
+    </>
+  )
+}
+
+/** Moving graphite for the wallet card: dark, with the account colour drifting through it. */
+const GRAPHITE: Record<'warm' | 'cool', [string, string, string]> = {
+  warm: ['#1b1a1f', '#3a2c30', '#8a4434'],
+  cool: ['#1a1a22', '#2c2746', '#5a3fae'],
+}
+
+/** The wallet card: a dark moving gradient (graphite + the account colour; swapped with the sidebar, user 2026-12-26). */
+export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
+  const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
+  const accent = useAccent()
+  return (
+    <div ref={lens} className={cx('glass-hero graphite relative isolate overflow-hidden rounded-[22px] p-5 text-white sm:p-6', className)}>
+      <MovingGradient side="dusk" colors={GRAPHITE[accent]} bare />
+      {/* keep the balance legible over the brightest drift */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent" />
       <div className="relative">{children}</div>
     </div>
   )

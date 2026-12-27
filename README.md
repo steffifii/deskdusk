@@ -131,7 +131,8 @@ with HTTP calls that return the same types. The UI doesn't need to change.
 
 ## Credits
 
-- Animated logo shader adapted from [liquid-logo](https://github.com/collidingScopes/liquid-logo) by Alan Ang (MIT License).
+- Animated logo shader inspired by [liquid-logo](https://github.com/collidingScopes/liquid-logo) by Alan Ang (MIT License).
+- Icons: [Phosphor Icons](https://phosphoricons.com) (duotone), shapes from `@phosphor-icons/core`, MIT License, Copyright (c) 2023 Phosphor Icons.
 - Liquid glass refraction model adapted from [liquid-glass-js](https://github.com/dashersw/liquid-glass-js) by Armagan Amcalar (MIT License).
 - Moving gradients: [shadergradient](https://github.com/ruucm/shadergradient) by ruucm (MIT License), via `@shadergradient/react`.
 - Sun and moon in the hero sky: built with [react-three-fiber](https://github.com/pmndrs/react-three-fiber) (pmndrs, MIT License) and Three.js (MIT License).

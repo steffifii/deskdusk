@@ -4,6 +4,7 @@ import { useActiveContext, useSession } from '../session/SessionContext'
 import type { AppContextOption } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { Sheet, Spinner, cx } from './ui'
+import { AccountSky } from './shared'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
@@ -187,19 +188,24 @@ export function AppShell() {
       </div>
       {/* the moving sky behind every page; a light wash by day keeps white text readable */}
       <div className="fixed inset-0 -z-10">
-        <MovingGradient side={side} calm />
-        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#fbf9f8]/90' : 'bg-[#06021a]/40')} />
+        <MovingGradient side={side} calm pearl />
+        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#f7f6f6]/[.3]' : 'bg-[#06021a]/40')} />
+        {/* by day a thin neutral veil: enough sky shows through for every glass card to read as glass */}
       </div>
 
       {/* Laptop sidebar: a floating liquid-glass panel */}
-      <aside ref={sideGlass} className="glass-strong fixed inset-y-3 left-3 z-30 hidden w-[17.25rem] flex-col rounded-[28px] lg:flex">
+      <aside ref={sideGlass} data-side="dusk" data-accent={accent} className="sky-theme side-dark glass-strong glass-side fixed inset-y-3 left-3 z-30 hidden w-[17.25rem] isolate flex-col rounded-[28px] lg:flex">
+        {/* the account's vivid moving sky (swapped with the wallet card, user 2026-12-26) */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          <AccountSky />
+        </div>
         <div className="p-5">
           <Logo side={accent === 'warm' ? 'day' : 'dusk'} />
         </div>
         <div className="px-4">
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} />
         </div>
-        <nav ref={sideNav} className="relative mt-5 min-h-0 flex-1 overflow-y-auto px-3 pb-2">
+        <nav ref={sideNav} className="relative mt-5 min-h-0 flex-1 space-y-1.5 overflow-y-auto px-3 pb-2">
           <NavLens container={sideNav} pathname={pathname} />
           {nav.map((item) => (
             <NavLink
@@ -208,7 +214,8 @@ export function AppShell() {
               className={({ isActive }) =>
                 cx(
                   'relative flex min-h-11 items-center gap-3 rounded-[20px] px-3.5 text-[15px] transition',
-                  isActive ? 'font-semibold text-brand-700' : 'text-slate-600 hover:bg-white/10 hover:text-slate-900',
+                  // every option is its own small pane of glass; the sliding lens marks the current one
+                  isActive ? 'font-semibold text-brand-700' : 'glass-item text-slate-600 hover:text-slate-900',
                 )
               }
             >
@@ -218,14 +225,14 @@ export function AppShell() {
           ))}
         </nav>
         <div className="p-4">
-          <div className="mb-2 flex items-center gap-2.5 text-sm">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-slate-100 text-xs font-semibold text-slate-700">{initials(me?.user.fullName)}</span>
+          <div className="glass-item mb-2 flex items-center gap-2.5 rounded-[18px] p-2 text-sm">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/50 text-xs font-semibold text-slate-700 ring-1 ring-white/70">{initials(me?.user.fullName)}</span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{me?.user.fullName}</span>
               <span className="block truncate text-xs text-slate-500">{me?.user.email}</span>
             </span>
           </div>
-          <button onClick={doLogout} className="flex min-h-10 w-full items-center gap-2 rounded-md px-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100">
+          <button onClick={doLogout} className="glass-item flex min-h-10 w-full items-center gap-2 rounded-[16px] px-3 text-sm font-medium text-slate-600 hover:text-slate-900">
             <Icon name="logout" className="size-4" /> Log out
           </button>
         </div>

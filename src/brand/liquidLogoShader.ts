@@ -1,9 +1,7 @@
 /**
- * Polished-metal logo shader (replaces the earlier liquid-logo port, whose fine swirls and grain
- * read as glitter). The tile is treated as a bevelled sheet of polished metal: the mask's red
- * channel carries a blurred height map (edges of the tile and of the cut-out "D" slope away),
- * its normal bends a studio reflection (bright sky, a crisp horizon, lit floor), and one soft
- * sheen sweeps across every few seconds. Everything is tinted with u_tint (coral / violet).
+ * Polished-metal logo shader: a smooth top-to-bottom metal gradient in the brand tint, a soft even
+ * bevel around the tile and the cut-out "D" (from a blurred height map in the mask's red channel),
+ * and a quick glint every 3 s. Deliberately no fine swirls, grain or horizon bands: those read as glitter.
  * Inspired by "liquid-logo" by Alan Ang (collidingScopes), MIT License.
  */
 export const VERTEX_SHADER = `
@@ -19,56 +17,33 @@ uniform float u_time;
 uniform sampler2D u_logoTexture;
 uniform vec3 u_tint;
 
-// smooth value noise, for a slow, gentle wobble in the reflection (never fine detail)
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-
-// the studio the metal reflects: s runs from top (0) to bottom (1)
-float studio(float s) {
-  float sky = mix(1.0, 0.72, smoothstep(0.0, 0.42, s));        // bright softbox overhead
-  float horizon = smoothstep(0.40, 0.47, s);                    // a crisp dark horizon line
-  float floorLight = mix(0.16, 0.62, smoothstep(0.47, 1.05, s)); // the floor brightens towards us
-  return mix(sky, floorLight, horizon);
-}
-
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   uv.y = 1.0 - uv.y; // y runs down, like the mask canvas
   vec4 m = texture2D(u_logoTexture, uv);
-  float alpha = smoothstep(0.35, 0.65, m.a);
-  if (alpha <= 0.0) discard;
+  float alpha = m.a; // keep the mask's own anti-aliased edge
+  if (alpha <= 0.002) discard;
 
-  // bevel: slope of the blurred height map
-  float e = 2.0 / u_resolution.x;
-  float hx = texture2D(u_logoTexture, uv + vec2(e, 0.0)).r - texture2D(u_logoTexture, uv - vec2(e, 0.0)).r;
-  float hy = texture2D(u_logoTexture, uv + vec2(0.0, e)).r - texture2D(u_logoTexture, uv - vec2(0.0, e)).r;
-  vec3 n = normalize(vec3(-hx * 3.2, -hy * 3.2, 1.0));
+  // brushed-smooth metal: light at the top, the colour through the middle, a little deeper at the foot
+  float lum = mix(0.92, 0.42, smoothstep(0.0, 1.0, uv.y));
+  lum += 0.06 * (1.0 - smoothstep(0.0, 0.35, abs(uv.x - 0.3))); // a soft vertical gleam
 
-  float t = u_time;
-  float wobble = (noise(uv * 2.2 + vec2(t * 0.05, t * 0.03)) - 0.5) * 0.07;
-  float s = uv.y * 0.85 + 0.08 + n.y * 0.55 + (uv.x - 0.5) * 0.12 + wobble;
-  float lum = studio(s);
+  // a clean engraved edge: the metal deepens slightly where it meets the D and the tile's rim,
+  // so the white letter reads crisply against it (m.r is the blurred height: 1 in open metal)
+  lum -= (1.0 - smoothstep(0.55, 1.0, m.r)) * 0.22;
 
-  // one soft sheen crossing diagonally every ~7 seconds
-  float sweep = fract(t / 7.0) * 2.6 - 0.8;
-  float d = (uv.x * 0.8 + uv.y * 0.5) - sweep;
-  lum += 0.32 * exp(-d * d * 40.0);
+  // a quick metallic glint: sweeps across in 0.85 s with an eased start and stop, then rests,
+  // repeating every 3 s; a sharp bright core inside a soft halo reads as polished gloss
+  float tt = mod(u_time, 3.0);
+  float prog = clamp(tt / 0.85, 0.0, 1.0);
+  prog = prog * prog * (3.0 - 2.0 * prog);
+  float sweep = mix(-0.2, 1.45, prog); // edge to edge of the tile
+  float d = (uv.x * 0.75 + uv.y * 0.5) - sweep;
+  lum += 0.42 * exp(-d * d * 140.0) + 0.16 * exp(-d * d * 16.0);
 
-  // a crisp highlight on the bevels facing the light (top left)
-  vec3 light = normalize(vec3(-0.45, -0.6, 0.65));
-  float spec = pow(max(dot(n, light), 0.0), 24.0) * (1.0 - n.z) * 6.0;
-  float shade = (1.0 - n.z) * 0.6 * max(dot(n.xy, vec2(0.5, 0.7)), 0.0); // bevels facing away go darker
-  lum = clamp(lum + spec - shade, 0.0, 1.25);
-
-  // map light to the tint: deep shade -> the colour itself -> a near-white highlight
-  vec3 deep = u_tint * 0.42;
-  vec3 mid = u_tint;
-  vec3 shine = mix(u_tint, vec3(1.0), 0.82);
-  vec3 col = lum < 0.55 ? mix(deep, mid, lum / 0.55) : mix(mid, shine, clamp((lum - 0.55) / 0.5, 0.0, 1.0));
+  vec3 deep = u_tint * 0.62;
+  vec3 shine = mix(u_tint, vec3(1.0), 0.72);
+  vec3 col = lum < 0.6 ? mix(deep, u_tint, lum / 0.6) : mix(u_tint, shine, clamp((lum - 0.6) / 0.45, 0.0, 1.0));
   gl_FragColor = vec4(col, alpha);
 }
 `

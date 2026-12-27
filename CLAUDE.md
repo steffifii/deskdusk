@@ -68,6 +68,17 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   sky. Dusk = a dark veil, violet glass, white text. Never a dark wash by day.
 - After login (user, 2026-12-26: "more professional"): near-white wash, white cards with a hairline edge and a short
   neutral shadow by day, smaller page titles, rounded-xl buttons on the hero, quiet outlined step numbers.
+  Light mode is white based (user, 2026-12-26): neutral slate greys, a near-opaque white veil, white glass; the accent
+  only on actions, links, icons, active nav and the hero card. Don't bring back peach-tinted greys or fills. Not pure white either ("glaring") or pink:
+  a neutral moving gradient, not a flat grey (user: "too solid"; "let the gradient be a neutral colour"): the `pearl` shadergradient sky (silver #a9b1bd, white, greige #cbbfb3; faster drift) under a thin veil (#f7f6f6/.3). EVERY component after login is liquid glass
+  (user, 2026-12-26), light mode too: translucent white, blur, bright rim, top highlight (`.surface`/`.tile`, inputs,
+  `.glass-item` for the sidebar's options, account, profile and log out; `.glass-side` for the sidebar itself). The laptop sidebar is a dark graphite panel in BOTH modes (user, 2026-12-26: "darker", "not enough
+  contrast"): the aside has `sky-theme side-dark` + `data-side="dusk"` so its contents use the white-text styles (day rules exclude
+  `.side-dark`). Then (user, 2026-12-26: "swap the bg for the wallet and the sidebar"): the sidebar carries the account's vivid
+  sky (`<AccountSky />` in shared.tsx: the old hero sky + scrims; `tall` puts the sun by day / moon by dark, centred in the open space
+  between the menu and the profile, crossfading in place: the user wants the sun/moon there), and the wallet `<HeroCard>` is a dark MOVING gradient (user, 2026-12-27):
+  `<MovingGradient colors={GRAPHITE[accent]} bare>` (graphite + the account colour drifting through; `.graphite` is the still fallback). Rejected for the sidebar: pale shader sky ("too glaring"),
+  drifting blobs ("not professional"), light greys ("not enough contrast").
 - `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
   a light that follows the mouse via --mx/--my); at dusk it also remaps slate-*/brand-*/status colours for white text.
   Primary buttons at dusk are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
@@ -76,6 +87,8 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - Liquid glass (useLiquidGlass, after liquid-glass-js, refraction on Chromium only): floating sidebar, phone header and
   tab bar, sheets, `<HeroCard>` (`.glass-hero`), login card and panes (`.on-sky`, `.glass-pane`), `.glass-sky` buttons,
   and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
+- Icons: Phosphor duotone (user, 2026-12-26), shapes copied into components/icons.tsx (MIT, credited there and in the
+  README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
 - Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
 - Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
@@ -83,8 +96,9 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
   The accent never follows the mode (user, 2026-12-26): `data-accent` warm (desks: coral, day palette) or cool
   (classes: violet, night palette) from the account, via `accentFor()` / `useAccent()`; logo tint follows it too.
-- Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: studio reflection, bevel from a blurred
-  height map, one slow sheen; no fine swirls or grain, the user found those "glittery") under a thin glass lens: coral by day, violet by
+- Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: smooth top-to-bottom metal, a slightly deeper
+  engraved edge along the D, a quick eased glint every 3 s (user wanted a "fast metallic gloss"), the mask's own anti-aliased edge; no swirls, grain or horizon bands: the
+  user found those "glittery" and "not clean") with a plain glass rim (no refraction, it warped the D): coral by day, violet by
   dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
   Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).
 

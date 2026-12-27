@@ -103,18 +103,23 @@ export default function PantryPage() {
         <div className="mt-3">
           <PayFromPicker pay={payWith} />
         </div>
-        <div className="mt-3 space-y-1 rounded-xl surface-inset p-3 text-sm">
-          <div className="flex justify-between text-base font-bold">
-            <span>Total</span>
-            <Money cents={total} />
-          </div>
+        {/* worked out like a receipt: balance, minus the total, what's left */}
+        <div className="mt-3 space-y-1.5 rounded-xl surface-inset p-3 text-sm">
           <div className="flex justify-between text-slate-500">
             <span>{payWith.payFrom === 'company' ? 'Company wallet balance' : 'Wallet balance'}</span>
             <Money cents={balance} />
           </div>
+          <div className="flex justify-between text-base font-bold">
+            <span>Total</span>
+            {/* the minus sits on the amount: it's taken off the balance above */}
+            <span className="tabular-nums">
+              <span aria-label="minus">−</span>
+              <Money cents={total} />
+            </span>
+          </div>
           {!short && (
-            <div className="flex justify-between text-slate-500">
-              <span>After paying</span>
+            <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold text-slate-800">
+              <span>Remaining</span>
               <Money cents={balance - total} />
             </div>
           )}

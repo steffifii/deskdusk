@@ -43,6 +43,9 @@ export const SKY: Record<Side, { colors: [string, string, string]; brightness: n
   dusk: { colors: ['#3b1d7a', '#8b5cf6', '#e57bc8'], brightness: 0.85 },
 }
 
+/** The app background by day: a neutral sky (cool silver, warm white, greige) with enough contrast to visibly drift, so glass has something to blur without colour. */
+export const PEARL: [string, string, string] = ['#a9b1bd', '#ffffff', '#cbbfb3']
+
 const lerpHex = (a: string, b: string, t: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 
@@ -112,7 +115,7 @@ function Orb({ color, orbRef }: { color: string; orbRef: React.RefObject<THREE.M
 }
 
 /** Sun by day, moon by dusk: kept in front of the camera, it sets on the right as the moon rises on the left. */
-function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean; moonX?: number }) {
+function SunMoon({ dusk, still, moonX = -0.55, tall = false }: { dusk: number; still: boolean; moonX?: number; tall?: boolean }) {
   const { camera, size } = useThree()
   const sun = useRef<THREE.Mesh>(null)
   const moon = useRef<THREE.Mesh>(null)
@@ -139,6 +142,12 @@ function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean;
       m.visible = opacity > 0.001
     }
     // the sun sinks below the bottom-right edge; the moon climbs in from the left
+    if (tall) {
+      // the laptop sidebar: sun or moon in the open space between the menu and the profile, crossfading in place
+      place(sun.current, 0, -0.42 + drift, 0.62, 1 - dusk)
+      place(moon.current, 0, -0.42 - drift, 0.5, dusk)
+      return
+    }
     place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, moonX > 0 ? 0 : 1 - dusk) // cards (moonX > 0) show only the moon
     place(moon.current, moonX, -1.1 + dusk * 1.5 - drift, moonX > 0 ? 1.15 : 0.42, dusk)
   })
@@ -152,14 +161,15 @@ function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean;
 }
 
 /** `calm` is the in-app sky: deeper, slower, no sun or moon, so it sits behind work without glaring. */
-export default function MovingGradientCanvas({ side, still, calm = false, moonRight = false }: { side: Side; still: boolean; calm?: boolean; moonRight?: boolean }) {
+export default function MovingGradientCanvas({ side, still, calm = false, moonRight = false, pearl = false, bare = false, tall = false, colors }: { side: Side; still: boolean; calm?: boolean; moonRight?: boolean; pearl?: boolean; bare?: boolean; tall?: boolean; colors?: [string, string, string] }) {
   const dusk = useDuskAmount(side, still ? 1 : 1400)
-  const [c1, c2, c3] = SKY.day.colors.map((c, i) => lerpHex(c, SKY.dusk.colors[i], dusk))
-  const brightness = (SKY.day.brightness + (SKY.dusk.brightness - SKY.day.brightness) * dusk) * (calm ? 0.72 : 1)
+  // `colors` (e.g. the graphite wallet card) replaces the day/dusk sky palette
+  const [c1, c2, c3] = colors ?? (pearl ? PEARL : SKY.day.colors).map((c, i) => lerpHex(c, SKY.dusk.colors[i], dusk))
+  const brightness = (SKY.day.brightness + (SKY.dusk.brightness - SKY.day.brightness) * dusk) * (calm ? (pearl ? 1 + 0.5 * (1 - dusk) : 1) * 0.72 : 1) * (colors ? 1.15 : 1)
   return (
     <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={1} fov={45} pointerEvents="none" lazyLoad>
-      <ShaderGradient {...BASE} uSpeed={calm ? 0.08 : BASE.uSpeed} uStrength={calm ? 1.6 : BASE.uStrength} uDensity={calm ? 0.9 : BASE.uDensity} animate={still ? 'off' : 'on'} brightness={brightness} color1={c1} color2={c2} color3={c3} />
-      {!calm && <SunMoon dusk={dusk} still={still} moonX={moonRight ? 0.6 : -0.55} />}
+      <ShaderGradient {...BASE} uSpeed={calm ? (pearl ? 0.16 : 0.08) : BASE.uSpeed} uStrength={calm ? (pearl ? 2.4 : 1.6) : BASE.uStrength} uDensity={calm ? 0.9 : BASE.uDensity} animate={still ? 'off' : 'on'} brightness={brightness} color1={c1} color2={c2} color3={c3} />
+      {!calm && !bare && <SunMoon dusk={dusk} still={still} moonX={moonRight ? 0.6 : -0.55} tall={tall} />}
     </ShaderGradientCanvas>
   )
 }

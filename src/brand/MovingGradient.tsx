@@ -38,17 +38,18 @@ class Fallback extends Component<{ children: ReactNode }, { failed: boolean }> {
  * The moving sky (shadergradient + a react-three-fiber sun/moon). Put it first inside a
  * `relative overflow-hidden` box; content after it sits on top. Changing `side` crossfades day ↔ dusk.
  */
-export function MovingGradient({ side, className, calm, moonRight }: { side: Side; className?: string; calm?: boolean; moonRight?: boolean }) {
+export function MovingGradient({ side, className, calm, moonRight, pearl, bare, tall, colors }: { side: Side; className?: string; calm?: boolean; moonRight?: boolean; pearl?: boolean; bare?: boolean; tall?: boolean; colors?: [string, string, string] }) {
   const still = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
   return (
     <div aria-hidden="true" className={cx('pointer-events-none absolute inset-0', className)}>
       {/* cards (moonRight) get the day sky without the painted sun glow */}
-      <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: moonRight ? STILL.day.slice(STILL.day.indexOf('), ') + 3) : STILL.day, opacity: side === 'day' ? 1 : 0 }} />
-      <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: STILL.dusk, opacity: side === 'dusk' ? 1 : 0 }} />
+      {colors && <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${colors[2]} 0%, ${colors[1]} 55%, ${colors[0]} 100%)` }} />}
+      {!colors && <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: pearl ? 'linear-gradient(135deg, #c3c8d0 0%, #f5f2ee 50%, #d6cfc8 100%)' : moonRight ? STILL.day.slice(STILL.day.indexOf('), ') + 3) : STILL.day, opacity: side === 'day' ? 1 : 0 }} />}
+      {!colors && <div className="absolute inset-0 transition-opacity duration-[1400ms]" style={{ background: STILL.dusk, opacity: side === 'dusk' ? 1 : 0 }} />}
       {hasWebGL() && (
         <Fallback>
           <Suspense fallback={null}>
-            <MovingGradientCanvas side={side} still={still} calm={calm} moonRight={moonRight} />
+            <MovingGradientCanvas side={side} still={still} calm={calm} moonRight={moonRight} pearl={pearl} bare={bare} tall={tall} colors={colors} />
           </Suspense>
         </Fallback>
       )}

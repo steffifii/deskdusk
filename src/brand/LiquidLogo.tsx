@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../components/ui'
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './liquidLogoShader'
-import { useLiquidGlass } from './liquidGlass'
 import { GLYPH_PATH, GLYPH_STROKE, MARK, TILE_PATH } from './mark'
 
 /** The metal's colour: coral by day, violet by dusk (matches brand-* in index.css). */
@@ -23,8 +22,6 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
   const [live, setLive] = useState(false)
   const tintRef = useRef<readonly number[]>(TINTS[tint])
   tintRef.current = TINTS[tint]
-  // a liquid-glass lens over the metal: its rim bends the flowing metal underneath (Chromium)
-  const lens = useLiquidGlass<HTMLSpanElement>({ strength: Math.max(1, Math.round(size * 0.03)), blur: 0, saturate: 1.2 })
   const radius = Math.round(size * 0.24)
 
   useEffect(() => {
@@ -53,14 +50,13 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
     >
       {/* the "D" seen through the cut-out: frosted glass, so the page behind shows faintly */}
       <span
-        className="absolute rounded-[24%] backdrop-blur-[2px] transition-colors duration-[900ms]"
-        style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} ${tint === 'dusk' ? 95 : 92}%, transparent)` }}
+        className="absolute rounded-[24%] transition-colors duration-[900ms]"
+        style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} 100%, transparent)` }}
       />
       {!live && <StaticMark side={tint === 'dusk' ? 'dusk' : 'day'} className="absolute inset-0 size-full opacity-90" />}
       <span ref={hostRef} className="absolute inset-0" />
       {/* the glass lens: clear, with a bright rim and a curved highlight across the top */}
       <span
-        ref={lens}
         className="pointer-events-none absolute inset-0"
         style={{
           borderRadius: radius,
@@ -117,7 +113,7 @@ function startLiquidLogo(canvas: HTMLCanvasElement, size: number, tintRef: { cur
   }
   if (!gl) return null
 
-  const px = Math.round(size * Math.min(window.devicePixelRatio || 1, 2) * 1.5)
+  const px = Math.round(size * Math.min(window.devicePixelRatio || 1, 3) * 2)
   canvas.width = px
   canvas.height = px
 

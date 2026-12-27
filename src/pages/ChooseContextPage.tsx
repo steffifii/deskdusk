@@ -12,8 +12,8 @@ export default function ChooseContextPage() {
   return (
     <div data-side="day" className="sky-theme relative isolate min-h-dvh">
       <div className="fixed inset-0 -z-10">
-        <MovingGradient side="day" calm />
-        <div aria-hidden="true" className="absolute inset-0 bg-[#fbf9f8]/90" />
+        <MovingGradient side="day" calm pearl />
+        <div aria-hidden="true" className="absolute inset-0 bg-[#f7f6f6]/[.3]" />
       </div>
       <div className="mx-auto max-w-md px-4 py-8">
         <Logo className="mb-8" />
