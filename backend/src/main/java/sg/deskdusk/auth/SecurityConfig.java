@@ -48,7 +48,8 @@ class SecurityConfig {
         .requestCache(cache -> cache.disable())
         .authorizeHttpRequests(requests -> requests
             // /api/demo exists only in the demo profile
-            .requestMatchers("/api/health", "/api/auth/login", "/api/auth/set-password", "/api/demo/**").permitAll()
+            .requestMatchers("/api/health", "/api/auth/login", "/api/auth/set-password", "/api/demo/**",
+                "/api/stripe/webhook").permitAll() // the webhook checks Stripe's signature
             .requestMatchers("/api/admin/**").hasRole("PLATFORM_ADMIN")
             .anyRequest().authenticated())
         .exceptionHandling(errors -> errors.authenticationEntryPoint(notLoggedIn).accessDeniedHandler(notAllowed))

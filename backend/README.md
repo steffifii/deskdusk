@@ -77,6 +77,35 @@ for real use: then there are no demo people, no demo password and none of those 
 It asks for a name, email and password in the terminal, saves them and stops. If an admin is locked out, use
 `admin reset-password` instead. Everyone else gets a password link from the platform admin.
 
+## Card top-ups
+
+Top-ups use Stripe's own payment page, in **test mode only**: the server refuses to start with a live key. Without
+keys everything else works, and starting a top-up answers "Card top-ups aren't set up on this server yet."
+
+`spring-boot:test-run` needs no Stripe account: it shows a stand-in payment page on port 8099 instead.
+
+To try the real Stripe test page:
+
+1. Make a free account at [stripe.com](https://stripe.com) and stay in test mode (a "sandbox"). Don't activate payments.
+2. In the Stripe dashboard, open Developers, then API keys, and copy the **secret** key. It starts with `sk_test_`.
+   Put it in `backend/.env` as `STRIPE_SECRET_KEY`.
+3. Install the [Stripe CLI](https://docs.stripe.com/stripe-cli), then run:
+
+       stripe login
+       stripe listen --forward-to localhost:8080/api/stripe/webhook
+
+   It prints a secret that starts with `whsec_`. Put it in `backend/.env` as `STRIPE_WEBHOOK_SECRET`.
+   Keep this window open: it passes Stripe's messages to your computer.
+4. Start the server and top up. Card `4242 4242 4242 4242` with any future date and any CVC succeeds.
+   `4000 0000 0000 0002` is declined.
+
+Only Stripe's signed message adds money to a wallet, never the page people return to.
+
+If messages were missed (the server was down, or a backup was restored), this asks Stripe for every payment since a
+day and credits only the missing ones. It is safe to run twice:
+
+    ./mvnw spring-boot:run "-Dspring-boot.run.arguments=topups reconcile 2026-12-29"
+
 ## Changing the database
 
 - Migrations are in `src/main/resources/db/migration`. Never edit one that has been committed; add the next number.

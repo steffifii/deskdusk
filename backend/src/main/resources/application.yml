@@ -23,3 +23,7 @@ deskdusk:
   jwt-secret: ${JWT_SECRET:}
   # address of the web app, used in password links
   web-url: ${WEB_URL:http://localhost:5173}
+  # card top-ups: test keys only. Without them everything else works and top-ups say they are off
+  stripe:
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}

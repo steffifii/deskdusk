@@ -18,7 +18,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | 1 | Backend skeleton and database | Done |
 | 2 | Login, roles, accounts, demo data | Done |
 | 3 | Wallets, rooms, bookings, pantry, cancellations | Done |
-| 4 | Stripe top-ups | |
+| 4 | Stripe top-ups | Done, except trying it with the user's own Stripe test keys |
 | 5 | Tuition, manager and admin features | |
 | 6 | Connect the frontend | |
 | 7 | Deployment setup, backups, guides | |
