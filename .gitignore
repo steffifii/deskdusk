@@ -2,3 +2,11 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# secrets: only .env.example belongs in Git
+.env
+.env.*
+!.env.example
+
+# database backups hold personal data
+*.dump

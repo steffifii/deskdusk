@@ -6,8 +6,16 @@ The app is called **DeskDusk** (a brief rename to "Workspace App" was reverted b
 Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
 
 ## What we're building
-A clickable **prototype**. NO real backend, NO real payments, NO real Stripe keys.
-Never use Supabase, Firebase or any other hosted backend.
+The frontend started as a clickable prototype on mock data. Since 2026-12-30 the user has approved a real backend:
+Spring Boot in `backend/`, PostgreSQL (Docker locally, Neon hosted), Stripe in **TEST mode only** (never live keys),
+Cloud Run + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it before backend work.
+- Commit locally on the `backend` branch after each stage. **Never push, merge into main or deploy unless the user
+  explicitly asks** (Netlify rebuilds when main is pushed and deploys are nearly used up).
+- Stop after each stage for the user's review and explain how to test it.
+- Don't create cloud accounts or spend money; give step-by-step instructions instead.
+- No secrets in code or Git: environment variables only, documented in `.env.example`.
+- Keep the current UI. Mock mode stays, switchable with `VITE_API_MODE=mock|http`.
+- Demo accounts and the demo password exist only in the backend's `demo` profile. Don't use Supabase or Firebase.
 
 - **Day:** company employees and managers book meeting rooms or seats and buy from the pantry,
   paying from an in-app wallet topped up via (mock) Stripe.
@@ -107,7 +115,7 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 2. ✅ Manager, teacher, student, centre admin, platform admin dashboards; PWA; Capacitor Android; README.
    Then: managers can pay from "my wallet / company wallet" (bookings + pantry; components/PayFrom.tsx);
    the revenue rule form starts at the centre's current %. Netlify deploy = upload dist/ (public/_redirects).
-3. ⏸ Spring Boot + PostgreSQL backend — postponed by the user (2026-12-13). Don't start it until asked.
+3. 🚧 Spring Boot + PostgreSQL backend: approved 2026-12-30, in progress on `backend`. Stages and status: `docs/BACKEND_PLAN.md`.
 
 ## Where things live
 - One API module per area: src/api/{auth,wallets,rooms,bookings,pantry,manager,teacher,student,centre,admin}.ts
