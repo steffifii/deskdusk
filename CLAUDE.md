@@ -3,7 +3,8 @@
 Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
 The app is called **DeskDusk** (a brief rename to "Workspace App" was reverted by the user on 2026-12-26 — don't rename it).
 
-Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
+Full brief: `DeskDusk Build Brief.pdf`. Data model: `deskdusk_schema.sql` (readable copy) and the migrations in
+`backend/src/main/resources/db/migration` (what runs). Change both, plus `src/types/index.ts`; tests compare them.
 
 ## What we're building
 The frontend started as a clickable prototype on mock data. Since 2026-12-30 the user has approved a real backend:
@@ -59,6 +60,8 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
 - Cancellation never refunds automatically: user submits a request + reason; platform admin approves full / partial / rejects.
 - Revenue share rule precedence: class > teacher > centre, each with an "effective from" date.
   Changing % only affects income from that date; past settlements keep their snapshotted %.
+- Income dated in a month already settled for that class is refused; the message asks the teacher to report it in the
+  current month (user, 2026-12-30).
 - Top-ups: mock Stripe Checkout clearly labelled TEST MODE; S$10 / S$20 / S$50 / custom; choose whose wallet
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
@@ -130,4 +133,5 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   Test UI flows this way, not just the API functions.
 - Session cache: never call `queryClient.clear()` on login/logout — it detaches the `['me']` observer and the
   UI only updates after a refresh. Use `applySession` in `src/session/sessionCache.ts`.
+- Backend (run in `backend/`): `./mvnw test`; `./mvnw spring-boot:test-run` starts it with a temporary database, no Docker.
 - Demo data lives in localStorage; "Reset demo data" on the login screen restores the seed.

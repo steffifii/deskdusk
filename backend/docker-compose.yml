@@ -1,0 +1,21 @@
+# Local PostgreSQL for development: docker compose up -d
+# Reads the username and password from backend/.env.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: deskdusk
+      POSTGRES_USER: ${DATABASE_USERNAME:?copy .env.example to .env first}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?copy .env.example to .env first}
+    ports:
+      - "127.0.0.1:5432:5432" # this computer only
+    volumes:
+      - deskdusk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  deskdusk-db:

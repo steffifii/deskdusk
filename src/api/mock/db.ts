@@ -31,6 +31,7 @@ import type {
 } from '../../types'
 import { buildSeed } from './seed'
 
+/** Every table except audit_log, which only the real backend writes. */
 export interface MockDb {
   roles: Role[]
   users: User[]
@@ -61,9 +62,9 @@ export interface MockDb {
   revenueShareSettlements: RevenueShareSettlement[]
 }
 
-// v3: the seed changed (admin demo email), so returning visitors start from the new seed
-const STORAGE_KEY = 'deskdusk.db.v3'
-const OLD_STORAGE_KEYS = ['deskdusk.db.v1', 'deskdusk.db.v2']
+// v4: the tables got new columns, so returning visitors start from the new seed
+const STORAGE_KEY = 'deskdusk.db.v4'
+const OLD_STORAGE_KEYS = ['deskdusk.db.v1', 'deskdusk.db.v2', 'deskdusk.db.v3']
 
 let cache: MockDb | null = null
 

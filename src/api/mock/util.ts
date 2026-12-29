@@ -98,6 +98,7 @@ export function postTxn(
   if (after < 0) throw new ApiError('Not enough money in your wallet. Top up and try again.', 402, 'insufficient_funds')
   const txn: WalletTransaction = {
     id: uuid(),
+    seq: d.walletTransactions.length + 1,
     walletId: wallet.id,
     txnType: args.txnType,
     amountCents: args.amountCents,

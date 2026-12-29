@@ -1,0 +1,5 @@
+<configuration>
+  <include resource="org/springframework/boot/logging/logback/base.xml"/>
+  <!-- the temporary database is very chatty -->
+  <logger name="io.zonky.test" level="WARN"/>
+</configuration>

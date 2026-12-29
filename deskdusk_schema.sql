@@ -63,10 +63,15 @@ CREATE TABLE org_memberships (
   org_id                   UUID NOT NULL REFERENCES organisations(id),
   user_id                  UUID NOT NULL REFERENCES users(id),
   role_id                  SMALLINT NOT NULL REFERENCES roles(id),
-  reports_to_membership_id UUID REFERENCES org_memberships(id), -- employee -> manager
+  reports_to_membership_id UUID,                -- employee -> manager, in the same company
   is_active                BOOLEAN NOT NULL DEFAULT TRUE,
   joined_at                TIMESTAMPTZ NOT NULL DEFAULT now(),
-  UNIQUE (org_id, user_id, role_id)
+  UNIQUE (org_id, user_id, role_id),
+  UNIQUE (id, org_id),                          -- target of the foreign key below
+  -- a manager in another company would see this person's balance and spending
+  CONSTRAINT membership_manager_same_org
+    FOREIGN KEY (reports_to_membership_id, org_id) REFERENCES org_memberships (id, org_id),
+  CONSTRAINT membership_not_own_manager CHECK (reports_to_membership_id <> id)
 );
 CREATE INDEX ix_memberships_user ON org_memberships (user_id);
 
@@ -109,6 +114,7 @@ CREATE TYPE wallet_txn_type AS ENUM (
 -- Append-only. Never UPDATE or DELETE rows here.
 CREATE TABLE wallet_transactions (
   id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  seq                 BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE, -- running number: the true order of the ledger
   wallet_id           UUID NOT NULL REFERENCES wallets(id),
   txn_type            wallet_txn_type NOT NULL,
   amount_cents        BIGINT NOT NULL CHECK (amount_cents <> 0), -- + credit / - debit
@@ -117,9 +123,23 @@ CREATE TABLE wallet_transactions (
   reference_id        UUID,
   created_by_user_id  UUID REFERENCES users(id),
   description         TEXT,
-  created_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+  -- money in is positive, money out is negative (an adjustment can be either)
+  CONSTRAINT wallet_txn_sign CHECK (
+    CASE
+      WHEN txn_type IN ('topup', 'refund', 'transfer_in') THEN amount_cents > 0
+      WHEN txn_type IN ('room_booking', 'pantry_purchase', 'revenue_share', 'transfer_out') THEN amount_cents < 0
+      ELSE TRUE
+    END),
+  -- these must say what they are for
+  CONSTRAINT wallet_txn_has_reference CHECK (
+    txn_type NOT IN ('topup', 'room_booking', 'pantry_purchase', 'refund', 'revenue_share')
+    OR (reference_type IS NOT NULL AND reference_id IS NOT NULL))
 );
 CREATE INDEX ix_wtx_wallet_time ON wallet_transactions (wallet_id, created_at DESC);
+-- A top-up is credited once, a booking is paid once and refunded once, and so on
+CREATE UNIQUE INDEX ux_wallet_txn_once ON wallet_transactions (txn_type, reference_id)
+  WHERE txn_type IN ('topup', 'room_booking', 'pantry_purchase', 'refund', 'revenue_share');
 
 -- ---------------------------------------------------------------------
 -- 3. STRIPE TOP-UPS
@@ -144,7 +164,9 @@ CREATE TABLE wallet_topups (
   status                     topup_status NOT NULL DEFAULT 'pending',
   wallet_transaction_id      UUID REFERENCES wallet_transactions(id), -- set on success
   created_at                 TIMESTAMPTZ NOT NULL DEFAULT now(),
-  completed_at               TIMESTAMPTZ
+  completed_at               TIMESTAMPTZ,
+  CONSTRAINT topup_success_has_ledger_row
+    CHECK (status NOT IN ('succeeded', 'refunded') OR wallet_transaction_id IS NOT NULL)
 );
 
 -- Idempotency: credit the wallet only from the webhook, once per event
@@ -215,10 +237,21 @@ CREATE TABLE bookings (
   wallet_transaction_id UUID REFERENCES wallet_transactions(id),
   created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
   cancelled_at          TIMESTAMPTZ,
+  client_request_id     UUID,      -- sent by the app, so a retry after a lost reply can't book or pay twice
+  UNIQUE (booked_by_user_id, client_request_id),
   CHECK (scope = 'whole_room' OR seat_count IS NOT NULL),
+  -- an empty or endless period would slip past the overlap rules
+  CONSTRAINT booking_period_valid CHECK (
+    NOT isempty(period)
+    AND lower(period) IS NOT NULL AND upper(period) IS NOT NULL
+    AND isfinite(lower(period)) AND isfinite(upper(period))
+    AND lower_inc(period) AND NOT upper_inc(period)),
   -- no two whole-room bookings can overlap
-  EXCLUDE USING gist (room_id WITH =, period WITH &&)
-    WHERE (scope = 'whole_room' AND status IN ('pending_payment', 'confirmed'))
+  CONSTRAINT booking_whole_room_overlap EXCLUDE USING gist (room_id WITH =, period WITH &&)
+    WHERE (scope = 'whole_room' AND status IN ('pending_payment', 'confirmed')),
+  -- a whole-room booking and a seat booking can't overlap either
+  CONSTRAINT booking_mixed_scope_overlap EXCLUDE USING gist (room_id WITH =, scope WITH <>, period WITH &&)
+    WHERE (status IN ('pending_payment', 'confirmed'))
 );
 CREATE INDEX ix_bookings_room_period ON bookings USING gist (room_id, period);
 CREATE INDEX ix_bookings_user ON bookings (booked_by_user_id);
@@ -231,12 +264,11 @@ CREATE TABLE booking_seats (
   period     TSTZRANGE NOT NULL,
   is_active  BOOLEAN NOT NULL DEFAULT TRUE,     -- false when booking cancelled
   PRIMARY KEY (booking_id, seat_id),
-  EXCLUDE USING gist (seat_id WITH =, period WITH &&) WHERE (is_active)
+  CONSTRAINT booking_seat_overlap EXCLUDE USING gist (seat_id WITH =, period WITH &&) WHERE (is_active)
 );
--- Two remaining rules are enforced in the booking transaction
+-- One remaining rule is enforced in the booking transaction
 -- (SELECT ... FROM rooms WHERE id = $1 FOR UPDATE first):
 --   * free-sitting seat_count + chosen seats <= rooms.capacity
---   * whole-room and seat bookings must not overlap each other
 
 -- Cancellations: the user requests, an admin approves or rejects.
 -- On approval a 'refund' wallet_transaction is created.
@@ -251,8 +283,12 @@ CREATE TABLE refund_requests (
   decided_by_user_id    UUID REFERENCES users(id),
   decided_at            TIMESTAMPTZ,
   wallet_transaction_id UUID REFERENCES wallet_transactions(id),
-  created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT refund_not_over_requested CHECK (approved_cents <= requested_cents)
 );
+-- One open or approved request per booking; after a rejection the user may ask again
+CREATE UNIQUE INDEX ux_refund_request_open ON refund_requests (booking_id)
+  WHERE status IN ('pending', 'approved');
 
 -- ---------------------------------------------------------------------
 -- 6. PANTRY
@@ -273,7 +309,9 @@ CREATE TABLE pantry_orders (
   total_cents           BIGINT NOT NULL CHECK (total_cents >= 0),
   status                TEXT NOT NULL DEFAULT 'paid' CHECK (status IN ('paid', 'refunded', 'cancelled')),
   wallet_transaction_id UUID REFERENCES wallet_transactions(id),
-  created_at            TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
+  client_request_id     UUID,      -- as on bookings: a retry can't pay twice
+  UNIQUE (user_id, client_request_id)
 );
 
 CREATE TABLE pantry_order_items (
@@ -295,12 +333,17 @@ CREATE TABLE students (
   guardian_phone TEXT,
   guardian_email TEXT,
   user_id        UUID REFERENCES users(id),  -- set when the student logs in (role = student)
+  is_active      BOOLEAN NOT NULL DEFAULT TRUE, -- false when they leave the centre
   created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- One student record per login at each centre
+CREATE UNIQUE INDEX ux_student_login ON students (org_id, user_id) WHERE user_id IS NOT NULL;
 
 -- A teacher can teach at several tuition centres (one org_memberships
 -- row per centre). Each class belongs to ONE centre, so bookings, income
 -- and revenue share are always tracked per centre.
+-- The server refuses to change the teacher or centre once a class has sessions or
+-- income: past income would move to the new teacher and their %.
 CREATE TABLE classes (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   org_id          UUID NOT NULL REFERENCES organisations(id),  -- teacher must be a member of this centre
@@ -341,6 +384,8 @@ CREATE TABLE session_attendance (
 -- ---------------------------------------------------------------------
 -- Fees students pay. Students pay teachers OUTSIDE the app; teachers
 -- report income here, and the revenue share is calculated from it.
+-- The server refuses income dated in a month that is already settled for that class.
+-- A wrong entry is voided, never edited or deleted. Voided rows don't count.
 CREATE TABLE class_income (
   id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   class_id     UUID NOT NULL REFERENCES classes(id),
@@ -349,7 +394,10 @@ CREATE TABLE class_income (
   amount_cents BIGINT NOT NULL CHECK (amount_cents > 0),
   source       TEXT NOT NULL DEFAULT 'reported' CHECK (source IN ('reported', 'in_app')), -- in_app reserved for later
   reported_by_user_id UUID REFERENCES users(id),
-  received_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+  received_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  voided_at    TIMESTAMPTZ,
+  voided_by_user_id UUID REFERENCES users(id),
+  CONSTRAINT income_void_complete CHECK ((voided_at IS NULL) = (voided_by_user_id IS NULL))
 );
 CREATE INDEX ix_class_income_class_time ON class_income (class_id, received_at);
 
@@ -361,7 +409,15 @@ CREATE TABLE revenue_share_agreements (
   class_id        UUID REFERENCES classes(id),
   share_bps       INT NOT NULL CHECK (share_bps BETWEEN 0 AND 10000), -- 2000 = 20%
   effective_from  DATE NOT NULL,
-  effective_to    DATE
+  effective_to    DATE,
+  CONSTRAINT share_rule_dates CHECK (effective_to >= effective_from),
+  CONSTRAINT share_rule_one_target CHECK (num_nonnulls(teacher_user_id, class_id) <= 1),
+  -- never two rules for the same centre, teacher or class on the same day
+  CONSTRAINT share_rule_overlap EXCLUDE USING gist (
+    org_id WITH =,
+    COALESCE(teacher_user_id, '00000000-0000-0000-0000-000000000000') WITH =,
+    COALESCE(class_id, '00000000-0000-0000-0000-000000000000') WITH =,
+    daterange(effective_from, effective_to, '[]') WITH &&)
 );
 
 -- One settlement line per class per period; % is snapshotted
@@ -379,3 +435,40 @@ CREATE TABLE revenue_share_settlements (
   created_at            TIMESTAMPTZ NOT NULL DEFAULT now(),
   UNIQUE (class_id, period_start)
 );
+
+-- ---------------------------------------------------------------------
+-- 9. AUDIT HISTORY
+-- Who changed what, and when: prices, stock, roles, revenue share %,
+-- settlements, reset links. Never store passwords or link tokens here.
+-- ---------------------------------------------------------------------
+CREATE TABLE audit_log (
+  id            BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  occurred_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  actor_user_id UUID REFERENCES users(id),     -- null = the owner's command-line tool
+  action        TEXT NOT NULL,                 -- e.g. 'room_rate.updated'
+  entity_type   TEXT NOT NULL,                 -- e.g. 'room_rate'
+  entity_id     UUID,
+  old_values    JSONB,
+  new_values    JSONB
+);
+CREATE INDEX ix_audit_entity ON audit_log (entity_type, entity_id, occurred_at DESC);
+
+-- ---------------------------------------------------------------------
+-- 10. APPEND-ONLY TABLES
+-- The database itself refuses to change or delete ledger and audit rows.
+-- Mistakes are corrected with a new row (txn_type = 'adjustment').
+-- ---------------------------------------------------------------------
+CREATE FUNCTION refuse_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  RAISE EXCEPTION '% is append-only: % is not allowed', TG_TABLE_NAME, TG_OP
+    USING ERRCODE = 'restrict_violation';
+END;
+$$;
+
+CREATE TRIGGER wallet_transactions_append_only
+  BEFORE UPDATE OR DELETE OR TRUNCATE ON wallet_transactions
+  FOR EACH STATEMENT EXECUTE FUNCTION refuse_change();
+
+CREATE TRIGGER audit_log_append_only
+  BEFORE UPDATE OR DELETE OR TRUNCATE ON audit_log
+  FOR EACH STATEMENT EXECUTE FUNCTION refuse_change();

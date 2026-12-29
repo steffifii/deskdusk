@@ -50,6 +50,7 @@ export function placePantryOrder(req: PantryOrderRequest): Promise<{ order: Pant
       status: 'paid',
       walletTransactionId: txn.id,
       createdAt: nowIso(),
+      clientRequestId: null,
     }
     d.pantryOrders.push(order)
     for (const { item, qty } of priced) {

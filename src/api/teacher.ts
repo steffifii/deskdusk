@@ -3,7 +3,7 @@
 // PUT /sessions/:id/attendance, POST /my/income, GET /my/income, GET /my/revenue-share
 import type { Cents, ClassIncome, DateString, UUID } from '../types'
 import type { BookingRequest, ClassView, IncomeView, RevenueMonthRow, SessionView } from '../types/api'
-import { sgParts, sgTimestamp, sgToday } from '../lib/time'
+import { formatMonth, sgParts, sgTimestamp, sgToday } from '../lib/time'
 import type { MockDb } from './mock/db'
 import { bookRoom } from './mock/bookingTx'
 import { revenueRows } from './mock/revenue'
@@ -83,6 +83,15 @@ export function reportIncome(input: {
     if (!Number.isInteger(input.amountCents) || input.amountCents <= 0) throw new ApiError('Enter an amount above S$0.', 422)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.receivedOn)) throw new ApiError('Pick the date you were paid.', 422)
     if (input.receivedOn > sgToday()) throw new ApiError("The date can't be in the future.", 422)
+    // a settled month is final: income added to it would never be charged
+    const month = input.receivedOn.slice(0, 7)
+    if (d.revenueShareSettlements.some((s) => s.classId === cls.id && s.periodStart === `${month}-01`)) {
+      throw new ApiError(
+        `${formatMonth(month)} is already settled for this class. Please report this payment in the current month, using today's date.`,
+        409,
+        'month_settled',
+      )
+    }
     if (input.studentId && !d.classEnrolments.some((e) => e.classId === cls.id && e.studentId === input.studentId)) {
       throw new ApiError('That student is not in this class.', 422)
     }
@@ -99,6 +108,8 @@ export function reportIncome(input: {
       source: 'reported',
       reportedByUserId: user.id,
       receivedAt: sgTimestamp(input.receivedOn, input.receivedOn === now.date ? now.time : '12:00'),
+      voidedAt: null,
+      voidedByUserId: null,
     }
     d.classIncome.push(row)
     return row

@@ -142,6 +142,17 @@ describe('teacher — everything per centre', () => {
     expect(await err(teacher.reportIncome({ orgId: linaBright, classId: physics.id, amountCents: 1000, receivedOn: sgToday() }))).toMatch(/not yours/)
   })
 
+  it('refuses income dated in a settled month and says what to do instead', async () => {
+    const bright = await orgIdOf('raj@tutors.test', 'Bright Tuition')
+    const settled = (await teacher.getMyRevenueShare(bright)).find((r) => r.settlementId)!
+    const report = (receivedOn: string) => teacher.reportIncome({ orgId: bright, classId: settled.classId, amountCents: 10000, receivedOn })
+    const incomeBefore = (await teacher.listMyIncome(bright)).length
+    expect(await err(report(`${settled.month}-20`))).toMatch(/is already settled for this class\. Please report this payment in the current month/)
+    expect(await teacher.listMyIncome(bright)).toHaveLength(incomeBefore)
+    await report(sgToday())
+    expect(await teacher.listMyIncome(bright)).toHaveLength(incomeBefore + 1)
+  })
+
   it('takes attendance only once a session has started', async () => {
     const bright = await orgIdOf('raj@tutors.test', 'Bright Tuition')
     const sessions = await teacher.listMySessions(bright)

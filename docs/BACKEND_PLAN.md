@@ -14,7 +14,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | Stage | What | Status |
 |---|---|---|
 | 0 | Commit design work, branch, project notes | Done |
-| 1 | Backend skeleton and database | Waiting for the user's go-ahead |
+| 1 | Backend skeleton and database | Done, waiting for review |
 | 2 | Login, roles, accounts, demo data | |
 | 3 | Wallets, rooms, bookings, pantry, cancellations | |
 | 4 | Stripe top-ups | |
@@ -30,13 +30,53 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 4. Stripe's hosted Checkout page.
 5. Mock mode stays, switchable.
 6. A second migration makes the database refuse edits and deletes on `wallet_transactions`.
+7. Setup screens are added so the app can be used without demo data (see "Accounts without demo data").
+8. The platform admin creates password links and passes them on by hand. No email service for now.
+9. All 14 findings of the schema review are included (below).
+10. Income dated in a settled month is refused (below).
 
-### Still open
+## Rules from the schema review (2026-12-30)
 
-- **A.** Add setup screens so the app can be used without demo data (see "Accounts without demo data").
-  Proposed: yes.
-- **B.** Password-reset links are created by the platform admin and passed on by hand; no email service.
-  Proposed: yes for now.
+### Settled months are final
+
+A teacher can't report income dated in a month that is already settled **for that class**. Otherwise it would be
+saved but never charged. The server refuses it with status 409, code `month_settled`, and this message:
+
+> Nov 2026 is already settled for this class. Please report this payment in the current month, using today's date.
+
+- The check runs in the same transaction as saving the income, and locks the class row. Creating settlements
+  locks the same row, so income can't slip in while a month is being settled.
+- Accepted trade-off: for late reports, the recorded date is the day it was reported, not the day it was paid.
+- Voiding an entry in a settled month is refused too, because the settlement was calculated from it.
+- The mock already behaves this way (`reportIncome` in `src/api/teacher.ts`).
+
+### Enforced by the database (stage 1)
+
+- Each top-up is credited once; each booking and order is paid once and refunded once.
+- Whole-room and seat bookings can't overlap. Booking times can't be empty or endless.
+- Money in is positive and money out is negative. A paid top-up must have its ledger row.
+- An employee's manager must be in the same company.
+- One open or approved refund request per booking, never above what was requested.
+- No two revenue rules for the same target on the same day.
+- One student record per login at each centre.
+- Ledger and audit rows can't be edited or deleted.
+
+### Enforced by the server (later stages)
+
+- **A class keeps its teacher and centre** once it has sessions or income. To change teacher, create a new class.
+  (Stage 5)
+- Switching a class off must not hide its past income from the teacher or centre. (Stage 5)
+- A wrong income entry is voided (`voided_at`, `voided_by_user_id`), never edited. Voided rows don't count.
+  (Stage 5)
+- `students.is_active` is switched off when a student leaves. (Stage 5)
+- Every change to prices, stock, rooms, roles, revenue rules and settlements, and every password link created,
+  writes an `audit_log` row in the same transaction. Never passwords or link tokens. (Stages 2, 3 and 5)
+- Bookings and pantry orders accept a `client_request_id`. Repeating one returns the first result instead of
+  charging again (stage 3); the app sends it (stage 6).
+- Password links are tied to the current email as well as the current password hash, so changing the email cancels
+  old links. (Stage 2)
+- Roles, classes and enrolments must belong to the right kind of organisation and the right centre. (Stage 5)
+- Ledger lists are ordered by `seq`, not by time. (Stage 3)
 
 ## Main technical choices
 
@@ -79,7 +119,7 @@ Removing someone sets their membership inactive; their history stays.
 
 - `password_hash` is empty until the person opens the link and chooses a password (at least 10 characters).
 - Invitation links last 72 hours, reset links 1 hour.
-- A link is a signed token tied to the current password hash, so it stops working as soon as it is used.
+- A link is a signed token tied to the current password hash and email, so it stops working as soon as it is used.
   No new table is needed.
 - The token sits after `#` in the address, so it never reaches server logs.
 - Forgotten password: the person asks the platform admin, who creates a reset link. There is no email service
@@ -90,7 +130,7 @@ Removing someone sets their membership inactive; their history stays.
 ### Gap found in the current app
 
 Companies, centres, users, memberships, students, classes and enrolments are only created by the demo seed. No
-screen creates them. Without demo data the admin could log in but nobody could use the app. So, if the user agrees:
+screen creates them. Without demo data the admin could log in but nobody could use the app. So (decision 7):
 
 - **Stage 5** adds admin endpoints for organisations and people, and centre-admin endpoints for students,
   classes and enrolments.
@@ -158,8 +198,12 @@ real practice restore every three months.
 ### Stage 1: skeleton and database
 
 - `/backend` Spring Boot project, `GET /api/health`.
-- `V1__schema.sql` = `deskdusk_schema.sql` unchanged. `V2` = the append-only rule on `wallet_transactions`.
-- `docker-compose.yml` with PostgreSQL, profiles `local` and `demo`, `.env.example`.
+- `V1__schema.sql` = the reviewed schema. `V2` = the append-only rule on `wallet_transactions` and `audit_log`.
+  `deskdusk_schema.sql` stays as the readable copy; a test checks it builds the same database.
+- `docker-compose.yml` with PostgreSQL 17 and `backend/.env.example`. Settings come from environment variables, so
+  no `local` profile is needed. The `demo` profile arrives in stage 2 and frontend settings in stage 6.
+- `spring-boot:test-run` starts the server with a temporary database, without Docker.
+- A frontend test loads the mock's demo data into the real schema, on several dates.
 - Tests on a real embedded PostgreSQL, without Docker.
 - Tests: migrations run on an empty database; double bookings are refused by the database; ledger rows can't be
   edited or deleted; health check.
@@ -196,13 +240,13 @@ real practice restore every three months.
 
 - Teacher, student, centre admin, manager and platform admin endpoints matching `src/api/`.
 - Revenue share: class > teacher > centre, effective-from dates, settlements keep their saved %.
-- If decision A is yes: organisations, people, students, classes and enrolments.
+- Organisations, people, students, classes and enrolments.
 - Tests: rule order, dates, mid-month changes, settlements, centre isolation, team spending.
 
 ### Stage 6: connect the frontend
 
 - `src/api/http/` with the same functions as the mock; `VITE_API_MODE` picks one.
-- Stripe redirect and return screen. Password pages, and the setup screens if decision A is yes.
+- Stripe redirect and return screen. Password pages and the setup screens.
 - The demo login list and "Reset demo data" only show when the server has the demo profile on.
 - Existing UI tests keep running on the mock; new tests cover the server client.
 

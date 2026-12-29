@@ -283,6 +283,7 @@ export function buildSeed(): MockDb {
       walletTransactionId: txn.id,
       createdAt,
       cancelledAt: null,
+      clientRequestId: null,
     }
     d.bookings.push(b)
     for (const s of args.seats ?? []) d.bookingSeats.push({ bookingId: id, seatId: s.id, period, isActive: true })
@@ -317,7 +318,7 @@ export function buildSeed(): MockDb {
       description: `Pantry: ${lines.map(([i, q]) => `${q}× ${i.name}`).join(', ')}`,
       createdAt: when,
     })
-    d.pantryOrders.push({ id, userId: who.id, paidFromWalletId: w[who.id].id, totalCents: total, status: 'paid', walletTransactionId: txn.id, createdAt: when })
+    d.pantryOrders.push({ id, userId: who.id, paidFromWalletId: w[who.id].id, totalCents: total, status: 'paid', walletTransactionId: txn.id, createdAt: when, clientRequestId: null })
     for (const [i, q] of lines) d.pantryOrderItems.push({ orderId: id, itemId: i.id, qty: q, unitPriceCents: i.priceCents })
   }
 
@@ -372,6 +373,7 @@ export function buildSeed(): MockDb {
       guardianPhone: '+65 8000 ' + String(1000 + d.students.length),
       guardianEmail: `${guardianName.split(' ')[0].toLowerCase()}@family.test`,
       userId,
+      isActive: true,
       createdAt: created,
     }
     d.students.push(s)
@@ -405,7 +407,7 @@ export function buildSeed(): MockDb {
     return id
   }
   const income = (c: Class, amountCents: number, when: string, sessionId: UUID | null, s: Student | null, by: User) =>
-    d.classIncome.push({ id: uuid(), classId: c.id, sessionId, studentId: s?.id ?? null, amountCents, source: 'reported', reportedByUserId: by.id, receivedAt: when })
+    d.classIncome.push({ id: uuid(), classId: c.id, sessionId, studentId: s?.id ?? null, amountCents, source: 'reported', reportedByUserId: by.id, receivedAt: when, voidedAt: null, voidedByUserId: null })
 
   // Raj @ Bright: group maths in Classroom 1, weekly
   const m1 = session(rajMaths, book({ who: raj, org: bright, room: classroom1.room, day: -7, from: '19:00', to: '21:00', scope: 'whole_room', bookedOn: -19 }), [[zoe, true], [ethan, true], [priya, false]])
@@ -423,7 +425,7 @@ export function buildSeed(): MockDb {
   income(linaEnglish, 22000, at(-6, '19:40'), e1, marcus, lina)
   session(linaEnglish, book({ who: lina, org: bright, room: meetingA.room, day: 1, from: '18:00', to: '19:30', scope: 'whole_room', bookedOn: -14 }))
 
-  // --- revenue share: 20% default per centre; last month's settlements -----
+  // --- revenue share: 20% default per centre; settlements for the last finished month -----
   const agreement = (o: Organisation) => {
     const a = { id: uuid(), orgId: o.id, teacherUserId: null, classId: null, shareBps: 2000, effectiveFrom: ratesFrom, effectiveTo: null }
     d.revenueShareAgreements.push(a)
@@ -432,27 +434,26 @@ export function buildSeed(): MockDb {
   const brightDefault = agreement(bright)
   const starDefault = agreement(star)
 
-  const thisMonth = `${today.slice(0, 7)}-01`
-  const lastMonthStart = (() => {
-    const [y, m] = today.split('-').map(Number)
-    return m === 1 ? `${y - 1}-12-01` : `${y}-${String(m - 1).padStart(2, '0')}-01`
-  })()
-  const lastMonthEnd = addDays(thisMonth, -1)
+  // The month before the oldest income above (7 days ago). Early in a month that income falls in
+  // last month, and a settled month can't take new income, so last month then stays unsettled.
+  const openMonth = `${addDays(today, -7).slice(0, 7)}-01`
+  const settledEnd = addDays(openMonth, -1)
+  const settledStart = `${settledEnd.slice(0, 7)}-01`
   const settle = (c: Class, agreementId: UUID, gross: number, status: 'pending' | 'invoiced' | 'paid', teacher: User) => {
     // the income those settlements were calculated from
-    income(c, gross, sgTimestamp(addDays(lastMonthStart, 14), '21:00'), null, null, teacher)
+    income(c, gross, sgTimestamp(addDays(settledStart, 14), '21:00'), null, null, teacher)
     d.revenueShareSettlements.push({
       id: uuid(),
       classId: c.id,
       agreementId,
-      periodStart: lastMonthStart,
-      periodEnd: lastMonthEnd,
+      periodStart: settledStart,
+      periodEnd: settledEnd,
       grossIncomeCents: gross,
       shareBps: 2000,
       shareAmountCents: Math.round((gross * 2000) / 10000),
       status,
       walletTransactionId: null,
-      createdAt: sgTimestamp(thisMonth, '09:00'),
+      createdAt: sgTimestamp(openMonth, '09:00'),
     })
   }
   settle(rajMaths, brightDefault.id, 48000, 'paid', raj)

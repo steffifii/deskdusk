@@ -111,6 +111,7 @@ export type WalletTxnReferenceType = 'wallet_topup' | 'pantry_order' | 'booking'
 /** wallet_transactions — append-only. + credit / - debit */
 export interface WalletTransaction {
   id: UUID
+  seq: number // running number: the true order of the ledger
   walletId: UUID
   txnType: WalletTxnType
   amountCents: Cents
@@ -219,6 +220,7 @@ export interface Booking {
   walletTransactionId: UUID | null
   createdAt: Timestamp
   cancelledAt: Timestamp | null
+  clientRequestId: UUID | null // a retry with the same id can't book or pay twice
 }
 
 /** booking_seats */
@@ -270,6 +272,7 @@ export interface PantryOrder {
   status: PantryOrderStatus
   walletTransactionId: UUID | null
   createdAt: Timestamp
+  clientRequestId: UUID | null
 }
 
 /** pantry_order_items */
@@ -292,6 +295,7 @@ export interface Student {
   guardianPhone: string | null
   guardianEmail: string | null
   userId: UUID | null
+  isActive: boolean // false when they leave the centre
   createdAt: Timestamp
 }
 
@@ -353,6 +357,9 @@ export interface ClassIncome {
   source: ClassIncomeSource
   reportedByUserId: UUID | null
   receivedAt: Timestamp
+  /** a wrong entry is voided, never edited or deleted */
+  voidedAt: Timestamp | null
+  voidedByUserId: UUID | null
 }
 
 /** revenue_share_agreements — most specific wins: class > teacher > centre */
@@ -381,4 +388,19 @@ export interface RevenueShareSettlement {
   status: SettlementStatus
   walletTransactionId: UUID | null
   createdAt: Timestamp
+}
+
+// ---------------------------------------------------------------------
+// 9. AUDIT HISTORY
+// ---------------------------------------------------------------------
+/** audit_log — append-only. Who changed what, and when. */
+export interface AuditLogEntry {
+  id: number
+  occurredAt: Timestamp
+  actorUserId: UUID | null
+  action: string
+  entityType: string
+  entityId: UUID | null
+  oldValues: unknown
+  newValues: unknown
 }

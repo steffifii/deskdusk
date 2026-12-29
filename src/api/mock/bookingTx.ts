@@ -35,6 +35,7 @@ export function bookRoom(d: MockDb, user: User, req: BookingRequest, description
     walletTransactionId: txn.id,
     createdAt: nowIso(),
     cancelledAt: null,
+    clientRequestId: null,
   }
   d.bookings.push(booking)
   for (const seatId of req.scope === 'seats' ? (req.seatIds ?? []) : []) {
