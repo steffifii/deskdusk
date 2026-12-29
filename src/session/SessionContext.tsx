@@ -38,17 +38,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       active: me?.contexts.find((c) => c.key === me.activeContextKey) ?? null,
       login: async (email, password) => {
         const result = await auth.login(email, password)
-        applySession(qc, result)
+        await applySession(qc, result)
         return result
       },
       loginAsDemo: async (email) => {
         const result = await auth.loginAsDemo(email)
-        applySession(qc, result)
+        await applySession(qc, result)
         return result
       },
       logout: async () => {
         await auth.logout()
-        applySession(qc, null)
+        await applySession(qc, null)
       },
       switchTo: (key) => switchAsync(key),
       switching: switchMutation.isPending,
