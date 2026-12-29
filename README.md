@@ -40,6 +40,8 @@ On the login screen, tap a person to log straight in. No password is needed.
 | Account | Role | Notes |
 |---|---|---|
 | Ali Rahman | Employee | Acme, reports to Mei |
+| Siti Nurhaliza | Employee | Acme, reports to Mei |
+| Ben Lim | Employee | Beta Co, reports to Mei |
 | Mei Tan | Manager | Acme **and** Beta Co (switch between them) |
 | Raj Kumar | Teacher | Bright Tuition **and** Star Academy (switch between them) |
 | Lina Ong | Teacher | Bright Tuition |

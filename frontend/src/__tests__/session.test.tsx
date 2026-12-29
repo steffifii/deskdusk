@@ -62,6 +62,8 @@ describe('session updates without a page refresh', () => {
 
   const single: Record<string, { route: string; shows: RegExp }> = {
     'Ali Rahman': { route: '/employee/home', shows: /Good (morning|afternoon|evening), Ali/ },
+    'Siti Nurhaliza': { route: '/employee/home', shows: /Good (morning|afternoon|evening), Siti/ },
+    'Ben Lim': { route: '/employee/home', shows: /Good (morning|afternoon|evening), Ben/ },
     'Lina Ong': { route: '/teacher/home', shows: /Good (morning|afternoon|evening), Lina/ },
     'Zoe Chen': { route: '/student/home', shows: /Good (morning|afternoon|evening), Zoe/ },
     'Grace Ho': { route: '/centre/home', shows: /Good (morning|afternoon|evening), Grace/ },

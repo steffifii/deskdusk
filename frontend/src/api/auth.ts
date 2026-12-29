@@ -7,6 +7,8 @@ import { ApiError, endpoint, getSessionUserId, nowIso, requireUser, setSessionUs
 
 export const DEMO_ACCOUNTS: DemoAccount[] = [
   { email: 'ali@acme.test', fullName: 'Ali Rahman', label: 'Employee', description: 'Acme · reports to Mei' },
+  { email: 'siti@acme.test', fullName: 'Siti Nurhaliza', label: 'Employee', description: 'Acme · reports to Mei' },
+  { email: 'ben@betaco.test', fullName: 'Ben Lim', label: 'Employee', description: 'Beta Co · reports to Mei' },
   { email: 'mei@acme.test', fullName: 'Mei Tan', label: 'Manager', description: 'Acme and Beta Co' },
   { email: 'raj@tutors.test', fullName: 'Raj Kumar', label: 'Teacher', description: 'Bright Tuition and Star Academy' },
   { email: 'lina@brighttuition.test', fullName: 'Lina Ong', label: 'Teacher', description: 'Bright Tuition' },
