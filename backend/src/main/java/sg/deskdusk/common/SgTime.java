@@ -12,8 +12,12 @@ public final class SgTime {
 
   private SgTime() {}
 
+  public static OffsetDateTime of(OffsetDateTime value) {
+    return value.atZoneSameInstant(ZONE).toOffsetDateTime();
+  }
+
   public static OffsetDateTime read(ResultSet rs, String column) throws SQLException {
     OffsetDateTime value = rs.getObject(column, OffsetDateTime.class);
-    return value == null ? null : value.atZoneSameInstant(ZONE).toOffsetDateTime();
+    return value == null ? null : of(value);
   }
 }

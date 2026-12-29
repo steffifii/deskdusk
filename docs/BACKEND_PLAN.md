@@ -5,7 +5,8 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 ## Working rules
 
 - Commit locally after each stage. Never push, merge into main or deploy unless the user explicitly asks.
-- Stop after each stage for review, with instructions for testing it.
+- Stop after each stage for review, with instructions for testing it. (2026-12-30: the user asked for stages 4 to 7 to be
+  done without stopping, with a summary in `docs/MORNING_REPORT.md`.)
 - Stripe test mode only. No cloud accounts, deployments or spending without asking.
 - Keep the current UI and design. Don't change the data model without asking.
 
@@ -15,8 +16,8 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 |---|---|---|
 | 0 | Commit design work, branch, project notes | Done |
 | 1 | Backend skeleton and database | Done |
-| 2 | Login, roles, accounts, demo data | Done, waiting for review |
-| 3 | Wallets, rooms, bookings, pantry, cancellations | |
+| 2 | Login, roles, accounts, demo data | Done |
+| 3 | Wallets, rooms, bookings, pantry, cancellations | Done |
 | 4 | Stripe top-ups | |
 | 5 | Tuition, manager and admin features | |
 | 6 | Connect the frontend | |
@@ -94,7 +95,8 @@ saved but never charged. The server refuses it with status 409, code `month_sett
 - After 5 wrong passwords in a row, an account has to wait: 30 seconds, doubling up to 15 minutes. Kept in memory,
   so it is per running server.
 - Errors: `{ "message", "code", "status" }`, with the mock's codes and messages.
-- Lock order is always room, then wallet.
+- Lock order is always room, booking, then wallet; for the pantry, items (by id), then wallet.
+- Changing rooms, prices and stock is an admin feature, so it comes in stage 5. Stage 3 audits refund decisions.
 
 ## Accounts without demo data
 

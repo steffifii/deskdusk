@@ -4,8 +4,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.flywaydb.core.Flyway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -16,7 +15,7 @@ import sg.deskdusk.common.ApiException;
 /** Fills an empty database with the demo data, and starts it afresh on "Reset demo data". */
 @Component
 @Profile("demo")
-class DemoData implements ApplicationRunner {
+class DemoData implements SmartInitializingSingleton {
 
   private static final Logger log = LoggerFactory.getLogger(DemoData.class);
 
@@ -34,8 +33,9 @@ class DemoData implements ApplicationRunner {
     this.seed = seed;
   }
 
+  /** Runs before the server accepts its first request. */
   @Override
-  public void run(ApplicationArguments args) {
+  public void afterSingletonsInstantiated() {
     seedIfEmpty();
   }
 

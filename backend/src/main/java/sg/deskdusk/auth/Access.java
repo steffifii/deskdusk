@@ -16,6 +16,11 @@ public class Access {
     this.jdbc = jdbc;
   }
 
+  /** The user must be an active member of this organisation, in any role. */
+  public void requireMember(CurrentUser user, UUID orgId) {
+    requireRole(user, orgId, "employee", "manager", "teacher", "student", "centre_admin");
+  }
+
   /** The user must be an active member of this organisation, in one of these roles. Returns the membership's id. */
   public UUID requireRole(CurrentUser user, UUID orgId, String... roleCodes) {
     return jdbc.sql("""

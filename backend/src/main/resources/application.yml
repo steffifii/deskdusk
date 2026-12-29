@@ -11,6 +11,10 @@ spring:
     hikari:
       maximum-pool-size: 5
 
+  jackson:
+    deserialization:
+      accept-float-as-int: false # 1.5 seats or cents is an error, not 1
+
 server:
   port: ${PORT:8080}
 

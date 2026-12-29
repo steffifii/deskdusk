@@ -2,6 +2,8 @@ package sg.deskdusk.common;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +28,11 @@ class ErrorHandler {
     if (e instanceof ErrorResponse known && known.getStatusCode().is4xxClientError()) {
       boolean missing = known.getStatusCode().isSameCodeAs(HttpStatus.NOT_FOUND);
       return body(known.getStatusCode(), missing ? "not_found" : "bad_request", missing ? "Not found." : "That request isn't valid.");
+    }
+    if (e instanceof DataIntegrityViolationException || e instanceof ConcurrencyFailureException) {
+      // the database's own rules are the last safety net; nothing was saved
+      log.warn("Refused by the database: {}", e.getMessage());
+      return body(HttpStatus.CONFLICT, "conflict", "Something changed at the same moment. Please check and try again.");
     }
     log.error("Unexpected error", e);
     return body(HttpStatus.INTERNAL_SERVER_ERROR, "internal", "Something went wrong. Please try again.");

@@ -18,6 +18,16 @@ public class ApiException extends RuntimeException {
     return new ApiException(HttpStatus.FORBIDDEN, "forbidden", message);
   }
 
+  /** The request itself is wrong. */
+  public static ApiException invalid(String message) {
+    return new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "bad_request", message);
+  }
+
+  /** The request was fine, but things have changed or don't allow it. */
+  public static ApiException conflict(String code, String message) {
+    return new ApiException(HttpStatus.CONFLICT, code, message);
+  }
+
   public static ApiException notFound(String message) {
     return new ApiException(HttpStatus.NOT_FOUND, "not_found", message);
   }
