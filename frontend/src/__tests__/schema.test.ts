@@ -9,7 +9,7 @@ import { DEMO_ACCOUNTS } from '../api/auth'
 import type { MockDb } from '../api/mock/db'
 import { buildSeed } from '../api/mock/seed'
 
-const migrations = import.meta.glob<string>('../../backend/src/main/resources/db/migration/V*.sql', { query: '?raw', import: 'default', eager: true })
+const migrations = import.meta.glob<string>('../../../backend/src/main/resources/db/migration/V*.sql', { query: '?raw', import: 'default', eager: true })
 const version = (path: string) => Number(/V(\d+)__/.exec(path)![1])
 
 /** Parents before children, so foreign keys hold. */

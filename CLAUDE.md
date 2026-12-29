@@ -4,7 +4,10 @@ Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
 The app is called **DeskDusk** (a brief rename to "Workspace App" was reverted by the user on 2026-12-26 — don't rename it).
 
 Full brief: `DeskDusk Build Brief.pdf`. Data model: `deskdusk_schema.sql` (readable copy) and the migrations in
-`backend/src/main/resources/db/migration` (what runs). Change both, plus `src/types/index.ts`; tests compare them.
+`backend/src/main/resources/db/migration` (what runs). Change both, plus `frontend/src/types/index.ts`; tests compare them.
+
+The web app moved into `frontend/` (user, 2026-12-30). Paths below such as `src/`, `public/`, `android/` and `dist/` are
+inside `frontend/`, unless they start with `backend/` or `docs/`. `netlify.toml` stays in the main folder (`base = "frontend"`).
 
 ## What we're building
 The frontend started as a clickable prototype on mock data. Since 2026-12-30 the user has approved a real backend:
@@ -128,6 +131,7 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - Nav per role: navFor() in components/AppShell.tsx (mobile tab bar shows items without mobile:false, max 5).
 
 ## Commands
+Run `npm` commands in `frontend/`.
 - `npm install` · `npm run dev` (http://localhost:5173) · `npm run build` · `npm run typecheck`
 - `npm test` — Vitest + jsdom UI tests that render the real app and click through it (`src/__tests__/`).
   Test UI flows this way, not just the API functions.

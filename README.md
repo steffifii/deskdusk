@@ -8,9 +8,10 @@ companies book rooms and seats during the day, and tuition centres teach in the 
 
 ## Run it
 
-Requires Node.js 20+.
+Requires Node.js 20+. The app is in `frontend/`, so run every `npm` command from there.
 
 ```bash
+cd frontend
 npm install
 npm run dev
 ```
@@ -50,10 +51,10 @@ Test cards on the mock checkout: `4242 4242 4242 4242` succeeds and `4000 0000 0
 
 ## Put it on Netlify (drag and drop)
 
-1. `npm run build`
-2. Drag the **`dist`** folder onto https://app.netlify.com/drop (or Sites → Add new site → Deploy manually).
+1. In `frontend/`: `npm run build`
+2. Drag the **`frontend/dist`** folder onto https://app.netlify.com/drop (or Sites → Add new site → Deploy manually).
 
-`public/_redirects` (copied into `dist`) sends every path to `index.html`, so links and refreshes on pages like
+`frontend/public/_redirects` (copied into `dist`) sends every path to `index.html`, so links and refreshes on pages like
 `/manager/team` work. Demo data lives in each visitor's browser (localStorage), so everyone gets their own copy.
 
 ## Install on iPhone (PWA)
@@ -63,8 +64,8 @@ full-screen and keeps working offline.
 
 iPhones only install web apps from a **secure (https) address**. Put the built app online first:
 
-1. `npm run build`
-2. Upload the `dist/` folder to any static host that serves https (for example Netlify, Vercel, Cloudflare Pages
+1. In `frontend/`: `npm run build`
+2. Upload the `frontend/dist/` folder to any static host that serves https (for example Netlify, Vercel, Cloudflare Pages
    or GitHub Pages). Make the host send `index.html` for every path, because the app has its own pages
    (on Netlify, add a `_redirects` file with `/*  /index.html  200`).
 3. On the iPhone, open the https address in **Safari**.
@@ -77,7 +78,7 @@ and use the install icon in the address bar.
 
 ## Build the Android app (APK) with Capacitor
 
-The Android project is already set up in `android/` (app id `sg.deskdusk.app`, with the DeskDusk icon).
+The Android project is already set up in `frontend/android/` (app id `sg.deskdusk.app`, with the DeskDusk icon).
 
 **One-time setup on your computer**
 
@@ -88,13 +89,14 @@ The Android project is already set up in `android/` (app id `sg.deskdusk.app`, w
 **Build a test APK**
 
 ```bash
+cd frontend
 npm run android:sync     # builds the web app and copies it into android/
 npm run android:open     # opens the project in Android Studio
 ```
 
 In Android Studio, wait for "Gradle sync" to finish, then choose
 **Build → Build App Bundle(s) / APK(s) → Build APK(s)**. When it's done, click **locate** in the pop-up.
-The file is `android/app/build/outputs/apk/debug/app-debug.apk`.
+The file is `frontend/android/app/build/outputs/apk/debug/app-debug.apk`.
 
 Copy that file to an Android phone and open it to install. You may need to allow "Install unknown apps"
 for your file manager. Or plug the phone in with USB debugging on and press the green ▶ Run button.
@@ -102,7 +104,7 @@ for your file manager. Or plug the phone in with USB debugging on and press the 
 Without Android Studio's window, from a terminal (after `npm run android:sync`, with `ANDROID_HOME` set to the SDK folder):
 
 ```bash
-cd android
+cd frontend/android
 ./gradlew assembleDebug        # Windows: gradlew.bat assembleDebug
 ```
 
@@ -112,6 +114,8 @@ signed release build: **Build → Generate Signed App Bundle / APK** in Android 
 ## Project structure
 
 ```
+frontend/               The app (everything below is inside it)
+
 src/
   types/        TypeScript mirror of deskdusk_schema.sql (+ api.ts for request/response shapes)
   api/          The fake API layer: async functions returning Promises, one file per area
@@ -126,7 +130,10 @@ android/        Capacitor Android project
 public/         Icons and logo
 ```
 
-To connect a real Spring Boot + PostgreSQL backend later, replace the bodies of the functions in `src/api/*.ts`
+Next to `frontend/`: `backend/` (the Spring Boot server, see its README), `docs/` (the backend plan),
+`deskdusk_schema.sql` (readable copy of the database) and `netlify.toml` (it has to stay here).
+
+To connect a real Spring Boot + PostgreSQL backend later, replace the bodies of the functions in `frontend/src/api/*.ts`
 with HTTP calls that return the same types. The UI doesn't need to change.
 
 ## Credits

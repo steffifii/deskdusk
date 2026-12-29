@@ -1,5 +1,7 @@
 # Netlify builds the site from GitHub with these settings.
 [build]
+  # the website lives in frontend/; "publish" is relative to it
+  base = "frontend"
   command = "npm run build"
   publish = "dist"
 

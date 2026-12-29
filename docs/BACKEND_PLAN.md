@@ -193,6 +193,8 @@ resending is time-limited.) Bookings and pantry orders made in the gap can't be 
 An automated test dumps a seeded database, restores it elsewhere and runs the verify checks. After launch, do a
 real practice restore every three months.
 
+The app is in `frontend/` since 2026-12-30: paths such as `src/api/` in this plan are inside it.
+
 ## Stages
 
 ### Stage 1: skeleton and database

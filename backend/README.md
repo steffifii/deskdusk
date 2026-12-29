@@ -54,5 +54,5 @@ exists and that you started the server from the `backend` folder.
 ## Changing the database
 
 - Migrations are in `src/main/resources/db/migration`. Never edit one that has been committed; add the next number.
-- Update `../deskdusk_schema.sql` (the readable copy) and `../src/types/index.ts` as well. Tests fail if the
+- Update `../deskdusk_schema.sql` (the readable copy) and `../frontend/src/types/index.ts` as well. Tests fail if the
   copy and the migrations differ, or if the demo data no longer loads.
