@@ -1,5 +1,7 @@
 package sg.deskdusk.topup;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +30,12 @@ class Topups {
 
   /** walletName and relation as in TopupTargets. newBalanceCents is null when the balance isn't theirs to see. */
   record Result(Topup topup, String walletName, boolean ownWallet, Long newBalanceCents) {}
+
+  /** For the platform admin. */
+  record AdminView(
+      UUID id, UUID walletId, UUID paidByUserId, long amountCents, String currency, String stripePaymentIntentId,
+      String stripeCheckoutSessionId, String status, UUID walletTransactionId, OffsetDateTime createdAt, OffsetDateTime completedAt,
+      String paidByName, String walletOwnerName) {}
 
   enum Outcome { CREDITED, ALREADY_DONE, NOT_OURS, DOES_NOT_MATCH }
 
@@ -158,12 +166,29 @@ class Topups {
     return query("WHERE id = :id", id);
   }
 
+  List<AdminView> all() {
+    return jdbc.sql("""
+            SELECT t.*, p.full_name AS paid_by, coalesce(u.full_name, o.name || ' (company)') AS owner
+              FROM wallet_topups t JOIN users p ON p.id = t.paid_by_user_id JOIN wallets w ON w.id = t.wallet_id
+              LEFT JOIN users u ON u.id = w.user_id LEFT JOIN organisations o ON o.id = w.org_id
+             ORDER BY t.created_at DESC, t.id""")
+        .query((rs, n) -> {
+          Topup t = topup(rs, n);
+          return new AdminView(t.id, t.walletId, t.paidByUserId, t.amountCents, t.currency, t.stripePaymentIntentId, t.stripeCheckoutSessionId,
+              t.status, t.walletTransactionId, t.createdAt, t.completedAt, rs.getString("paid_by"), rs.getString("owner"));
+        }).list();
+  }
+
   private Topup query(String filter, UUID id) {
-    return jdbc.sql("SELECT * FROM wallet_topups " + filter).param("id", id).query((rs, n) -> new Topup(
+    return jdbc.sql("SELECT * FROM wallet_topups " + filter).param("id", id).query(Topups::topup).optional().orElse(null);
+  }
+
+  private static Topup topup(ResultSet rs, int n) throws SQLException {
+    return new Topup(
         rs.getObject("id", UUID.class), rs.getObject("wallet_id", UUID.class), rs.getObject("paid_by_user_id", UUID.class),
         rs.getLong("amount_cents"), rs.getString("currency"), rs.getString("stripe_payment_intent_id"),
         rs.getString("stripe_checkout_session_id"), rs.getString("status"), rs.getObject("wallet_transaction_id", UUID.class),
-        SgTime.read(rs, "created_at"), SgTime.read(rs, "completed_at"))).optional().orElse(null);
+        SgTime.read(rs, "created_at"), SgTime.read(rs, "completed_at"));
   }
 
   private static UUID uuid(Checkout.Session session, String key) {

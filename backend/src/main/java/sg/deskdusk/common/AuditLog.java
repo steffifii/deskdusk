@@ -23,14 +23,21 @@ public class AuditLog {
   /** actorId is null for the owner's command-line tool. */
   @Transactional(propagation = Propagation.MANDATORY)
   public void record(UUID actorId, String action, String entityType, UUID entityId, Map<String, ?> newValues) {
+    record(actorId, action, entityType, entityId, null, newValues);
+  }
+
+  /** oldValues and newValues can be maps or records. */
+  @Transactional(propagation = Propagation.MANDATORY)
+  public void record(UUID actorId, String action, String entityType, UUID entityId, Object oldValues, Object newValues) {
     jdbc.sql("""
-            INSERT INTO audit_log (actor_user_id, action, entity_type, entity_id, new_values)
-            VALUES (:actor, :action, :type, :entity, CAST(:values AS jsonb))""")
+            INSERT INTO audit_log (actor_user_id, action, entity_type, entity_id, old_values, new_values)
+            VALUES (:actor, :action, :type, :entity, CAST(:old AS jsonb), CAST(:new AS jsonb))""")
         .param("actor", actorId, java.sql.Types.OTHER)
         .param("action", action)
         .param("type", entityType)
         .param("entity", entityId)
-        .param("values", json.writeValueAsString(newValues))
+        .param("old", oldValues == null ? null : json.writeValueAsString(oldValues))
+        .param("new", newValues == null ? null : json.writeValueAsString(newValues))
         .update();
   }
 }

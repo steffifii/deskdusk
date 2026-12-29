@@ -9,7 +9,7 @@ import java.util.UUID;
  * payFrom: "own" (default) or "company". clientRequestId: made by the app for each booking, so sending the same
  * request again after a lost reply returns the first booking instead of paying twice.
  */
-record BookingRequest(
+public record BookingRequest(
     UUID orgId, UUID roomId, OffsetDateTime start, OffsetDateTime end, String scope, Integer seatCount,
     List<UUID> seatIds, String payFrom, UUID clientRequestId) {
 

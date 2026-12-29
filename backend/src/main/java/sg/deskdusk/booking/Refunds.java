@@ -115,16 +115,14 @@ class Refunds {
   private List<View> views(String filter, UUID id) {
     var query = jdbc.sql(VIEW + filter);
     if (id != null) query = query.param("id", id);
-    return query.query((rs, n) -> new View(
+    List<View> views = query.query((rs, n) -> new View(
         rs.getObject("id", UUID.class), rs.getObject("booking_id", UUID.class), rs.getObject("requested_by_user_id", UUID.class),
         rs.getString("reason"), rs.getLong("requested_cents"), rs.getObject("approved_cents", Long.class), rs.getString("status"),
         rs.getObject("decided_by_user_id", UUID.class), SgTime.read(rs, "decided_at"), rs.getObject("wallet_transaction_id", UUID.class),
         SgTime.read(rs, "created_at"), null, rs.getString("asker"), rs.getString("decider")))
-        .list().stream().map(this::withBooking).toList();
-  }
-
-  private View withBooking(View v) {
-    return new View(v.id, v.bookingId, v.requestedByUserId, v.reason, v.requestedCents, v.approvedCents, v.status, v.decidedByUserId,
-        v.decidedAt, v.walletTransactionId, v.createdAt, bookings.get(v.bookingId), v.requestedByName, v.decidedByName);
+        .list();
+    var booked = bookings.byId(views.stream().map(View::bookingId).toList());
+    return views.stream().map(v -> new View(v.id, v.bookingId, v.requestedByUserId, v.reason, v.requestedCents, v.approvedCents, v.status, v.decidedByUserId,
+        v.decidedAt, v.walletTransactionId, v.createdAt, booked.get(v.bookingId), v.requestedByName, v.decidedByName)).toList();
   }
 }

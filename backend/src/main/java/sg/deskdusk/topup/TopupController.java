@@ -42,6 +42,12 @@ class TopupController {
     return topups.result(user, id);
   }
 
+  /** For the platform admin (checked in SecurityConfig). */
+  @GetMapping("/api/admin/topups")
+  List<Topups.AdminView> all() {
+    return topups.all();
+  }
+
   /** Called by Stripe, not by the app. The signature covers the exact text, so it is read as text. */
   @PostMapping("/api/stripe/webhook")
   void webhook(@RequestBody String payload, @RequestHeader(name = "Stripe-Signature", required = false) String signature) {

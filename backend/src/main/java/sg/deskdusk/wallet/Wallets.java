@@ -52,18 +52,27 @@ public class Wallets {
 
   /** My wallet's history, newest first, plus payments I made from a company wallet and their refunds. */
   List<Transaction> myTransactions(CurrentUser user) {
+    return transactions(user, """
+             WHERE w.user_id = :user
+                OR (w.org_id IS NOT NULL AND t.txn_type IN ('room_booking', 'pantry_purchase') AND t.created_by_user_id = :user)
+                OR (w.org_id IS NOT NULL AND t.txn_type = 'refund'
+                    AND t.reference_id IN (SELECT id FROM bookings WHERE booked_by_user_id = :user))""", null);
+  }
+
+  /** The caller checks that this person manages the company. */
+  public List<Transaction> companyTransactions(CurrentUser user, UUID orgId) {
+    return transactions(user, " WHERE w.org_id = :org", orgId);
+  }
+
+  private List<Transaction> transactions(CurrentUser user, String filter, UUID orgId) {
     return jdbc.sql("""
             SELECT t.*, w.user_id = :user AS own_wallet, o.name AS org_name, maker.full_name AS maker
               FROM wallet_transactions t
               JOIN wallets w ON w.id = t.wallet_id
               LEFT JOIN organisations o ON o.id = w.org_id
               LEFT JOIN users maker ON maker.id = t.created_by_user_id
-             WHERE w.user_id = :user
-                OR (w.org_id IS NOT NULL AND t.txn_type IN ('room_booking', 'pantry_purchase') AND t.created_by_user_id = :user)
-                OR (w.org_id IS NOT NULL AND t.txn_type = 'refund'
-                    AND t.reference_id IN (SELECT id FROM bookings WHERE booked_by_user_id = :user))
-             ORDER BY t.seq DESC""")
-        .param("user", user.id())
+            """ + filter + " ORDER BY t.seq DESC")
+        .param("user", user.id()).param("org", orgId, java.sql.Types.OTHER)
         .query((rs, n) -> {
           String org = rs.getString("org_name");
           return new Transaction(

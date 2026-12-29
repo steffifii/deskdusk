@@ -3,12 +3,16 @@ package sg.deskdusk.booking;
 import java.sql.Array;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,7 +28,7 @@ import sg.deskdusk.wallet.Wallets;
  * can wait for each other but never get stuck.
  */
 @Service
-class Bookings {
+public class Bookings {
 
   private static final String[] CAN_BOOK = {"employee", "manager", "teacher"};
 
@@ -72,7 +76,13 @@ class Bookings {
 
   /** Checks every rule again, pays and books: all of it, or nothing. */
   @Transactional
-  BookingView book(CurrentUser user, BookingRequest request) {
+  public BookingView book(CurrentUser user, BookingRequest request) {
+    return book(user, request, null);
+  }
+
+  /** description: what the ledger says; null = the room's name. */
+  @Transactional
+  public BookingView book(CurrentUser user, BookingRequest request, String description) {
     checkCanBook(user, request);
     Rooms.Room room = rooms.lock(request.roomId());
     if (request.clientRequestId() != null) {
@@ -86,7 +96,8 @@ class Bookings {
     long price = checked.quote().priceCents();
     // a free room has nothing to pay, so no ledger row
     UUID txn = price == 0 ? null
-        : ledger.post(new Ledger.Entry(wallet, "room_booking", -price, "booking", id, user.id(), room.name() + " booking", null));
+        : ledger.post(new Ledger.Entry(wallet, "room_booking", -price, "booking", id, user.id(),
+            description == null ? room.name() + " booking" : description, null));
     jdbc.sql("""
             INSERT INTO bookings (id, room_id, booked_by_user_id, org_id, scope, seat_count, period, status, price_cents,
                                   paid_from_wallet_id, wallet_transaction_id, client_request_id)
@@ -133,6 +144,25 @@ class Bookings {
             VALUES (:booking, :user, :reason, :cents, clock_timestamp())""")
         .param("booking", bookingId).param("user", user.id()).param("reason", reason.strip()).param("cents", booking.priceCents()).update();
     return get(bookingId).refundRequest();
+  }
+
+  /** These bookings, by id. */
+  public Map<UUID, BookingView> byId(Collection<UUID> ids) {
+    if (ids.isEmpty()) return Map.of();
+    return jdbc.sql(VIEW + "WHERE b.id IN (:ids)").param("ids", ids).query(Bookings::view).list().stream()
+        .collect(Collectors.toMap(BookingView::id, b -> b));
+  }
+
+  /** Every booking these people made for one company or centre. */
+  public List<BookingView> madeBy(Collection<UUID> userIds, UUID orgId) {
+    return jdbc.sql(VIEW + "WHERE b.booked_by_user_id IN (:users) AND b.org_id = :org ORDER BY lower(b.period), b.created_at")
+        .param("users", userIds).param("org", orgId).query(Bookings::view).list();
+  }
+
+  /** For the admin's calendar: everything on that day that isn't cancelled. */
+  List<BookingView> on(LocalDate day) {
+    return jdbc.sql(VIEW + "WHERE b.status <> 'cancelled' AND b.period && tstzrange(:from, :to) ORDER BY lower(b.period), b.created_at")
+        .param("from", SgTime.startOf(day)).param("to", SgTime.startOf(day.plusDays(1))).query(Bookings::view).list();
   }
 
   BookingView get(UUID id) {

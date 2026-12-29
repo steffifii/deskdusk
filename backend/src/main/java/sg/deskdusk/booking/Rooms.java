@@ -10,11 +10,11 @@ import sg.deskdusk.common.ApiException;
 
 /** Rooms, seats, prices and what is free. */
 @Service
-class Rooms {
+public class Rooms {
 
-  record Room(UUID id, String name, int capacity, String seatingMode, boolean isActive) {}
+  public record Room(UUID id, String name, int capacity, String seatingMode, boolean isActive) {}
 
-  record Seat(UUID id, UUID roomId, String label, boolean isActive) {}
+  public record Seat(UUID id, UUID roomId, String label, boolean isActive) {}
 
   /** Times are "HH:MM". */
   record Rate(
@@ -56,6 +56,16 @@ class Rooms {
   List<Seat> seats(UUID roomId) {
     return jdbc.sql("SELECT id, room_id, label, is_active FROM seats WHERE room_id = :room AND is_active ORDER BY length(label), label")
         .param("room", roomId).query(Seat.class).list();
+  }
+
+  /** For the admin: switched-off seats too. */
+  List<Seat> allSeats(UUID roomId) {
+    return jdbc.sql("SELECT id, room_id, label, is_active FROM seats WHERE room_id = :room ORDER BY length(label), label")
+        .param("room", roomId).query(Seat.class).list();
+  }
+
+  List<Room> all() {
+    return jdbc.sql(ROOM + "ORDER BY lower(name)").query(Room.class).list();
   }
 
   List<Rate> rates() {

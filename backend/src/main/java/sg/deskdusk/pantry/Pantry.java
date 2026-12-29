@@ -34,7 +34,7 @@ class Pantry {
   /** balanceCents: what is left in the wallet that paid. */
   record Placed(Order order, long balanceCents) {}
 
-  private static final String ITEM = "SELECT id, name, sku, price_cents, stock_qty, is_active FROM pantry_items ";
+  static final String ITEM = "SELECT id, name, sku, price_cents, stock_qty, is_active FROM pantry_items ";
 
   private final JdbcClient jdbc;
   private final Wallets wallets;
