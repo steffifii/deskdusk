@@ -2,7 +2,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Timestamp, UUID } from '../types'
 import type { BookingRequest, PantryOrderRequest } from '../types/api'
-import { admin, bookings, centre, manager, pantry, rooms, student, teacher, wallets } from './index'
+import { admin, bookings, centre, manager, pantry, rooms, setup, student, teacher, wallets } from './index'
 
 export const qk = {
   me: ['me'] as const,
@@ -56,6 +56,15 @@ export const usePlacePantryOrder = () => useDataMutation((req: PantryOrderReques
 export const useCreateTopup = () => useMutation({ mutationFn: wallets.createTopup })
 export const usePayTopup = () =>
   useDataMutation((v: { topupId: UUID; cardNumber: string }) => wallets.payTopup(v.topupId, v.cardNumber))
+
+/** A card payment on Stripe's page: keep asking until the server has heard from Stripe. */
+export const useTopup = (id: UUID | null) =>
+  useQuery({
+    queryKey: ['topup', id],
+    queryFn: () => setup.getTopup(id!),
+    enabled: !!id,
+    refetchInterval: (q) => (q.state.data && q.state.data.topup.status !== 'pending' ? false : 2000),
+  })
 
 /**
  * Mutation that refreshes all data (except the session) when it settles.
@@ -122,3 +131,16 @@ export const usePantryAdmin = () => useQuery({ queryKey: ['admin', 'pantry'], qu
 export const useUpdatePantryItem = () =>
   useDataMutation((v: { id: UUID; patch: Parameters<typeof admin.updatePantryItem>[1] }) => admin.updatePantryItem(v.id, v.patch))
 export const useCreatePantryItem = () => useDataMutation(admin.createPantryItem)
+
+// Setting up real users and places (server only)
+export const useVoidIncome = () => useDataMutation(setup.voidIncome)
+export const useSaveStudent = () => useDataMutation(setup.saveStudent)
+export const useSaveClass = () => useDataMutation(setup.saveClass)
+export const useOrganisations = () => useQuery({ queryKey: ['admin', 'organisations'], queryFn: setup.listOrganisations })
+export const useSaveOrganisation = () => useDataMutation(setup.saveOrganisation)
+export const usePeople = () => useQuery({ queryKey: ['admin', 'people'], queryFn: setup.listPeople })
+export const useStudentsWithoutLogin = () => useQuery({ queryKey: ['admin', 'students-without-login'], queryFn: setup.listStudentsWithoutLogin })
+export const useAddPerson = () => useDataMutation(setup.addPerson)
+export const useChangePerson = () => useDataMutation(setup.changePerson)
+export const useChangeMembership = () => useDataMutation(setup.changeMembership)
+export const useCreatePasswordLink = () => useMutation({ mutationFn: setup.createPasswordLink })

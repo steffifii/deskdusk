@@ -1,10 +1,13 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { SERVER } from './api/mode'
 import { AppShell } from './components/AppShell'
 import { FullScreenLoader } from './components/ui'
 import { useSession } from './session/SessionContext'
 import type { AppContextOption } from './types/api'
 import LoginPage from './pages/LoginPage'
 import ChooseContextPage from './pages/ChooseContextPage'
+import SetPasswordPage from './pages/SetPasswordPage'
+import TopupReturnPage from './pages/TopupReturnPage'
 // employee (reused by managers and teachers)
 import EmployeeHomePage from './pages/employee/HomePage'
 import BookRoomPage from './pages/employee/BookRoomPage'
@@ -34,6 +37,8 @@ import SettlementsPage from './pages/admin/SettlementsPage'
 import RoomsPage from './pages/admin/RoomsPage'
 import PantryAdminPage from './pages/admin/PantryAdminPage'
 import TopupsPage from './pages/admin/TopupsPage'
+import OrganisationsPage from './pages/admin/OrganisationsPage'
+import PeoplePage from './pages/admin/PeoplePage'
 
 /** Guards a role's section: must be logged in and working as that role. */
 function RoleRoute({ role }: { role: AppContextOption['roleCode'] }) {
@@ -70,6 +75,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/choose" element={<ChooseContextPage />} />
+      {SERVER && <Route path="/set-password" element={<SetPasswordPage />} />}
+      {SERVER && <Route path="/topup/:id" element={<TopupReturnPage />} />}
 
       <Route path="/employee" element={<RoleRoute role="employee" />}>
         <Route index element={<Navigate to="home" replace />} />
@@ -120,6 +127,8 @@ export default function App() {
         <Route path="rooms" element={<RoomsPage />} />
         <Route path="pantry" element={<PantryAdminPage />} />
         <Route path="topups" element={<TopupsPage />} />
+        {SERVER && <Route path="organisations" element={<OrganisationsPage />} />}
+        {SERVER && <Route path="people" element={<PeoplePage />} />}
       </Route>
 
       <Route path="*" element={<RootRedirect />} />

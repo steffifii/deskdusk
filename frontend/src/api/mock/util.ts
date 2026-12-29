@@ -1,15 +1,8 @@
 import type { Cents, Timestamp, UUID, WalletTransaction, WalletTxnReferenceType, WalletTxnType } from '../../types'
+import { ApiError } from '../error'
 import { db, save, type MockDb } from './db'
 
-export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
-  constructor(message: string, status = 400, code = 'bad_request') {
-    super(message)
-    this.status = status
-    this.code = code
-  }
-}
+export { ApiError }
 
 export function uuid(): UUID {
   return crypto.randomUUID()

@@ -1,10 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { useCreateTopup, usePayTopup, useTopupTargets } from '../../api/hooks'
+import { useQueryClient } from '@tanstack/react-query'
+import { useCreateTopup, usePayTopup, useTopup, useTopupTargets } from '../../api/hooks'
 import { DECLINE_CARD, TOPUP_MAX_CENTS, TOPUP_MIN_CENTS } from '../../api/wallets'
 import { Icon } from '../../components/icons'
 import { Money } from '../../components/Money'
-import { Button, Card, ErrorBanner, Field, LoadingBlock, PageHeader, Spinner, cx, inputClass } from '../../components/ui'
+import { Button, Card, ErrorBanner, Field, InfoBanner, LoadingBlock, PageHeader, Spinner, cx, inputClass } from '../../components/ui'
 import { formatCents, parseDollarsToCents } from '../../lib/money'
 import { useActiveContext, useSession } from '../../session/SessionContext'
 import type { WalletTopup } from '../../types'
@@ -26,7 +27,9 @@ export default function TopUpPage() {
   const targets = useTopupTargets(ctx.orgId!)
   const createTopup = useCreateTopup()
 
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
+  const paid = params.get('result')
+  const cancelled = params.has('cancelled')
   const [walletId, setWalletId] = useState<string | null>(params.get('wallet'))
   const [preset, setPreset] = useState<number | 'custom'>(2000)
   const [custom, setCustom] = useState('')
@@ -45,13 +48,18 @@ export default function TopUpPage() {
       : null
   const valid = !!target && amountCents !== null && amountCents >= TOPUP_MIN_CENTS && amountCents <= TOPUP_MAX_CENTS
 
+  if (paid && !cancelled) return <StripeResult id={paid} onAgain={() => setParams({}, { replace: true })} />
   if (topup && target) {
     return <Checkout topup={topup} target={target} onCancel={() => setTopup(null)} onAgain={() => setTopup(null)} />
   }
 
   const start = async () => {
     if (!valid || !target || amountCents === null) return
-    setTopup(await createTopup.mutateAsync({ orgId: ctx.orgId!, walletId: target.walletId, amountCents }))
+    const started = await createTopup.mutateAsync({ orgId: ctx.orgId!, walletId: target.walletId, amountCents })
+    if (!started.checkoutUrl) return setTopup(started.topup)
+    // this page waits for the result: in the Android app Stripe opens in the browser, beside it
+    setParams({ result: started.topup.id }, { replace: true })
+    window.location.assign(started.checkoutUrl)
   }
 
   return (
@@ -61,6 +69,7 @@ export default function TopUpPage() {
         <LoadingBlock />
       ) : (
         <div className="space-y-6">
+          {cancelled && <InfoBanner>You left the payment page, so no money was taken.</InfoBanner>}
           <section>
             <h2 className="mb-2 font-bold">Whose wallet?</h2>
             <div className="space-y-2">
@@ -124,7 +133,7 @@ export default function TopUpPage() {
           <Button className="w-full" disabled={!valid} loading={createTopup.isPending} onClick={start} icon="lock">
             Continue to checkout{valid && amountCents !== null ? ` · ${formatCents(amountCents)}` : ''}
           </Button>
-          <p className="text-center text-xs text-slate-500">Prototype: no real card is charged.</p>
+          <p className="text-center text-xs text-slate-500">Test mode: no real card is charged.</p>
         </div>
       )}
     </div>
@@ -158,7 +167,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
     setResult(await pay.mutateAsync({ topupId: topup.id, cardNumber: card }))
   }
 
-  if (result) return <TopupDone result={result} target={target} onAgain={onAgain} />
+  if (result) return <TopupDone result={result} wallet={walletLabel(target)} onAgain={onAgain} />
 
   return (
     <div className="mx-auto max-w-md">
@@ -215,7 +224,43 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
   )
 }
 
-function TopupDone({ result, target, onAgain }: { result: TopupResult; target: TopupTarget; onAgain: () => void }) {
+function walletLabel(t: { relation: TopupTarget['relation']; ownerName: string }): string {
+  return t.relation === 'self' ? 'your wallet' : t.relation === 'company' ? `the ${t.ownerName}` : `${t.ownerName}'s wallet`
+}
+
+/** Back from Stripe's page. The wallet is credited when Stripe tells the server, usually within seconds. */
+function StripeResult({ id, onAgain }: { id: string; onAgain: () => void }) {
+  const topup = useTopup(id)
+  const qc = useQueryClient()
+  const status = topup.data?.topup.status
+  useEffect(() => {
+    if (status === 'succeeded') void qc.invalidateQueries({ queryKey: ['wallet'] })
+  }, [status, qc])
+
+  if (topup.data && status !== 'pending') {
+    const { walletName, ownWallet } = topup.data
+    const relation = ownWallet ? 'self' : walletName.endsWith('company wallet') ? 'company' : 'team_member'
+    return <TopupDone result={topup.data} wallet={walletLabel({ relation, ownerName: walletName })} onAgain={onAgain} />
+  }
+  return (
+    <Card className="mx-auto max-w-md py-8 text-center">
+      {topup.error ? (
+        <ErrorBanner error={topup.error} />
+      ) : (
+        <>
+          <Spinner className="mx-auto size-10 text-brand-700" />
+          <h1 className="mt-4 text-2xl font-bold">Waiting for your payment</h1>
+          <p className="mt-1 text-slate-500">Your wallet is updated as soon as Stripe confirms it. You can leave this page.</p>
+        </>
+      )}
+      <Button variant="ghost" className="mt-6 w-full" onClick={onAgain}>
+        Start a new top-up
+      </Button>
+    </Card>
+  )
+}
+
+function TopupDone({ result, wallet, onAgain }: { result: TopupResult; wallet: string; onAgain: () => void }) {
   const base = useBase()
   const ok = result.topup.status === 'succeeded'
   return (
@@ -228,8 +273,7 @@ function TopupDone({ result, target, onAgain }: { result: TopupResult; target: T
           <>
             <h1 className="text-2xl font-bold">Top-up successful</h1>
             <p className="mt-1 text-slate-500">
-              <Money cents={result.topup.amountCents} className="font-semibold text-slate-800" /> added to{' '}
-              {target.relation === 'self' ? 'your wallet' : `${target.ownerName}'s wallet`}.
+              <Money cents={result.topup.amountCents} className="font-semibold text-slate-800" /> added to {wallet}.
             </p>
             {result.newBalanceCents !== null && (
               <div className="mt-6 rounded-lg bg-brand-50 p-4">

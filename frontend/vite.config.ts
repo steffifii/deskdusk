@@ -1,9 +1,12 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ command, mode }) => {
+  const env = loadEnv(mode, process.cwd(), 'VITE_')
+  if (command === 'build' && env.VITE_API_MODE === 'http' && !env.VITE_API_URL) throw new Error('VITE_API_MODE=http also needs VITE_API_URL, the address of the server.')
+  return {
   // android/ contains a built copy of the app; don't watch it
   server: { watch: { ignored: ['**/android/**'] } },
   plugins: [
@@ -41,4 +44,5 @@ export default defineConfig({
       },
     }),
   ],
+  }
 })

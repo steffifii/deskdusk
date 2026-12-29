@@ -1,12 +1,16 @@
+import { useState } from 'react'
 import { useCentreOverview } from '../../api/hooks'
+import { SERVER } from '../../api/mode'
 import { Money } from '../../components/Money'
 import { Greeting, RevenueTable, StatTile } from '../../components/shared'
-import { Badge, Card, EmptyState, LoadingBlock, PageHeader, SectionTitle } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, LoadingBlock, PageHeader, SectionTitle, Sheet } from '../../components/ui'
 import { formatBps } from '../../lib/money'
 import { formatDate, formatRange, friendlyDate, sgToday } from '../../lib/time'
 import { useActiveContext } from '../../session/SessionContext'
 import { feeLabel } from '../teacher/ClassesPage'
+import type { CentreStudentView, ClassView } from '../../types/api'
 import { useBase } from '../employee/useBase'
+import { ClassForm, StudentForm } from './forms'
 
 function useOverview() {
   const ctx = useActiveContext()
@@ -29,7 +33,7 @@ export function CentreHomePage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile icon="user" label="Teachers" value={o.data.teachers.length} to={`${base}/teachers`} />
             <StatTile icon="book" label="Classes" value={o.data.classes.length} to={`${base}/classes`} />
-            <StatTile icon="users" label="Students" value={o.data.students.length} to={`${base}/students`} />
+            <StatTile icon="users" label="Students" value={o.data.students.filter((s) => s.isActive).length} to={`${base}/students`} />
             <StatTile icon="cash" label="Income this month" value={<Money cents={thisMonth.reduce((n, r) => n + r.grossIncomeCents, 0)} />} tone="green" />
           </div>
 
@@ -108,9 +112,18 @@ export function CentreTeachersPage() {
 
 export function CentreClassesPage() {
   const o = useOverview()
+  const [editing, setEditing] = useState<ClassView | 'new' | null>(null)
   return (
     <div>
       <PageHeader title="Classes" subtitle={o.data?.orgName} />
+      {SERVER && o.data && (
+        <Button className="mb-4" icon="plus" onClick={() => setEditing('new')} disabled={o.data.teachers.length === 0}>
+          Add a class
+        </Button>
+      )}
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? 'Add a class' : 'Edit class'}>
+        {editing && o.data && <ClassForm key={editing === 'new' ? 'new' : editing.id} cls={editing === 'new' ? null : editing} centre={o.data} onDone={() => setEditing(null)} />}
+      </Sheet>
       {!o.data ? (
         <LoadingBlock />
       ) : (
@@ -135,6 +148,11 @@ export function CentreClassesPage() {
               <p className="mt-1 text-sm text-slate-500">
                 {c.nextSession ? `Next: ${friendlyDate(c.nextSession.period.start)}, ${formatRange(c.nextSession.period)} · ${c.nextSession.roomName}` : 'No upcoming sessions'}
               </p>
+              {SERVER && (
+                <Button size="md" variant="secondary" className="mt-3" icon="edit" onClick={() => setEditing(c)} aria-label={`Edit ${c.name}`}>
+                  Edit
+                </Button>
+              )}
             </Card>
           ))}
         </div>
@@ -145,9 +163,18 @@ export function CentreClassesPage() {
 
 export function CentreStudentsPage() {
   const o = useOverview()
+  const [editing, setEditing] = useState<CentreStudentView | 'new' | null>(null)
   return (
     <div>
       <PageHeader title="Students" subtitle={o.data?.orgName} />
+      {SERVER && (
+        <Button className="mb-4" icon="plus" onClick={() => setEditing('new')}>
+          Add a student
+        </Button>
+      )}
+      <Sheet open={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? 'Add a student' : 'Edit student'}>
+        {editing && <StudentForm key={editing === 'new' ? 'new' : editing.id} student={editing === 'new' ? null : editing} onDone={() => setEditing(null)} />}
+      </Sheet>
       {!o.data ? (
         <LoadingBlock />
       ) : (
@@ -156,7 +183,15 @@ export function CentreStudentsPage() {
             <li key={s.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-bold">{s.fullName}</p>
-                {s.userId && <Badge tone="green">Has app login</Badge>}
+                <span className="flex items-center gap-2">
+                  {!s.isActive && <Badge>Left</Badge>}
+                  {s.userId && <Badge tone="green">Has app login</Badge>}
+                  {SERVER && (
+                    <Button size="md" variant="ghost" onClick={() => setEditing(s)} aria-label={`Edit ${s.fullName}`}>
+                      Edit
+                    </Button>
+                  )}
+                </span>
               </div>
               <p className="text-sm text-slate-500">{s.classNames.join(', ') || 'Not in a class'}</p>
               {s.guardianName && (

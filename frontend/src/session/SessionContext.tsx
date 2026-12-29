@@ -1,7 +1,9 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { auth } from '../api'
+import { LOGGED_OUT } from '../api/http/client'
 import { qk } from '../api/hooks'
+import { Button, ErrorBanner } from '../components/ui'
 import type { AppContextOption, Me } from '../types/api'
 import { applySession, applySwitch } from './sessionCache'
 
@@ -23,6 +25,13 @@ const SessionCtx = createContext<Session | null>(null)
 export function SessionProvider({ children }: { children: ReactNode }) {
   const qc = useQueryClient()
   const meQuery = useQuery({ queryKey: qk.me, queryFn: auth.getMe, staleTime: Infinity })
+
+  // the server ended this login (8 hours are over, or the password changed)
+  useEffect(() => {
+    const loggedOut = () => void applySession(qc, null)
+    window.addEventListener(LOGGED_OUT, loggedOut)
+    return () => window.removeEventListener(LOGGED_OUT, loggedOut)
+  }, [qc])
 
   const switchMutation = useMutation({
     mutationFn: auth.setActiveContext,
@@ -55,6 +64,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, [meQuery.data, meQuery.isPending, qc, switchAsync, switchMutation.isPending])
 
+  // no connection is not the same as logged out
+  if (meQuery.isError && !meQuery.data) {
+    return (
+      <div className="mx-auto grid min-h-dvh max-w-sm content-center gap-4 px-4">
+        <ErrorBanner error={meQuery.error} />
+        <Button onClick={() => meQuery.refetch()} loading={meQuery.isFetching}>
+          Try again
+        </Button>
+      </div>
+    )
+  }
   return <SessionCtx.Provider value={value}>{children}</SessionCtx.Provider>
 }
 

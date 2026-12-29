@@ -2,8 +2,10 @@ package sg.deskdusk.auth;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +21,9 @@ import org.springframework.security.oauth2.server.resource.InvalidBearerTokenExc
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import sg.deskdusk.common.ErrorBody;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -34,6 +39,19 @@ class SecurityConfig {
     return tokens::readLogin;
   }
 
+  /** Only our own web app, and the Android app (which runs as https://localhost), may call from a browser. Spring finds this by its name. */
+  @Bean
+  CorsConfigurationSource corsConfigurationSource(@Value("${deskdusk.web-url}") String webUrl) {
+    var allowed = new CorsConfiguration();
+    allowed.setAllowedOrigins(List.of(webUrl, "https://localhost"));
+    allowed.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE"));
+    allowed.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+    allowed.setMaxAge(Duration.ofHours(1));
+    var source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/api/**", allowed);
+    return source;
+  }
+
   @Bean
   SecurityFilterChain security(HttpSecurity http, Tokens tokens, JdbcClient jdbc, JsonMapper json) throws Exception {
     AuthenticationEntryPoint notLoggedIn = (request, response, e) ->
@@ -42,6 +60,7 @@ class SecurityConfig {
         write(json, response, HttpStatus.FORBIDDEN, "forbidden", "Only DeskDusk staff can do that.");
 
     return http
+        .cors(cors -> {})
         .csrf(csrf -> csrf.disable()) // no cookies: the token is sent in a header, so there is nothing to forge
         .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .logout(logout -> logout.disable())

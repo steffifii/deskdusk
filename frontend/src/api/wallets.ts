@@ -2,7 +2,7 @@
 //   GET /wallets/me, GET /wallets/me/transactions, GET /orgs/:orgId/topup-targets,
 //   POST /topups (creates a Stripe Checkout Session), Stripe webhook credits the wallet.
 import type { Cents, UUID, WalletTopup, WalletTransaction } from '../types'
-import type { TopupResult, TopupTarget, TransactionView, WalletSummary } from '../types/api'
+import type { StartedTopup, TopupResult, TopupTarget, TransactionView, WalletSummary } from '../types/api'
 import type { MockDb } from './mock/db'
 import { ApiError, delay, endpoint, nowIso, postTxn, requireUser, userWallet, uuid } from './mock/util'
 import { transactionView } from './mock/views'
@@ -79,7 +79,7 @@ export const TOPUP_MIN_CENTS = 500
 export const TOPUP_MAX_CENTS = 100000
 
 /** Step 1: create a pending top-up + (mock) Stripe Checkout Session. */
-export function createTopup(input: { orgId: UUID; walletId: UUID; amountCents: Cents }): Promise<WalletTopup> {
+export function createTopup(input: { orgId: UUID; walletId: UUID; amountCents: Cents }): Promise<StartedTopup> {
   return endpoint((d) => {
     const user = requireUser(d)
     if (!targetsFor(d, user.id, input.orgId).some((t) => t.walletId === input.walletId)) {
@@ -106,7 +106,7 @@ export function createTopup(input: { orgId: UUID; walletId: UUID; amountCents: C
       completedAt: null,
     }
     d.walletTopups.push(topup)
-    return topup
+    return { topup, checkoutUrl: null }
   })
 }
 

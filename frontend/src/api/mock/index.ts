@@ -1,0 +1,11 @@
+// The prototype's API: everything happens in the browser, with demo data.
+export * as auth from '../auth'
+export * as wallets from '../wallets'
+export * as rooms from '../rooms'
+export * as bookings from '../bookings'
+export * as pantry from '../pantry'
+export * as manager from '../manager'
+export * as teacher from '../teacher'
+export * as student from '../student'
+export * as centre from '../centre'
+export * as admin from '../admin'

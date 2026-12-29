@@ -71,6 +71,18 @@ export interface TopupTarget {
   balanceCents: Cents | null
 }
 
+export interface StartedTopup {
+  topup: WalletTopup
+  /** Stripe's payment page; null on the mock, which shows its own */
+  checkoutUrl: string | null
+}
+
+/** GET /topups/:id, after coming back from Stripe. */
+export interface TopupStatusView extends TopupResult {
+  walletName: string
+  ownWallet: boolean
+}
+
 export interface TopupResult {
   topup: WalletTopup
   /** null when you aren't allowed to see that wallet's balance */
@@ -271,7 +283,7 @@ export interface StudentTimetable {
   sessions: StudentSessionView[]
 }
 
-interface CentreTeacherView {
+export interface CentreTeacherView {
   userId: UUID
   fullName: string
   email: string
@@ -281,7 +293,7 @@ interface CentreTeacherView {
   monthIncomeCents: Cents
 }
 
-interface CentreStudentView extends Student {
+export interface CentreStudentView extends Student {
   classNames: string[]
 }
 
@@ -322,6 +334,82 @@ export type RefundDecision =
   | { action: 'approve_full' }
   | { action: 'approve_partial'; amountCents: Cents }
   | { action: 'reject' }
+
+// ---------------------------------------------------------------------
+// Setting up real users and places (server only)
+// ---------------------------------------------------------------------
+
+export interface Organisation {
+  id: UUID
+  name: string
+  orgType: OrgType
+  uen: string | null
+  billingEmail: string | null
+  isActive: boolean
+  peopleCount: number
+}
+
+export interface OrganisationForm {
+  name?: string
+  orgType?: OrgType
+  uen?: string
+  billingEmail?: string
+  isActive?: boolean
+}
+
+export interface PersonMembership {
+  id: UUID
+  userId: UUID
+  orgId: UUID
+  orgName: string
+  roleCode: RoleCode
+  roleName: string
+  isActive: boolean
+  managerMembershipId: UUID | null
+  managerName: string | null
+}
+
+export interface Person {
+  id: UUID
+  fullName: string
+  email: string
+  phone: string | null
+  isPlatformAdmin: boolean
+  /** false until they have used their password link */
+  hasPassword: boolean
+  memberships: PersonMembership[]
+}
+
+export interface NewPerson {
+  fullName: string
+  email: string
+  phone?: string
+  orgId: UUID
+  roleCode: RoleCode
+  managerMembershipId?: UUID
+  studentId?: UUID
+}
+
+export interface StudentWithoutLogin {
+  id: UUID
+  orgId: UUID
+  fullName: string
+}
+
+export interface PasswordLink {
+  link: string
+  expiresAt: Timestamp
+}
+
+export interface StudentForm {
+  fullName?: string
+  guardianName?: string
+  guardianPhone?: string
+  guardianEmail?: string
+  isActive?: boolean
+}
+
+export type ClassForm = Partial<Pick<Class, 'teacherUserId' | 'name' | 'classFormat' | 'feeModel' | 'feeCents' | 'isActive'>> & { subject?: string }
 
 /** Who a revenue share rule can apply to, per centre. */
 export interface RuleTargets {

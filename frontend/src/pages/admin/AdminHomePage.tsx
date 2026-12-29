@@ -1,4 +1,5 @@
 import { useAdminOverview } from '../../api/hooks'
+import { SERVER } from '../../api/mode'
 import { Money } from '../../components/Money'
 import { Greeting, QuickAction, StatTile } from '../../components/shared'
 import { LoadingBlock } from '../../components/ui'
@@ -26,6 +27,8 @@ export default function AdminHomePage() {
         <QuickAction to="/admin/settlements" icon="receipt" title="Settlements" text="Invoice and mark paid" />
         <QuickAction to="/admin/refunds" icon="refresh" title="Refunds" text="Approve or reject" />
         <QuickAction to="/admin/topups" icon="card" title="Top-ups" text="Every wallet top-up" />
+        {SERVER && <QuickAction to="/admin/organisations" icon="building" title="Organisations" text="Companies and centres" />}
+        {SERVER && <QuickAction to="/admin/people" icon="users" title="People" text="Logins, roles, password links" />}
       </div>
     </div>
   )

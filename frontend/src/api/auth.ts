@@ -70,6 +70,10 @@ function toMe(d: MockDb, user: User): Me {
   return { user: safeUser, contexts, activeContextKey }
 }
 
+export async function listDemoAccounts(): Promise<DemoAccount[]> {
+  return DEMO_ACCOUNTS
+}
+
 export function login(email: string, password: string): Promise<Me> {
   return endpoint((d) => {
     const user = d.users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase())

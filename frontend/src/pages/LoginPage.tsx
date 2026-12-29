@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Navigate, useNavigate } from 'react-router'
 import { auth } from '../api'
-import { DEMO_ACCOUNTS } from '../api/auth'
+import { SERVER } from '../api/mode'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { MovingGradient } from '../brand/MovingGradient'
 import { useLiquidGlass } from '../brand/liquidGlass'
@@ -26,6 +27,9 @@ export default function LoginPage() {
   const card = useLiquidGlass<HTMLDivElement>({ strength: 26, blur: 3, saturate: 1.9 })
   const list = useLiquidGlass<HTMLUListElement>({ strength: 16, blur: 2, saturate: 2 })
   const navigate = useNavigate()
+  // none on a server without demo data
+  const demo = useQuery({ queryKey: ['demo-accounts'], queryFn: auth.listDemoAccounts, staleTime: Infinity })
+  const hasDemo = !!demo.data?.length
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<unknown>(null)
@@ -64,9 +68,14 @@ export default function LoginPage() {
 
   const reset = async () => {
     setBusy('reset')
-    await auth.resetDemoData()
-    setBusy(null)
-    setResetDone(true)
+    try {
+      await auth.resetDemoData()
+      setResetDone(true)
+    } catch (err) {
+      setDemoError(err)
+    } finally {
+      setBusy(null)
+    }
   }
 
   return (
@@ -95,7 +104,7 @@ export default function LoginPage() {
             One shared space in Singapore. Companies book rooms and seats in the daytime; tuition centres teach there in the evening.
           </p>
         </div>
-        <p className="relative mt-10 text-xs text-white/70">A prototype with demo data. No real payments are taken.</p>
+        <p className="relative mt-10 text-xs text-white/70">{hasDemo && 'A prototype with demo data. No real payments are taken.'}</p>
       </section>
 
       {/* Right: sign in */}
@@ -106,11 +115,19 @@ export default function LoginPage() {
           style={{ '--glass-bg': 'rgb(15 35 90 / 0.16)', '--glass-edge': 'rgb(255 255 255 / 0.55)' } as CSSProperties}
         >
           <h2 className="font-display text-[2rem] leading-none">Sign in</h2>
-          <p className="mt-2 mb-7 text-[15px] text-slate-500">Pick a demo account below. No password needed.</p>
+          <p className="mt-2 mb-7 text-[15px] text-slate-500">
+            {hasDemo ? 'Pick a demo account below. No password needed.' : demo.isPending ? 'Connecting…' : 'Use the email and password for your DeskDusk account.'}
+          </p>
 
-          <h3 className="mb-2 font-semibold">Demo accounts</h3>
-          <ul ref={list} className="glass-pane divide-y divide-white/50 overflow-hidden rounded-2xl">
-            {DEMO_ACCOUNTS.map((a) => (
+          {demo.isPending && <Spinner className="mb-7 size-6 text-slate-400" />}
+          {demo.isError && (
+            <Button variant="secondary" className="mb-4 w-full" loading={demo.isFetching} onClick={() => demo.refetch()}>
+              Try again
+            </Button>
+          )}
+          {hasDemo && <h3 className="mb-2 font-semibold">Demo accounts</h3>}
+          <ul ref={list} className={cx('glass-pane divide-y divide-white/50 overflow-hidden rounded-2xl', !hasDemo && 'hidden')}>
+            {demo.data?.map((a) => (
               <li key={a.email}>
                 <button
                   type="button"
@@ -133,14 +150,14 @@ export default function LoginPage() {
               </li>
             ))}
           </ul>
-          {demoError ? <div className="mt-3"><ErrorBanner error={demoError} /></div> : null}
+          {demoError ?? demo.error ? <div className="mt-3"><ErrorBanner error={demoError ?? demo.error} /></div> : null}
 
-          <h3 className="mt-9 mb-3 font-semibold">Or sign in with email</h3>
+          {hasDemo && <h3 className="mt-9 mb-3 font-semibold">Or sign in with email</h3>}
           <form onSubmit={onSubmit} className="space-y-3">
             <Field label="Email">
-              <input className={cx(inputClass, 'glass-pane')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ali@acme.test" required />
+              <input className={cx(inputClass, 'glass-pane')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={hasDemo ? 'ali@acme.test' : 'you@company.com'} required />
             </Field>
-            <Field label="Password" hint="Demo accounts accept any password.">
+            <Field label="Password" hint={SERVER ? undefined : 'Demo accounts accept any password.'}>
               <input className={cx(inputClass, 'glass-pane')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </Field>
             <ErrorBanner error={error} />
@@ -149,7 +166,8 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-sm text-slate-500">
+          {SERVER && <p className="mt-6 text-sm text-slate-500">Forgot your password? Ask DeskDusk for a new link.</p>}
+          <div className={cx('mt-6 text-sm text-slate-500', !hasDemo && 'hidden')}>
             {resetDone ? (
               <span className="font-semibold text-emerald-800">Demo data restored.</span>
             ) : (

@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useActiveContext, useSession } from '../session/SessionContext'
+import { setup } from '../api'
+import { SERVER } from '../api/mode'
 import type { AppContextOption } from '../types/api'
 import { Icon, type IconName } from './icons'
+import { PasswordForm } from './PasswordForm'
 import { Sheet, Spinner, cx } from './ui'
 import { AccountSky } from './shared'
 import { LiquidLogo } from '../brand/LiquidLogo'
@@ -100,6 +103,7 @@ function navFor(ctx: AppContextOption): NavItem[] {
         item('rooms', 'Rooms & rates', 'grid', false),
         item('pantry', 'Pantry stock', 'box', false),
         item('topups', 'Top-ups', 'card', false),
+        ...(SERVER ? [item('organisations', 'Organisations', 'building', false), item('people', 'People', 'users', false)] : []),
       ]
   }
 }
@@ -318,14 +322,42 @@ function ContextButton({ ctx, onClick, canSwitch, compact }: { ctx: AppContextOp
 /** Account sheet: the role / company / centre switcher + log out. */
 function AccountSheet({ open, onClose, onLogout }: { open: boolean; onClose: () => void; onLogout: () => void }) {
   const { me, active } = useSession()
+  const [password, setPassword] = useState<'closed' | 'open' | 'changed'>('closed')
+  // useCallback: Sheet re-runs its effect when onClose changes
+  const close = useCallback(() => {
+    setPassword('closed')
+    onClose()
+  }, [onClose])
   if (!me) return null
+  if (password === 'open') {
+    return (
+      <Sheet open={open} onClose={close} title="Change password">
+        <PasswordForm
+          askCurrent
+          submitLabel="Change password"
+          onSubmit={async (next, current) => {
+            await setup.changePassword(current, next)
+            setPassword('changed')
+          }}
+        />
+      </Sheet>
+    )
+  }
   return (
-    <Sheet open={open} onClose={onClose} title={me.contexts.length > 1 ? 'Switch role or place' : 'Account'}>
+    <Sheet open={open} onClose={close} title={me.contexts.length > 1 ? 'Switch role or place' : 'Account'}>
       <div className="surface-inset mb-4 rounded-lg p-3 text-sm">
         <div className="font-semibold">{me.user.fullName}</div>
         <div className="text-slate-500">{me.user.email}</div>
       </div>
-      <ContextList contexts={me.contexts} activeKey={active?.key ?? null} onPicked={onClose} />
+      <ContextList contexts={me.contexts} activeKey={active?.key ?? null} onPicked={close} />
+      {SERVER &&
+        (password === 'changed' ? (
+          <p role="status" className="mt-4 text-center text-sm font-semibold text-emerald-800">Password changed. Other devices are logged out.</p>
+        ) : (
+          <button onClick={() => setPassword('open')} className="tile mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">
+            <Icon name="lock" className="size-4" /> Change password
+          </button>
+        ))}
       <button onClick={onLogout} className="tile mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg font-semibold text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50">
         <Icon name="logout" className="size-4" /> Log out
       </button>

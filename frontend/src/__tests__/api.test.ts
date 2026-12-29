@@ -47,7 +47,7 @@ describe('manager', () => {
     const targets = await wallets.listTopupTargets(acme)
     expect(targets.map((t) => t.relation)).toEqual(['self', 'team_member', 'team_member', 'company'])
     const ali = targets.find((t) => t.ownerName === 'Ali Rahman')!
-    const t = await wallets.createTopup({ orgId: acme, walletId: ali.walletId, amountCents: 2000 })
+    const { topup: t } = await wallets.createTopup({ orgId: acme, walletId: ali.walletId, amountCents: 2000 })
     const res = await wallets.payTopup(t.id, '4242424242424242')
     expect(res.newBalanceCents).toBe(ali.balanceCents! + 2000)
   })

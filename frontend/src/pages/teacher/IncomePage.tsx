@@ -1,12 +1,13 @@
 import { useState } from 'react'
-import { useMyClasses, useMyIncome, useMyRevenueShare, useReportIncome } from '../../api/hooks'
+import { useMyClasses, useMyIncome, useMyRevenueShare, useReportIncome, useVoidIncome } from '../../api/hooks'
+import { SERVER } from '../../api/mode'
 import { Money } from '../../components/Money'
 import { RevenueTable } from '../../components/shared'
 import { Button, EmptyState, ErrorBanner, Field, InfoBanner, LoadingBlock, PageHeader, SectionTitle, Sheet, inputClass } from '../../components/ui'
 import { formatCents, parseDollarsToCents } from '../../lib/money'
 import { formatDate, sgParts, sgToday } from '../../lib/time'
 import { useActiveContext } from '../../session/SessionContext'
-import type { ClassView } from '../../types/api'
+import type { ClassView, IncomeView } from '../../types/api'
 
 export default function IncomePage() {
   const ctx = useActiveContext()
@@ -15,6 +16,8 @@ export default function IncomePage() {
   const revenue = useMyRevenueShare(orgId)
   const classes = useMyClasses(orgId)
   const [reporting, setReporting] = useState(false)
+  const [removing, setRemoving] = useState<IncomeView | null>(null)
+  const remove = useVoidIncome()
 
   return (
     <div className="space-y-8">
@@ -51,12 +54,48 @@ export default function IncomePage() {
                     {i.studentName ? ` · ${i.studentName}` : ' · whole class'}
                   </p>
                 </div>
-                <Money cents={i.amountCents} className="font-bold text-emerald-700" />
+                {i.voidedAt ? (
+                  <span className="text-right text-sm text-slate-500">
+                    <Money cents={i.amountCents} className="block line-through" /> Removed
+                  </span>
+                ) : (
+                  <span className="flex items-center gap-1">
+                    <Money cents={i.amountCents} className="font-bold text-emerald-700" />
+                    {SERVER && (
+                      <Button size="md" variant="ghost" onClick={() => setRemoving(i)} aria-label={`Remove ${formatCents(i.amountCents)} for ${i.className}`}>
+                        Remove
+                      </Button>
+                    )}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <Sheet open={!!removing} onClose={() => setRemoving(null)} title="Remove this entry?">
+        {removing && (
+          <div className="space-y-4">
+            <p className="text-slate-600">
+              <Money cents={removing.amountCents} className="font-semibold" /> for {removing.className}, {formatDate(sgParts(removing.receivedAt).date)}. It stays in
+              your list as removed and no longer counts. To correct it, report the right amount afterwards.
+            </p>
+            <ErrorBanner error={remove.error} />
+            <Button
+              className="w-full"
+              variant="danger"
+              loading={remove.isPending}
+              onClick={async () => {
+                await remove.mutateAsync({ orgId, incomeId: removing.id })
+                setRemoving(null)
+              }}
+            >
+              Remove entry
+            </Button>
+          </div>
+        )}
+      </Sheet>
 
       <Sheet open={reporting} onClose={() => setReporting(false)} title="Report income">
         {reporting && classes.data && <ReportForm classes={classes.data} onDone={() => setReporting(false)} />}
