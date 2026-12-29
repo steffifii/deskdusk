@@ -3,11 +3,11 @@ import { cx } from '../components/ui'
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './liquidLogoShader'
 import { GLYPH_PATH, GLYPH_STROKE, MARK, TILE_PATH } from './mark'
 
-/** The metal's colour: coral by day, violet by dusk (matches brand-* in index.css). */
+/** The metal's colour: blue by day, violet by dusk (matches brand-* in index.css). */
 const TINTS = {
-  day: [1.0, 0.42, 0.36],
-  dusk: [0.55, 0.36, 0.98],
-  neutral: [1.0, 0.42, 0.36],
+  day: [0.16, 0.26, 0.46],
+  dusk: [0.3, 0.26, 0.55],
+  neutral: [0.16, 0.26, 0.46],
 } as const
 
 type Tint = keyof typeof TINTS
@@ -72,7 +72,7 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
 }
 
 /** The static mark (also used for favicons): coloured metal tile, light "D". */
-export function StaticMark({ className, side = 'day' }: { className?: string; side?: 'day' | 'dusk' }) {
+function StaticMark({ className, side = 'day' }: { className?: string; side?: 'day' | 'dusk' }) {
   const m = MARK[side]
   // unique per instance: a gradient defined inside a hidden copy (e.g. the sidebar on a phone) wouldn't paint
   const gradient = `wa-metal-${useId().replace(/:/g, '')}`

@@ -113,11 +113,11 @@ export function basePath(ctx: AppContextOption): string {
   return ctx.dashboardRoute.replace(/\/home$/, '')
 }
 
-export function sideFor(ctx: AppContextOption | null): 'day' | 'dusk' {
+function sideFor(ctx: AppContextOption | null): 'day' | 'dusk' {
   return ctx?.orgType === 'tuition_centre' ? 'dusk' : 'day'
 }
 
-export function contextIcon(ctx: AppContextOption): IconName {
+function contextIcon(ctx: AppContextOption): IconName {
   if (ctx.roleCode === 'platform_admin') return 'shield'
   return ctx.orgType === 'tuition_centre' ? 'school' : 'building'
 }
@@ -148,8 +148,8 @@ export function AppShell() {
   const { pathname } = useLocation()
   // light / dark: follows the account until the user flips the switch (top right)
   const [side, toggleMode] = useMode(sideFor(ctx))
-  // the accent never changes with light / dark: warm for desks, cool for classes
-  const accent = accentFor(sideFor(ctx))
+  // the accent follows light / dark (user, 2026-12-30): blue by day, purple by night
+  const accent = accentFor(side)
   const headerGlass = useLiquidGlass<HTMLElement>({ strength: 8 })
   const tabGlass = useLiquidGlass<HTMLElement>({ strength: 12 })
   const sideGlass = useLiquidGlass<HTMLElement>({ strength: 16, blur: 6 })
@@ -361,7 +361,7 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
       {contexts.map((c) => {
         const isActive = c.key === activeKey
         return (
-          <li key={c.key} data-side={side} data-accent={accentFor(sideFor(c))} className="sky-theme bg-transparent">
+          <li key={c.key} data-side={side} data-accent={accentFor(side)} className="sky-theme bg-transparent">
             <button
               onClick={() => pick(c)}
               disabled={pending !== null}

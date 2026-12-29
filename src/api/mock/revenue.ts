@@ -26,7 +26,7 @@ export function resolveAgreement(d: MockDb, cls: Class, date: DateString): Reven
 }
 
 /** Integer cents, rounded to the nearest cent. */
-export function shareOf(amountCents: number, bps: number): number {
+function shareOf(amountCents: number, bps: number): number {
   return Math.round((amountCents * bps) / 10000)
 }
 

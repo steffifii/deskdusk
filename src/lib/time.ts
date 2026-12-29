@@ -1,7 +1,7 @@
 // All times are Singapore time (UTC+8, no DST).
 import type { DateString, TimeString, Timestamp } from '../types'
 
-export const TZ = 'Asia/Singapore'
+const TZ = 'Asia/Singapore'
 const OFFSET = '+08:00'
 
 /** "2026-12-12", "09:30" -> "2026-12-12T09:30:00+08:00" */
@@ -73,7 +73,7 @@ export function formatDate(ts: Timestamp | DateString): string {
 }
 
 /** "9:30 am" */
-export function formatTime(ts: Timestamp): string {
+function formatTime(ts: Timestamp): string {
   return timeFmt.format(new Date(ts))
 }
 

@@ -7,8 +7,8 @@ const MovingGradientCanvas = lazy(() => import('./MovingGradientCanvas'))
 
 /** Still versions of the two skies: shown while Three.js loads and without WebGL. They crossfade too. */
 const STILL: Record<Side, string> = {
-  day: 'radial-gradient(60% 70% at 82% 22%, #fff1d6 0%, transparent 35%), radial-gradient(120% 90% at 10% 100%, #ff9ebb 0%, transparent 60%), linear-gradient(135deg, #ff7a5c 0%, #ffc59e 100%)',
-  dusk: 'radial-gradient(40% 50% at 22% 70%, #efe6ff55 0%, transparent 40%), radial-gradient(120% 90% at 90% 100%, #e57bc8aa 0%, transparent 60%), linear-gradient(135deg, #3b1d7a 0%, #8b5cf6 100%)',
+  day: 'radial-gradient(120% 90% at 10% 100%, #1f3d73 0%, transparent 60%), linear-gradient(135deg, #0e2149 0%, #1a3666 100%)',
+  dusk: 'radial-gradient(120% 90% at 90% 100%, #35295faa 0%, transparent 60%), linear-gradient(135deg, #1d1638 0%, #2d2352 100%)',
 }
 
 let webgl: boolean | null = null

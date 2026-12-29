@@ -40,7 +40,7 @@ export function getAvailability(
 }
 
 /** The rate that covers the whole booking (same SG day, inside the rate's hours). */
-export function findRate(
+function findRate(
   d: MockDb,
   roomId: UUID,
   audience: OrgType,

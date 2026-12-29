@@ -34,7 +34,7 @@ interface GlassOptions {
 let counter = 0
 
 /** Builds the displacement map (R = x shift, G = y shift, 128 = none) for a rounded rect. */
-export function displacementMap(width: number, height: number, radius: number, strength: number): string | null {
+function displacementMap(width: number, height: number, radius: number, strength: number): string | null {
   const scale = 0.5 // the map is smooth, half resolution is plenty
   const w = Math.max(2, Math.round(width * scale))
   const h = Math.max(2, Math.round(height * scale))

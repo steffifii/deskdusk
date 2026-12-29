@@ -55,7 +55,7 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
 ## Design (golden hour to violet hour, chosen by the user 2026-12-26)
-One room whose light changes. Day (companies) = warm peach, coral, soft pink. Dusk (tuition) = deep purple/violet.
+One room whose light changes. Day (companies) = professional blue (user, 2026-12-30: replaced the peach/coral/pink; then darker, "dark professional blue", then muted: brand-700 #1B3361, sky navy #0E2149 → #1F3D73). Night = dark professional purple (user, 2026-12-30: "not dark enough"; then muted, then lifted a touch ("almost black"): sky #1D1638 → #35295F, brand-600 #4E4290, no pink).
 `data-side="day|dusk"` (from sideFor() in AppShell) picks the side; colours are registered @property values in
 src/index.css, so a change crossfades. Rejected looks: glassy "AI slop" (round 1), concrete/blue, opaque white cards.
 Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word accented in italic or colour, "→" on buttons.
@@ -94,13 +94,13 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
   nudged down 3px; screen readers get "DeskDusk"). Light/dark switch top right (`ModeToggle`, src/components/theme.tsx):
   defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
-  The accent never follows the mode (user, 2026-12-26): `data-accent` warm (desks: coral, day palette) or cool
-  (classes: violet, night palette) from the account, via `accentFor()` / `useAccent()`; logo tint follows it too.
+  The accent FOLLOWS the mode (user, 2026-12-30: "purple based for night and blue based for day"): `data-accent` warm (= blue, light mode; the name is historical) or cool
+  (= purple, dark mode) from the shown side, via `accentFor(side)` / `useAccent()`; logo tint follows it too. No pink at night, no pale whitish blue by day.
 - Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: smooth top-to-bottom metal, a slightly deeper
   engraved edge along the D, a quick eased glint every 3 s (user wanted a "fast metallic gloss"), the mask's own anti-aliased edge; no swirls, grain or horizon bands: the
-  user found those "glittery" and "not clean") with a plain glass rim (no refraction, it warped the D): coral by day, violet by
+  user found those "glittery" and "not clean") with a plain glass rim (no refraction, it warped the D): blue by day, violet by
   dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
-  Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).
+  Favicon/app icons: the tile all blue (user, 2026-12-30: "the same logo in blue" in the browser tab) (public/favicon.svg, public/logo.svg -> `npm run icons`).
 
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.

@@ -11,6 +11,6 @@ export const GLYPH_STROKE = 4
 
 /** Colours of the mark: the metal tile (light to dark stops) and the "D" that shows through the cut-out. */
 export const MARK = {
-  day: { metal: ['#ffd9cf', '#ff7f6e', '#ffc2b4', '#c9473c', '#ffb3a3'], glyph: '#fff6f2' },
-  dusk: { metal: ['#ddd0ff', '#8c5cf6', '#c9b5ff', '#4c2ea0', '#b9a0ff'], glyph: '#f3edff' },
+  day: { metal: ['#cdd5e3', '#34548f', '#a3b1cb', '#16294f', '#8d9dbd'], glyph: '#f3f5f9' },
+  dusk: { metal: ['#d0cce0', '#4e4290', '#a39cc4', '#241d45', '#9089b5'], glyph: '#f2f0f7' },
 } as const

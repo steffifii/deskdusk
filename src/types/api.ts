@@ -271,7 +271,7 @@ export interface StudentTimetable {
   sessions: StudentSessionView[]
 }
 
-export interface CentreTeacherView {
+interface CentreTeacherView {
   userId: UUID
   fullName: string
   email: string
@@ -281,7 +281,7 @@ export interface CentreTeacherView {
   monthIncomeCents: Cents
 }
 
-export interface CentreStudentView extends Student {
+interface CentreStudentView extends Student {
   classNames: string[]
 }
 

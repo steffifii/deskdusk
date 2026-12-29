@@ -18,7 +18,6 @@ import type { MockDb } from './db'
 import { validateAndQuote } from './rules'
 import { postTxn, uuid } from './util'
 
-export const DEMO_PASSWORD = 'demo'
 
 export function buildSeed(): MockDb {
   const today = sgToday()

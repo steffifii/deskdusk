@@ -66,11 +66,11 @@ export function ModeToggle({ side, onToggle, className }: { side: Side; onToggle
   )
 }
 
-/** The accent belongs to the account: desks (day side) are warm, classes (dusk side) are cool. */
-export function accentFor(accountSide: Side): 'warm' | 'cool' {
-  return accountSide === 'day' ? 'warm' : 'cool'
+/** The accent follows the shown side: day (light) is "warm" = blue, dusk (dark) is "cool" = purple. */
+export function accentFor(shownSide: Side): 'warm' | 'cool' {
+  return shownSide === 'day' ? 'warm' : 'cool'
 }
 
-/** warm (desks) or cool (classes), whatever the light / dark mode. Provided by AppShell. */
+/** warm (blue, light mode) or cool (purple, dark mode). Provided by AppShell. */
 export const AccentContext = createContext<'warm' | 'cool'>('warm')
 export const useAccent = () => useContext(AccentContext)

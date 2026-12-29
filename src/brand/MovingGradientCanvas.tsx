@@ -36,15 +36,15 @@ const BASE = {
   shader: 'defaults',
 } as const
 
-export const SKY: Record<Side, { colors: [string, string, string]; brightness: number }> = {
-  // golden hour: coral, peach, soft pink
-  day: { colors: ['#ff6a5c', '#ffb48c', '#ff8fb8'], brightness: 1.05 },
-  // violet hour: deep purple, violet, a little pink glow
-  dusk: { colors: ['#3b1d7a', '#8b5cf6', '#e57bc8'], brightness: 0.85 },
+const SKY: Record<Side, { colors: [string, string, string]; brightness: number }> = {
+  // day: dark professional blue, navy to deep azure (no pale whitish blue: too glaring)
+  day: { colors: ['#0e2149', '#1f3d73', '#16305e'], brightness: 1.0 },
+  // night: dark professional purple, aubergine to deep violet (no pink: too distracting)
+  dusk: { colors: ['#1d1638', '#35295f', '#271e48'], brightness: 0.82 },
 }
 
 /** The app background by day: a neutral sky (cool silver, warm white, greige) with enough contrast to visibly drift, so glass has something to blur without colour. */
-export const PEARL: [string, string, string] = ['#a9b1bd', '#ffffff', '#cbbfb3']
+const PEARL: [string, string, string] = ['#a9b1bd', '#ffffff', '#cbbfb3']
 
 const lerpHex = (a: string, b: string, t: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), t).getHexString()}`
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
@@ -154,8 +154,8 @@ function SunMoon({ dusk, still, moonX = -0.55, tall = false }: { dusk: number; s
 
   return (
     <>
-      <Orb color="#fff1d6" orbRef={sun} />
-      <Orb color="#efe6ff" orbRef={moon} />
+      <Orb color="#ece8de" orbRef={sun} />
+      <Orb color="#dcd8e8" orbRef={moon} />
     </>
   )
 }

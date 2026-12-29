@@ -14,7 +14,7 @@ export function isUpcoming(b: BookingView): boolean {
   return (b.status === 'confirmed' || b.status === 'pending_payment') && Date.parse(b.period.end) > Date.now()
 }
 
-export function BookingStatusBadge({ b }: { b: BookingView }) {
+function BookingStatusBadge({ b }: { b: BookingView }) {
   const rr = b.refundRequest
   if (b.status === 'cancelled') return <Badge>Cancelled</Badge>
   if (rr?.status === 'pending') return <Badge tone="amber">Cancellation requested</Badge>
@@ -27,7 +27,7 @@ export function BookingStatusBadge({ b }: { b: BookingView }) {
 
 const SG = 'Asia/Singapore'
 /** A torn-off calendar page: day number over the month. */
-export function DateStub({ iso }: { iso: string }) {
+function DateStub({ iso }: { iso: string }) {
   const d = new Date(iso)
   const day = new Intl.DateTimeFormat('en-SG', { timeZone: SG, day: 'numeric' }).format(d)
   const month = new Intl.DateTimeFormat('en-SG', { timeZone: SG, month: 'short' }).format(d)

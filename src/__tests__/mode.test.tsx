@@ -44,8 +44,8 @@ describe('light / dark switch', () => {
     expect(screen.getAllByRole('switch', { name: 'Dark mode' })[0].getAttribute('aria-checked')).toBe('true')
     expect(shellSide()).toBe('dusk')
     expect(document.body.dataset.side).toBe('dusk') // sheets follow too
-    // desks keep their warm accent in dark mode
-    expect(document.querySelector('.sky-theme[data-side]')?.getAttribute('data-accent')).toBe('warm')
+    // the accent follows the mode: purple (cool) at night, even for desks
+    expect(document.querySelector('.sky-theme[data-side]')?.getAttribute('data-accent')).toBe('cool')
 
     // after a reload it stays dark
     cleanup()

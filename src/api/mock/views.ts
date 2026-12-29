@@ -49,7 +49,7 @@ export function orgBookingView(d: MockDb, b: Booking): OrgBookingView {
   return { ...bookingView(d, b), bookedByName: userName(d, b.bookedByUserId) }
 }
 
-export function enrolledStudents(d: MockDb, classId: UUID) {
+function enrolledStudents(d: MockDb, classId: UUID) {
   return d.classEnrolments
     .filter((e) => e.classId === classId && e.status === 'active')
     .map((e) => d.students.find((s) => s.id === e.studentId)!)

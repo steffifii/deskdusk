@@ -1,5 +1,5 @@
 // Pantry. Real backend: GET /pantry/items, POST /pantry/orders
-import type { Cents, PantryItem, PantryOrder, UUID } from '../types'
+import type { Cents, PantryItem, PantryOrder } from '../types'
 import type { PantryOrderRequest } from '../types/api'
 import { ApiError, endpoint, nowIso, payingWallet, postTxn, requireUser, uuid } from './mock/util'
 
@@ -8,11 +8,6 @@ export function listPantryItems(): Promise<PantryItem[]> {
     requireUser(d)
     return d.pantryItems.filter((i) => i.isActive)
   })
-}
-
-export interface CartLine {
-  itemId: UUID
-  qty: number
 }
 
 /** Pays from your own wallet, or (managers) the company wallet. balanceCents is that wallet's new balance. */

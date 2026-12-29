@@ -15,7 +15,7 @@ function todayLabel(): string {
   return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 }
 
-export function greeting(): string {
+function greeting(): string {
   const h = Number(new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', hour: 'numeric', hourCycle: 'h23' }).format(new Date()))
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
@@ -38,7 +38,7 @@ export function Greeting({ children }: { children?: ReactNode }) {
 }
 
 /** The one big card on a page (wallet, next class): a thick liquid-glass lens over the moving sky. */
-/** The account's vivid moving sky (with its scrims): coral by day for desks, the night sky by dark; the sun or moon sits in the open space below the menu (`tall`).
+/** The account's vivid moving sky (with its scrims): blue by day for desks, the night sky by dark; the sun or moon sits in the open space below the menu (`tall`).
  *  Used behind the laptop sidebar. Absolutely positioned: put it in a relative, overflow-hidden box. */
 export function AccountSky() {
   const day = useSide() === 'day'
@@ -46,18 +46,18 @@ export function AccountSky() {
   return (
     <>
       <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} tall />
-      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0e0626]/50 via-[#140a33]/15 to-transparent" />}
-      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-b to-transparent', accent === 'warm' ? 'from-[#a8304a]/40 via-[#b83c50]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
-      {/* dark mode for desks: warm the glass so it still reads as day */}
-      {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#e0524f]/45 via-[#f08a3e]/15 to-transparent" />}
+      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0e0826]/40 via-[#140c30]/10 to-transparent" />}
+      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-b to-transparent', accent === 'warm' ? 'from-[#08193f]/45 via-[#10285a]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
+      {/* dark mode for desks: tint the glass blue so it still reads as day */}
+      {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#1b3361]/45 via-[#34548f]/15 to-transparent" />}
     </>
   )
 }
 
 /** Moving graphite for the wallet card: dark, with the account colour drifting through it. */
 const GRAPHITE: Record<'warm' | 'cool', [string, string, string]> = {
-  warm: ['#1b1a1f', '#3a2c30', '#8a4434'],
-  cool: ['#1a1a22', '#2c2746', '#5a3fae'],
+  warm: ['#13151b', '#1a2438', '#24395f'],
+  cool: ['#18152a', '#251e42', '#3a3068'],
 }
 
 /** The wallet card: a dark moving gradient (graphite + the account colour; swapped with the sidebar, user 2026-12-26). */
@@ -105,7 +105,7 @@ export function QuickAction({ to, icon, title, text }: { to: string; icon: IconN
   )
 }
 
-export function RevenueStatusBadge({ status }: { status: RevenueMonthRow['status'] }) {
+function RevenueStatusBadge({ status }: { status: RevenueMonthRow['status'] }) {
   switch (status) {
     case 'open':
       return <Badge tone="brand">This month</Badge>

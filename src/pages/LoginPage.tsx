@@ -103,7 +103,7 @@ export default function LoginPage() {
         <div
           ref={card}
           className="glass-strong on-sky mx-auto w-full max-w-md rounded-[28px] px-4 py-6 sm:p-8"
-          style={{ '--glass-bg': 'rgb(70 20 60 / 0.16)', '--glass-edge': 'rgb(255 255 255 / 0.55)' } as CSSProperties}
+          style={{ '--glass-bg': 'rgb(15 35 90 / 0.16)', '--glass-edge': 'rgb(255 255 255 / 0.55)' } as CSSProperties}
         >
           <h2 className="font-display text-[2rem] leading-none">Sign in</h2>
           <p className="mt-2 mb-7 text-[15px] text-slate-500">Pick a demo account below. No password needed.</p>
