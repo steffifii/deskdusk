@@ -1,10 +1,15 @@
 # DeskDusk
 
-**Desks by day. Classes by dusk.** A clickable prototype of a shared-space app for Singapore:
+**Desks by day. Classes by dusk.** A shared-space app for Singapore:
 companies book rooms and seats during the day, and tuition centres teach in the evening.
 
-> Prototype only: no real backend and no real payments. All data is mock data stored in your browser
-> (or in the app, on Android). "Reset demo data" on the login screen restores it.
+The app runs in two ways:
+
+- **Prototype** (the default, and what Netlify shows): no server. All data is mock data in your browser, or in the app on
+  Android. "Reset demo data" on the login screen restores it.
+- **With the real server**: Spring Boot and PostgreSQL in `backend/`, card top-ups in Stripe test mode. See the next part.
+
+No real payments in either.
 
 ## Run it
 
@@ -19,6 +24,27 @@ npm run dev
 Open http://localhost:5173.
 
 To try it on a phone on the same Wi-Fi: `npm run dev -- --host`, then open the "Network" address it prints.
+
+## Run it with the real server
+
+Two PowerShell windows. This uses a temporary database and a stand-in payment page, so it needs nothing else:
+
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:test-run        # wait for "Started DeskDuskApplication"
+```
+
+```powershell
+cd frontend
+$env:VITE_API_MODE = 'http'
+npm run dev
+```
+
+Open http://localhost:5173. All 9 demo buttons work, and so does their password (see `backend/README.md`). The data is gone
+when the server stops; `backend/README.md` also explains a database that keeps it. To go back to the prototype, open a
+new window and run `npm run dev` without the first line.
+
+To put it online: `docs/DEPLOY.md`.
 
 ### Commands
 
@@ -120,7 +146,9 @@ frontend/               The app (everything below is inside it)
 
 src/
   types/        TypeScript mirror of deskdusk_schema.sql (+ api.ts for request/response shapes)
-  api/          The fake API layer: async functions returning Promises, one file per area
+  api/          The API layer. index.ts picks the mock or the real server (VITE_API_MODE)
+    *.ts        The mock: async functions returning Promises, one file per area
+    http/       The same functions, answered by the server
     mock/       In-memory DB saved to localStorage, seed data, booking + revenue-share rules
     hooks.ts    TanStack Query hooks used by the UI
   session/      Logged-in user + active role/company/centre
@@ -135,8 +163,7 @@ public/         Icons and logo
 Next to `frontend/`: `backend/` (the Spring Boot server, see its README), `docs/` (the backend plan),
 `deskdusk_schema.sql` (readable copy of the database) and `netlify.toml` (it has to stay here).
 
-To connect a real Spring Boot + PostgreSQL backend later, replace the bodies of the functions in `frontend/src/api/*.ts`
-with HTTP calls that return the same types. The UI doesn't need to change.
+`scripts/` has the backup, restore and check scripts for the database.
 
 ## Credits
 

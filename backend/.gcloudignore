@@ -1,0 +1,6 @@
+# what "gcloud run deploy --source backend" must not upload
+.env
+.env.*
+target/
+src/test/
+.gcloudignore

@@ -106,6 +106,20 @@ day and credits only the missing ones. It is safe to run twice:
 
     ./mvnw spring-boot:run "-Dspring-boot.run.arguments=topups reconcile 2026-12-29"
 
+## Seeing it in the web app
+
+Start the server, then in a second window in `frontend`: `$env:VITE_API_MODE = 'http'` and `npm run dev`.
+The server only accepts the web app at `WEB_URL` (default http://localhost:5173) and the Android app.
+
+To check that the server still answers like the mock, start a fresh `spring-boot:test-run` and run in `frontend`:
+
+    $env:LIVE_SERVER = '1'; npx vitest run liveServer
+
+## Putting it online, backups
+
+See `../docs/DEPLOY.md`. `BackupTest` backs up, restores and compares the demo database with the real scripts. It is
+skipped on computers without PostgreSQL 17's tools.
+
 ## Changing the database
 
 - Migrations are in `src/main/resources/db/migration`. Never edit one that has been committed; add the next number.

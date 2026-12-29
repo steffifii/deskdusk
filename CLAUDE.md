@@ -15,7 +15,8 @@ Spring Boot in `backend/`, PostgreSQL (Docker locally, Neon hosted), Stripe in *
 Cloud Run + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it before backend work.
 - Commit locally on the `backend` branch after each stage. **Never push, merge into main or deploy unless the user
   explicitly asks** (Netlify rebuilds when main is pushed and deploys are nearly used up).
-- Stop after each stage for the user's review and explain how to test it.
+- Test each stage yourself and tell the user what you tested, what passed and what you couldn't (user, 2026-12-30).
+  Stages 1 to 7 are done: `docs/MORNING_REPORT.md`, `docs/DEPLOY.md`.
 - Don't create cloud accounts or spend money; give step-by-step instructions instead.
 - No secrets in code or Git: environment variables only, documented in `.env.example`.
 - Keep the current UI. Mock mode stays, switchable with `VITE_API_MODE=mock|http`.
@@ -37,9 +38,9 @@ Cloud Run + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it b
 ## Architecture rules
 - `src/types/` mirrors the SQL schema exactly, same names in camelCase (`org_memberships.role_id` -> `OrgMembership.roleId`).
   **Don't change the data model without asking the user.** View/DTO types live separately in `src/types/api.ts`.
-- `src/api/` is a fake API layer: async functions returning Promises, backed by an in-memory mock DB
-  persisted to localStorage (`src/api/mock/`). It must be swappable for a real Spring Boot + PostgreSQL backend
-  without rewriting the UI — UI code calls `src/api/*` (usually via the TanStack Query hooks in `src/api/hooks.ts`),
+- `src/api/index.ts` picks the mock (`src/api/*.ts` + `src/api/mock/`, in localStorage) or the server (`src/api/http/`) by
+  `VITE_API_MODE`; both have the same functions. `SERVER` (`src/api/mode.ts`) hides screens the mock doesn't have:
+  Organisations, People, passwords, add/edit student and class, removing income (functions in `setup`). UI code calls `src/api/*` (usually via the TanStack Query hooks in `src/api/hooks.ts`),
   never the mock DB directly. The "logged-in user" is read from the mock session, like a backend reading a token.
 - **Money is always integer cents** (`priceCents`, `balanceCents`...). Display as SGD with `formatCents`:
   `1250` -> `"S$12.50"`. Never use floats for stored money. Percentages are basis points (`shareBps`: 2000 = 20%).
@@ -122,7 +123,7 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 2. ✅ Manager, teacher, student, centre admin, platform admin dashboards; PWA; Capacitor Android; README.
    Then: managers can pay from "my wallet / company wallet" (bookings + pantry; components/PayFrom.tsx);
    the revenue rule form starts at the centre's current %. Netlify deploy = upload dist/ (public/_redirects).
-3. 🚧 Spring Boot + PostgreSQL backend: approved 2026-12-30, in progress on `backend`. Stages and status: `docs/BACKEND_PLAN.md`.
+3. ✅ Spring Boot + PostgreSQL backend on the `backend` branch, not merged or deployed. Status: `docs/BACKEND_PLAN.md`.
 
 ## Where things live
 - One API module per area: src/api/{auth,wallets,rooms,bookings,pantry,manager,teacher,student,centre,admin}.ts
@@ -138,5 +139,6 @@ Run `npm` commands in `frontend/`.
   Test UI flows this way, not just the API functions.
 - Session cache: never call `queryClient.clear()` on login/logout — it detaches the `['me']` observer and the
   UI only updates after a refresh. Use `applySession` in `src/session/sessionCache.ts`.
+- With the server: `$env:VITE_API_MODE='http'; npm run dev` (PowerShell). `LIVE_SERVER=1 npx vitest run liveServer` compares it with the mock.
 - Backend (run in `backend/`): `./mvnw test`; `./mvnw spring-boot:test-run` starts it with a temporary database, no Docker.
 - Demo data lives in localStorage; "Reset demo data" on the login screen restores the seed.

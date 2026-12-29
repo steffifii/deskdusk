@@ -21,7 +21,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | 4 | Stripe top-ups | Done, except trying it with the user's own Stripe test keys |
 | 5 | Tuition, manager and admin features | Done |
 | 6 | Connect the frontend | Done |
-| 7 | Deployment setup, backups, guides | |
+| 7 | Deployment setup, backups, guides | Done (`docs/DEPLOY.md`). Nothing is deployed; the Dockerfiles and the APK haven't been built yet |
 
 ## Decisions
 
@@ -173,7 +173,7 @@ Three situations, three tools:
 
 ### Daily copy outside Neon
 
-- `scripts/db-backup` runs `pg_dump` (custom format) over Neon's direct, not pooled, connection, and checks that
+- `scripts/db-backup.sh` runs `pg_dump` (custom format) over Neon's direct, not pooled, connection, and checks that
   the file can be read.
 - Stage 7 documents a daily Cloud Run job writing to a private Google Cloud Storage bucket in Singapore, keeping
   30 days, with an alert if a run fails. The user sets it up. Expected cost at this size: cents a month.
@@ -184,7 +184,7 @@ Three situations, three tools:
 
 1. Stop the API, so nothing is written during the restore.
 2. Restore into a **new** Neon branch or database. Never overwrite the damaged one.
-3. Run `scripts/db-verify`: migrations are complete, every wallet balance equals its ledger total, no overlapping
+3. Run `scripts/db-verify.sh`: migrations are complete, every wallet balance equals its ledger total, no overlapping
    bookings, and row counts look right.
 4. Reconcile Stripe (below).
 5. Point `DATABASE_URL` at the restored database, start the API, and keep the old database until all is well.

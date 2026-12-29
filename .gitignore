@@ -10,3 +10,4 @@ dist
 
 # database backups hold personal data
 *.dump
+backups/
