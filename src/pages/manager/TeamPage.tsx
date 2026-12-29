@@ -36,8 +36,8 @@ export default function TeamPage() {
         ) : (
           <ul className="space-y-2">
             {team.data?.map((m) => (
-              <li key={m.userId} className="flex items-center gap-3 rounded-2xl glass p-3 shadow-glass ring-1 ring-slate-200">
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-fill font-semibold text-white">
+              <li key={m.userId} className="flex items-center gap-3 rounded-xl surface p-3 ">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-50 font-bold text-brand-700">
                   {m.fullName.split(' ').map((p) => p[0]).join('')}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -74,7 +74,7 @@ export default function TeamPage() {
           ) : (
             <>
               <div className="flex flex-wrap items-end justify-between gap-2">
-                <p className="text-3xl font-extrabold">
+                <p className="text-3xl font-bold">
                   <Money cents={spending.data.totalCents} />
                 </p>
                 <p className="text-sm text-slate-500">

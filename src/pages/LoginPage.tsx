@@ -1,16 +1,30 @@
-import { useEffect, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { motion, useMotionValue, useReducedMotion } from 'motion/react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { auth } from '../api'
 import { DEMO_ACCOUNTS } from '../api/auth'
-import { Icon } from '../components/icons'
-import { Button, ErrorBanner, Field, FullScreenLoader, Spinner, inputClass } from '../components/ui'
-import { riseIn, stagger } from '../components/motion'
+import { LiquidLogo } from '../brand/LiquidLogo'
+import { MovingGradient } from '../brand/MovingGradient'
+import { useLiquidGlass } from '../brand/liquidGlass'
+import { Button, ErrorBanner, Field, FullScreenLoader, Spinner, cx, inputClass } from '../components/ui'
 import { useSession } from '../session/SessionContext'
 import type { Me } from '../types/api'
 
+/** The login sky goes from day to dusk and back, so the name explains itself. Still if reduced motion is on. */
+function useSkyCycle(ms = 7000) {
+  const [sky, setSky] = useState<'day' | 'dusk'>('day')
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    const id = window.setInterval(() => setSky((s) => (s === 'day' ? 'dusk' : 'day')), ms)
+    return () => window.clearInterval(id)
+  }, [ms])
+  return sky
+}
+
 export default function LoginPage() {
   const { status, me, active, login, loginAsDemo } = useSession()
+  const sky = useSkyCycle()
+  const card = useLiquidGlass<HTMLDivElement>({ strength: 26, blur: 3, saturate: 1.9 })
+  const list = useLiquidGlass<HTMLUListElement>({ strength: 16, blur: 2, saturate: 2 })
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -56,215 +70,96 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-2">
-      <Hero />
+    <div data-side="day" className="relative isolate min-h-dvh lg:grid lg:grid-cols-[1.1fr_1fr]">
+      {/* the moving sky fills the screen; the sign-in card is liquid glass floating on it */}
+      <div className="fixed inset-0 -z-10">
+        <MovingGradient side={sky} />
+      </div>
+      {/* Left: the name and tagline */}
+      <section className="relative flex min-h-[22rem] flex-col justify-between px-6 pt-7 pb-9 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:p-14">
+        {/* the mark is the first letter: it reads D + "eskDusk" */}
+        <div className="relative flex items-end gap-[3px]">
+          <LiquidLogo size={38} tint={sky} className="translate-y-[3px]" />
+          <span className="wordmark-rest font-display text-[1.6rem]">
+            <span className="sr-only">DeskDusk</span>
+            <span aria-hidden="true">eskDusk</span>
+          </span>
+        </div>
+        <div className="relative mt-16">
+          <h1 className="font-display text-[3.2rem] leading-[0.94] sm:text-[4.5rem] lg:text-[5.25rem]">
+            Desks by day.
+            <br />
+            Classes by dusk.
+          </h1>
+          <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-white/80">
+            One shared space in Singapore. Companies book rooms and seats in the daytime; tuition centres teach there in the evening.
+          </p>
+        </div>
+        <p className="relative mt-10 text-xs text-white/70">A prototype with demo data. No real payments are taken.</p>
+      </section>
 
-      {/* Sign in */}
-      <div className="flex flex-col px-5 pt-8 pb-6 sm:px-10 lg:min-h-dvh lg:px-16 lg:pt-10">
-        <motion.div variants={stagger} initial="hidden" animate="show" className="flex flex-1 flex-col">
-          <motion.div variants={riseIn} className="flex items-center gap-2.5">
-            <img src="/favicon.svg" alt="" className="size-8 rounded-lg" />
-            <span className="text-lg font-semibold tracking-tight text-navy">DeskDusk</span>
-          </motion.div>
+      {/* Right: sign in */}
+      <section className="px-3 pb-6 sm:px-10 lg:flex lg:items-center lg:py-14">
+        <div
+          ref={card}
+          className="glass-strong on-sky mx-auto w-full max-w-md rounded-[28px] px-4 py-6 sm:p-8"
+          style={{ '--glass-bg': 'rgb(70 20 60 / 0.16)', '--glass-edge': 'rgb(255 255 255 / 0.55)' } as CSSProperties}
+        >
+          <h2 className="font-display text-[2rem] leading-none">Sign in</h2>
+          <p className="mt-2 mb-7 text-[15px] text-slate-500">Pick a demo account below. No password needed.</p>
 
-          <div className="flex flex-1 flex-col justify-center py-10">
-            <div className="mx-auto w-full max-w-md">
-              <motion.h2 variants={riseIn} className="text-xl font-semibold tracking-tight text-navy">
-                Try a demo account
-              </motion.h2>
-              <motion.p variants={riseIn} className="mt-1 mb-5 text-sm text-slate-600">
-                One tap logs you straight in — no password needed.
-              </motion.p>
+          <h3 className="mb-2 font-semibold">Demo accounts</h3>
+          <ul ref={list} className="glass-pane divide-y divide-white/50 overflow-hidden rounded-2xl">
+            {DEMO_ACCOUNTS.map((a) => (
+              <li key={a.email}>
+                <button
+                  type="button"
+                  onClick={() => demoLogin(a.email)}
+                  disabled={busy !== null}
+                  className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-white/10 disabled:opacity-70"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15 text-[13px] font-semibold text-white shadow-[inset_0_1px_0_rgb(255_255_255/.6),inset_0_0_0_1px_rgb(255_255_255/.35)]">
+                    {a.fullName.split(' ').map((p) => p[0]).join('')}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-semibold">{a.fullName}</span>
+                      <span className="text-sm text-slate-500">{a.label}</span>
+                    </span>
+                    <span className="block truncate text-sm text-slate-500">{a.description}</span>
+                  </span>
+                  {busy === a.email && <Spinner className="size-5 text-slate-400" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {demoError ? <div className="mt-3"><ErrorBanner error={demoError} /></div> : null}
 
-              <motion.ul variants={stagger} className="space-y-2">
-                {DEMO_ACCOUNTS.map((a) => (
-                  <motion.li key={a.email} variants={riseIn} data-side={sideOf(a.label)}>
-                    <AccountRow account={a} busy={busy} onPick={() => demoLogin(a.email)} />
-                  </motion.li>
-                ))}
-              </motion.ul>
-              {demoError ? <div className="mt-3"><ErrorBanner error={demoError} /></div> : null}
+          <h3 className="mt-9 mb-3 font-semibold">Or sign in with email</h3>
+          <form onSubmit={onSubmit} className="space-y-3">
+            <Field label="Email">
+              <input className={cx(inputClass, 'glass-pane')} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ali@acme.test" required />
+            </Field>
+            <Field label="Password" hint="Demo accounts accept any password.">
+              <input className={cx(inputClass, 'glass-pane')} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </Field>
+            <ErrorBanner error={error} />
+            <Button type="submit" className="w-full" loading={busy === 'form'}>
+              Log in
+            </Button>
+          </form>
 
-              <motion.div variants={riseIn}>
-                <div className="my-8 flex items-center gap-3 text-xs font-medium text-slate-500">
-                  <span className="h-px flex-1 bg-slate-200" /> or sign in with email <span className="h-px flex-1 bg-slate-200" />
-                </div>
-
-                <form onSubmit={onSubmit} className="space-y-3">
-                  <Field label="Email">
-                    <input className={inputClass} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ali@acme.test" required />
-                  </Field>
-                  <Field label="Password" hint="Demo accounts accept any password.">
-                    <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                  </Field>
-                  <ErrorBanner error={error} />
-                  <Button type="submit" variant="cta" className="w-full" loading={busy === 'form'}>
-                    Log in
-                  </Button>
-                </form>
-
-                <div className="mt-6 text-center text-sm text-slate-600">
-                  {resetDone ? (
-                    <span className="font-medium text-emerald-800">Demo data restored ✓</span>
-                  ) : (
-                    <button onClick={reset} disabled={busy !== null} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-3 font-medium hover:bg-slate-100">
-                      <Icon name="refresh" className="size-4" /> Reset demo data
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            </div>
+          <div className="mt-6 text-sm text-slate-500">
+            {resetDone ? (
+              <span className="font-semibold text-emerald-800">Demo data restored.</span>
+            ) : (
+              <button onClick={reset} disabled={busy !== null} className="inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 -ml-2 font-medium underline decoration-slate-300 underline-offset-4 hover:text-slate-900">
+                Reset demo data
+              </button>
+            )}
           </div>
-        </motion.div>
-
-        <p className="text-right text-xs text-slate-500">Prototype · demo data only</p>
-      </div>
+        </div>
+      </section>
     </div>
-  )
-}
-
-/** Avatar and glow colours: company people are day, tuition people dusk, the platform admin both. */
-const sideOf = (label: string) => (label === 'Platform admin' ? 'admin' : label === 'Employee' || label === 'Manager' ? 'day' : 'dusk')
-
-type Phase = 'day' | 'dusk'
-
-/** The photo side: day and dusk photos crossfade every ~6s under a violet tint, with a slow Ken Burns zoom. */
-function Hero() {
-  const reduce = useReducedMotion()
-  const [phase, setPhase] = useState<Phase>('day')
-  useEffect(() => {
-    if (reduce) return
-    const id = window.setInterval(() => setPhase((p) => (p === 'day' ? 'dusk' : 'day')), 6000)
-    return () => window.clearInterval(id)
-  }, [reduce])
-  const dusk = phase === 'dusk'
-  // the card's text colour flips halfway through the glass crossfade, so it always sits on the glass it suits
-  const [textDusk, setTextDusk] = useState(false)
-  useEffect(() => {
-    if (reduce) return setTextDusk(dusk)
-    const id = window.setTimeout(() => setTextDusk(dusk), 400)
-    return () => window.clearTimeout(id)
-  }, [dusk, reduce])
-
-  return (
-    <div className="relative h-72 overflow-hidden bg-navy sm:h-96 lg:sticky lg:top-0 lg:h-dvh">
-      <motion.div
-        className="absolute inset-0"
-        animate={reduce ? undefined : { scale: [1, 1.1] }}
-        transition={{ duration: 24, ease: 'linear', repeat: Infinity, repeatType: 'reverse' }}
-      >
-        <img src="/hero-day-1400.jpg" alt="" className="absolute inset-0 size-full object-cover" />
-        <motion.img
-          src="/hero-dusk-1400.jpg"
-          alt=""
-          className="absolute inset-0 size-full object-cover"
-          initial={false}
-          animate={{ opacity: dusk ? 1 : 0 }}
-          transition={{ duration: 1.8, ease: 'easeInOut' }}
-        />
-      </motion.div>
-      {/* sunrise-warm tint on the day photo, evening-purple tint on the dusk photo (they crossfade with it) */}
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(160deg,#ff9a62_0%,#ff6b6b_55%,#f25c9a_100%)] mix-blend-multiply"
-        initial={false}
-        animate={{ opacity: dusk ? 0 : 0.32 }}
-        transition={{ duration: 1.8, ease: 'easeInOut' }}
-      />
-      <motion.div
-        aria-hidden="true"
-        className="absolute inset-0 bg-[linear-gradient(160deg,#c026d3_0%,#7c3aed_55%,#4338ca_100%)] mix-blend-multiply"
-        initial={false}
-        animate={{ opacity: dusk ? 0.55 : 0 }}
-        transition={{ duration: 1.8, ease: 'easeInOut' }}
-      />
-      <span className="sr-only">Inside the space: shared desks by day, the same room at dusk</span>
-
-      <div className="absolute inset-x-4 bottom-4 max-w-md liquid-glass rounded-[18px] p-5 sm:inset-x-6 sm:bottom-6 lg:inset-x-10 lg:bottom-10 lg:p-7">
-        {/* two glass layers crossfade with the photo: white glass by day, greyish glass at dusk */}
-        <motion.div aria-hidden="true" className="glass-layer-day absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 0 : 1 }} transition={{ duration: 0.8, ease: 'easeInOut' }} />
-        <motion.div aria-hidden="true" className="glass-layer-dusk absolute inset-0 -z-10 rounded-[inherit]" initial={false} animate={{ opacity: dusk ? 1 : 0 }} transition={{ duration: 0.8, ease: 'easeInOut' }} />
-        <h1 className={`${textDusk ? 'text-white' : 'text-navy'} text-2xl leading-tight font-semibold tracking-tight sm:text-3xl lg:text-[2.25rem]`}>
-          <HeadlineLine on={!dusk} side="day">Desks by day.</HeadlineLine>
-          <br />
-          <HeadlineLine on={dusk} side="dusk">Classes by dusk.</HeadlineLine>
-        </h1>
-        <p className={`mt-3 text-sm leading-relaxed lg:text-base ${textDusk ? 'text-white' : 'text-slate-700'}`}>
-          One shared space in Singapore: companies work here in the daytime, tuition centres teach in the evening.
-        </p>
-      </div>
-    </div>
-  )
-}
-
-/** The filled rectangle behind the active line (its text turns white: >= 4.6:1 on every stop). */
-const FRAME = {
-  day: 'bg-[linear-gradient(100deg,#c2540f_0%,#c8414f_50%,#c92e76_100%)] shadow-[0_8px_20px_-8px_rgb(255_107_107/.6)]',
-  dusk: 'bg-[linear-gradient(100deg,#c026d3_0%,#7c3aed_50%,#4338ca_100%)] shadow-[0_8px_20px_-8px_rgb(124_58_237/.55)]',
-} as const
-
-/** One headline line in its own gradient; a rectangle glides to whichever line matches the photo. */
-function HeadlineLine({ on, side, children }: { on: boolean; side: 'day' | 'dusk'; children: string }) {
-  return (
-    <span className="relative -mx-2.5 inline-block rounded-xl px-2.5 py-0.5">
-      {on && (
-        <motion.span
-          layoutId="headline-frame"
-          aria-hidden="true"
-          className={`absolute inset-0 rounded-xl ${FRAME[side]}`}
-          transition={{ type: 'spring', stiffness: 260, damping: 30 }}
-        />
-      )}
-      <span className={on ? 'relative text-white' : 'relative'}>{children}</span>
-    </span>
-  )
-}
-
-/** A demo account row: lifts on hover, a soft purple spotlight follows the cursor, presses down on tap. */
-function AccountRow({ account: a, busy, onPick }: { account: (typeof DEMO_ACCOUNTS)[number]; busy: string | null; onPick: () => void }) {
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
-  const move = (e: ReactPointerEvent<HTMLButtonElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    x.set(e.clientX - r.left)
-    y.set(e.clientY - r.top)
-  }
-  return (
-    <motion.button
-      type="button"
-      onClick={onPick}
-      onPointerMove={move}
-      disabled={busy !== null}
-      initial="rest"
-      animate="rest"
-      whileHover="hover"
-      whileTap="tap"
-      variants={{ rest: { y: 0, scale: 1 }, hover: { y: -2, scale: 1 }, tap: { y: 0, scale: 0.98 } }}
-      transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-      className="relative flex min-h-16 w-full items-center gap-3 overflow-hidden rounded-xl border border-slate-200 bg-white px-4 py-3 text-left shadow-glass hover:border-brand-200 hover:shadow-accent disabled:opacity-70"
-    >
-      {/* spotlight: a fixed soft glow that only moves (transform) and fades (opacity) */}
-      <motion.span
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 size-56 rounded-full bg-[radial-gradient(circle,var(--spotlight)_0%,transparent_70%)]"
-        style={{ x, y, translateX: '-50%', translateY: '-50%' }}
-        variants={{ rest: { opacity: 0 }, hover: { opacity: 1 }, tap: { opacity: 1 } }}
-        transition={{ duration: 0.25 }}
-      />
-      <motion.span
-        className="relative grid size-10 shrink-0 place-items-center rounded-full bg-brand-fill text-sm font-semibold text-white"
-        variants={{ rest: { y: 0, scale: 1 }, hover: { y: -3, scale: 1.08 }, tap: { y: 0, scale: 0.95 } }}
-        transition={{ type: 'spring', stiffness: 600, damping: 12 }}
-      >
-        {a.fullName.split(' ').map((p) => p[0]).join('')}
-      </motion.span>
-      <span className="relative min-w-0 flex-1">
-        <span className="block font-medium text-navy">{a.fullName}</span>
-        <span className="block text-sm text-slate-500">
-          {a.label} · {a.description}
-        </span>
-      </span>
-      {busy === a.email ? <Spinner className="relative size-5 text-slate-400" /> : <Icon name="chevronRight" className="relative size-5 text-slate-400" />}
-    </motion.button>
   )
 }

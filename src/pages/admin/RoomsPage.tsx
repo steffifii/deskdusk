@@ -49,7 +49,7 @@ export default function RoomsPage() {
 
               {r.seatingMode !== 'free' || r.seats.length > 0 ? (
                 <>
-                  <h3 className="mt-4 mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
+                  <h3 className="mt-4 mb-2 text-sm font-semibold text-slate-500">
                     Seats ({active.length} of {r.capacity})
                   </h3>
                   <div className="flex flex-wrap gap-2">
@@ -58,7 +58,7 @@ export default function RoomsPage() {
                         {s.label}
                         <button
                           onClick={() => setSeat.mutate({ seatId: s.id, isActive: false })}
-                          className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-white hover:text-error"
+                          className="grid size-7 place-items-center rounded-md text-slate-400 hover:bg-[var(--surface)] hover:text-rose-600"
                           aria-label={`Remove seat ${s.label}`}
                         >
                           <Icon name="x" className="size-3.5" />
@@ -74,8 +74,8 @@ export default function RoomsPage() {
                 </>
               ) : null}
 
-              <h3 className="mt-4 mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">Rates</h3>
-              <ul className="divide-y divide-slate-100">
+              <h3 className="mt-4 mb-2 text-sm font-semibold text-slate-500">Rates</h3>
+              <ul className="divide-y divide-slate-200">
                 {r.rates.map((rate) => (
                   <li key={rate.id} className="flex items-center justify-between gap-2 py-2">
                     <div className="text-sm">
@@ -84,7 +84,7 @@ export default function RoomsPage() {
                         {rate.priceBasis === 'room_per_hour' ? 'Whole room' : 'Per seat'} · {formatWallTime(rate.startTime)}–{formatWallTime(rate.endTime)}
                       </span>
                     </div>
-                    <button onClick={() => setEditingRate(rate)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-bold hover:bg-slate-50">
+                    <button onClick={() => setEditingRate(rate)} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2 font-bold hover:bg-slate-100">
                       <Money cents={rate.priceCents} />
                       <span className="text-xs font-normal text-slate-500">/hr</span>
                       <Icon name="edit" className="size-4 text-slate-400" />

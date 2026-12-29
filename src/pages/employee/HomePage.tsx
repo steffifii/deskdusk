@@ -21,7 +21,7 @@ export default function EmployeeHomePage() {
 
       <WalletCard />
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-2 sm:grid-cols-2">
         <QuickAction to={`${base}/book`} icon="calendarPlus" title="Book a room" text="Rooms or seats" />
         <QuickAction to={`${base}/pantry`} icon="coffee" title="Pantry" text="Kopi, teh & snacks" />
       </div>
@@ -49,11 +49,11 @@ export default function EmployeeHomePage() {
         <SectionTitle action={<Link to={`${base}/wallet`} className="text-sm font-semibold text-brand-700">All activity</Link>}>
           Recent activity
         </SectionTitle>
-        <div className="rounded-2xl glass px-4 shadow-glass ring-1 ring-slate-200">
+        <div className="rounded-xl surface px-4 ">
           {txns.isPending ? (
             <LoadingBlock />
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-200">
               {(txns.data ?? []).slice(0, 4).map((t) => (
                 <TransactionRow key={t.id} t={t} showWallet />
               ))}

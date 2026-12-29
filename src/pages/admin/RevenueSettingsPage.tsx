@@ -41,7 +41,7 @@ export default function RevenueSettingsPage() {
                   Change %
                 </Button>
               </div>
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-200">
                 {rules.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <div>
@@ -67,7 +67,7 @@ export default function RevenueSettingsPage() {
                   </li>
                 ))}
               </ul>
-              <h3 className="mt-4 mb-1 text-xs font-bold tracking-wide text-slate-500 uppercase">% that applies today, per class</h3>
+              <h3 className="mt-4 mb-1 text-sm font-semibold text-slate-500">% that applies today, per class</h3>
               <ul className="space-y-1 text-sm">
                 {centre.classes.map((c) => (
                   <li key={c.id} className="flex justify-between gap-2">

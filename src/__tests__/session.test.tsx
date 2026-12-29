@@ -22,7 +22,7 @@ async function waitForPath(expected: string) {
 async function logout() {
   fireEvent.click(screen.getAllByRole('button', { name: /log out/i })[0])
   await waitForPath('/login')
-  await screen.findByText('Try a demo account', undefined, WAIT)
+  await screen.findByText('Demo accounts', undefined, WAIT)
 }
 
 async function clickDemo(fullName: string) {
@@ -56,7 +56,7 @@ describe('session updates without a page refresh', () => {
   afterAll(cleanup)
 
   it('starts on the login screen', async () => {
-    await screen.findByText('Try a demo account', undefined, WAIT)
+    await screen.findByText('Demo accounts', undefined, WAIT)
     expect(path()).toBe('/login')
   })
 
@@ -78,7 +78,7 @@ describe('session updates without a page refresh', () => {
       const s = single[account.fullName]
       if (s) {
         await waitForPath(s.route)
-        await screen.findByText(s.shows, undefined, WAIT)
+        await screen.findByRole('heading', { name: s.shows }, WAIT)
       } else {
         const m = multi[account.fullName]
         // several places -> the switcher opens straight away

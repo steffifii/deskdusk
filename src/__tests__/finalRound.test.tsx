@@ -33,11 +33,11 @@ afterEach(() => {
 })
 
 describe('app name', () => {
-  it('says DeskDusk and never DeskDusk', async () => {
+  it('says DeskDusk, not the old "Workspace App" name', async () => {
     renderAt('/login')
-    expect(await screen.findByText('DeskDusk', undefined, WAIT)).toBeTruthy()
+    expect((await screen.findAllByText('DeskDusk', undefined, WAIT)).length).toBeGreaterThan(0)
     expect(document.body.textContent).not.toMatch(/workspace app/i)
-    expect(DEMO_ACCOUNTS.map((a) => a.email + a.description).join(' ')).not.toMatch(/workspace ?app/i)
+    expect(DEMO_ACCOUNTS.map((a) => a.email + a.description).join(' ')).not.toMatch(/workspace/i)
   })
 })
 
@@ -46,7 +46,7 @@ describe('page changes', () => {
     const scroll = vi.spyOn(window, 'scrollTo')
     await auth.loginAsDemo('ali@acme.test')
     renderAt('/employee/home')
-    await screen.findByText(/Good (morning|afternoon|evening), Ali/, undefined, WAIT)
+    await screen.findByRole('heading', { name: /Good (morning|afternoon|evening), Ali/ }, WAIT)
     scroll.mockClear()
     fireEvent.click(screen.getAllByRole('link', { name: 'Bookings' })[0])
     await screen.findByRole('heading', { name: 'My bookings' }, WAIT)

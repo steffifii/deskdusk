@@ -1,203 +1,158 @@
 @import "tailwindcss";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 /* the Android project holds a built copy of the app — don't scan it */
 @source not "../android";
 
-/* ───────────── Day and dusk sky ─────────────
-   Day (company side): peach #FF9A62 → coral #FF6B6B → pink #F25C9A, main colour coral, canvas #FFF5F0.
-   Dusk (tuition side): magenta #C026D3 → violet #7C3AED → indigo #4338CA, main colour violet, canvas #F7F5FF.
-   Platform admin: neutral canvas #FAF9FF; company items in day colours, tuition items in dusk colours.
-   - Gradients ONLY on the main button (btn-gloss), active nav, avatars (bg-brand-fill) and the logo.
-     Everything else is solid colour and white.
-   - White text fails on the bright day colours (coral 2.8:1), so fills that carry white text use the same
-     hues darkened: #B9541A → #C8414F → #C92E76 (all ≥ 4.8:1). Solid day colour for text/buttons: #C8414F.
-     The bright gradient is used where nothing sits on it as small text (logo, login headline on dark glass).
-   - Headings #1E1B4B (slate-900 is remapped to it), body text #475569 (slate-600). Errors #B91C1C + warning icon.
-   - Glass only on the top bar, bottom tab bar and sheets. Cards are plain white with a light border.
-   - Motion: transform + opacity only; all of it off for prefers-reduced-motion (see components/motion.tsx). */
-
+/*
+ * DeskDusk — "golden hour to violet hour".
+ * One room whose light changes: day is peach, coral and pink; dusk is deep violet.
+ * Every colour below is a registered custom property, so switching data-side crossfades the whole app.
+ */
 @theme {
-  --font-sans: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-
-  --color-canvas: #faf9ff;
-  --color-navy: #1e1b4b;
-  --color-slate-900: #1e1b4b;
-  --color-slate-500: #5d6a7e;
-  --color-error: #b91c1c;
-  /* side colours by name, for screens that show both (admin calendar) */
-  --color-day: #c23d4b;
-  --color-day-soft: #ffd5cc;
-  --color-dusk: #7c3aed;
-  --color-dusk-soft: #e4dcff;
-  --color-evening: #4338ca;
-
-  --shadow-glass: 0 1px 2px rgb(30 27 75 / 0.04);
-  --inset-shadow-glass: inset 0 1px 0 rgb(255 255 255 / 0.7);
-  --inset-shadow-pressed: inset 0 1px 3px rgb(30 27 75 / 0.25);
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
   --color-brand-50: var(--brand-50);
   --color-brand-100: var(--brand-100);
   --color-brand-200: var(--brand-200);
-  --color-brand-300: var(--brand-300);
-  --color-brand-400: var(--brand-400);
   --color-brand-500: var(--brand-500);
   --color-brand-600: var(--brand-600);
   --color-brand-700: var(--brand-700);
   --color-brand-800: var(--brand-800);
-  --color-on-brand: var(--on-brand);
-  --shadow-brand: 0 1px 2px rgb(30 27 75 / 0.1);
-  --shadow-accent: 0 6px 16px -6px var(--brand-glow);
 }
 
-/* Day (companies): warm coral */
+/* ---------- Day: golden hour ---------- */
 :root,
 [data-side='day'] {
-  --brand-50: #fff1ec;
-  --brand-100: #ffe4dc;
-  --brand-200: #ffcdc2;
-  --brand-300: #ffa99a;
-  --brand-400: #ff8a80;
-  --brand-500: #ff6b6b;
-  --brand-600: #e0525a;
-  --brand-700: #c23d4b;
-  --brand-800: #a3313f;
-  --brand-gradient: linear-gradient(115deg, #b9541a 0%, #c23d4b 50%, #c92e76 100%);
-  --brand-glow: rgb(255 107 107 / 0.45);
-  --spotlight: rgb(255 138 98 / 0.22);
-  --canvas: #fff5f0;
-  --on-brand: #ffffff;
+  /* "slate" is the app's neutral scale: near-neutral greys with a faint plum ink (user, 2026-12-26: white based) */
+  --color-slate-50: #f8f7f7;
+  --color-slate-100: #f1efef;
+  --color-slate-200: #e6e3e4;
+  --color-slate-300: #d3cfd1;
+  --color-slate-400: #a7a1a5;
+  --color-slate-500: #736b71;
+  --color-slate-600: #5b5359;
+  --color-slate-700: #463f45;
+  --color-slate-800: #342d34;
+  --color-slate-900: #251e26;
+
+  --brand-50: #fdf4f2;
+  --brand-100: #fbe6e1;
+  --brand-200: #ffc1b0;
+  --brand-500: #f2664f;
+  --brand-600: #d9442f;
+  --brand-700: #b8361f;
+  --brand-800: #922a19;
+
+  --page: #fff3ec;
+  --surface: #ffffff;
+  --card-bg: #ffffff;
+  --card-edge: rgb(255 255 255 / 0);
+  --card-shadow: rgb(217 68 47 / 0.14);
+  --inset-bg: #fff4ef;
+  --glass-bg: rgb(255 250 247 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glow-1: rgb(255 155 120 / 0.55);
+  --glow-2: rgb(255 158 181 / 0.5);
+  --glow-3: rgb(255 214 170 / 0.55);
 }
 
-/* Dusk (tuition centres): violet */
+/* ---------- Dusk: violet hour ---------- */
 [data-side='dusk'] {
-  --brand-50: #f5f3ff;
-  --brand-100: #ede9fe;
-  --brand-200: #ddd6fe;
-  --brand-300: #c4b5fd;
-  --brand-400: #a78bfa;
-  --brand-500: #8b5cf6;
-  --brand-600: #7c3aed;
-  --brand-700: #6d28d9;
-  --brand-800: #5b21b6;
-  --brand-gradient: linear-gradient(115deg, #c026d3 0%, #7c3aed 50%, #4338ca 100%);
-  --brand-glow: rgb(124 58 237 / 0.4);
-  --spotlight: rgb(139 92 246 / 0.2);
-  --canvas: #f7f5ff;
-  --on-brand: #ffffff;
+  --color-slate-50: #2a1d4a;
+  --color-slate-100: #33255a;
+  --color-slate-200: #3f3068;
+  --color-slate-300: #57478a;
+  --color-slate-400: #8474b0;
+  --color-slate-500: #a898d0;
+  --color-slate-600: #bfb1e2;
+  --color-slate-700: #d4c8f0;
+  --color-slate-800: #e6ddfa;
+  --color-slate-900: #f3edff;
+
+  --brand-50: #34245e;
+  --brand-100: #3f2d70;
+  --brand-200: #55409a;
+  --brand-500: #a07cff;
+  --brand-600: #7c55f0;
+  --brand-700: #c7adff;
+  --brand-800: #ded0ff;
+
+  --page: #1a1030;
+  --surface: #251845;
+  --card-bg: rgb(255 255 255 / 0.065);
+  --card-edge: rgb(255 255 255 / 0.1);
+  --card-shadow: rgb(8 2 24 / 0.55);
+  --inset-bg: rgb(255 255 255 / 0.05);
+  --glass-bg: rgb(38 24 70 / 0.7);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glow-1: rgb(124 85 240 / 0.45);
+  --glow-2: rgb(255 139 203 / 0.22);
+  --glow-3: rgb(64 40 140 / 0.6);
+
+  /* status colours, re-tuned to read on violet */
+  --color-emerald-50: rgb(52 211 153 / 0.14);
+  --color-emerald-700: #7ee6bd;
+  --color-emerald-800: #9af0cd;
+  --color-amber-50: rgb(251 191 36 / 0.14);
+  --color-amber-700: #fcd77a;
+  --color-amber-800: #fde08f;
+  --color-amber-900: #fde9ad;
+  --color-rose-50: rgb(251 113 133 / 0.15);
+  --color-rose-600: #fb8ea0;
+  --color-rose-700: #fda4b3;
+  --color-rose-800: #fdb4c0;
+  --color-rose-900: #fec5cf;
+  --color-violet-50: rgb(196 181 253 / 0.15);
+  --color-violet-800: #ddd6fe;
+  --color-emerald-100: rgb(52 211 153 / 0.2);
+  --color-emerald-600: #6ee0b3;
+  --color-amber-100: rgb(251 191 36 / 0.2);
+  --color-amber-200: rgb(251 191 36 / 0.35);
+  --color-amber-300: rgb(251 191 36 / 0.45);
+  --color-rose-100: rgb(251 113 133 / 0.2);
+  --color-rose-200: rgb(251 113 133 / 0.35);
 }
 
-/* Platform admin: neutral, sunset-to-dusk accents */
-[data-side='admin'] {
-  --brand-50: #f5f3ff;
-  --brand-100: #ede9fe;
-  --brand-200: #ddd6fe;
-  --brand-300: #c4b5fd;
-  --brand-400: #a78bfa;
-  --brand-500: #8b5cf6;
-  --brand-600: #7c3aed;
-  --brand-700: #6d28d9;
-  --brand-800: #5b21b6;
-  --brand-gradient: linear-gradient(115deg, #c8414f 0%, #c92e76 30%, #7c3aed 70%, #4338ca 100%);
-  --brand-glow: rgb(201 46 118 / 0.35);
-  --spotlight: rgb(201 46 118 / 0.16);
-  --canvas: #faf9ff;
-  --on-brand: #ffffff;
-}
+/* Register the colours so they interpolate instead of jumping. */
+@property --page { syntax: '<color>'; inherits: true; initial-value: #fff3ec; }
+@property --surface { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --card-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --card-edge { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --card-shadow { syntax: '<color>'; inherits: true; initial-value: transparent; }
+@property --inset-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --glass-bg { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --glass-edge { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-50 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-100 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-200 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-300 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --color-slate-400 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --color-slate-500 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --color-slate-600 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --color-slate-700 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --color-slate-800 { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --color-slate-900 { syntax: '<color>'; inherits: true; initial-value: #000; }
+@property --brand-50 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-100 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-200 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --brand-500 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --brand-600 { syntax: '<color>'; inherits: true; initial-value: #888; }
+@property --brand-700 { syntax: '<color>'; inherits: true; initial-value: #444; }
+@property --brand-800 { syntax: '<color>'; inherits: true; initial-value: #444; }
 
-/* The page canvas follows the side of whoever is logged in */
-body:has(.app-shell[data-side='day']) {
-  background-color: #fff5f0;
-}
-body:has(.app-shell[data-side='dusk']) {
-  background-color: #f7f5ff;
-}
-.app-shell {
-  background-color: var(--canvas);
-}
-
-/* ───────────── Surfaces ─────────────
-   glass         plain white card (the name stays so existing markup keeps working) — no blur.
-   glass-chrome  top bar and bottom tab bar: frosted.
-   glass-sheet   sheets / pop-ups: frosted, strongest fill.
-   Edges: ring-1 ring-slate-200 + shadow-glass. */
-@utility glass {
-  background-color: #ffffff;
-}
-@utility glass-chrome {
-  background-color: rgb(255 255 255 / 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-}
-@utility glass-sheet {
-  background-color: rgb(255 255 255 / 0.9);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-}
-/* Liquid glass (login photo card only). The card holds two glass layers that crossfade with the photo:
-   day = white-based glass (navy text), dusk = dimmed greyish glass (white text). No outline. */
-@utility liquid-glass {
-  position: relative;
-  isolation: isolate;
-  box-shadow: 0 24px 48px -20px rgb(30 27 75 / 0.45);
-}
-@utility glass-layer-day {
-  background-color: rgb(255 255 255 / 0.82);
-  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(1.5);
-  backdrop-filter: blur(24px) saturate(180%) brightness(1.5);
-  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0) 55%);
-}
-@utility glass-layer-dusk {
-  background-color: rgb(30 27 75 / 0.18);
-  -webkit-backdrop-filter: blur(18px) saturate(170%) brightness(0.62);
-  backdrop-filter: blur(18px) saturate(170%) brightness(0.62);
-  background-image: linear-gradient(160deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0) 50%);
-}
-
-/* No backdrop-filter support: solid fills */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-chrome,
-  .glass-sheet {
-    background-color: #ffffff;
-  }
-  .glass-layer-day {
-    background-color: #ffffff;
-  }
-  .glass-layer-dusk {
-    background-color: rgb(30 27 75 / 0.9);
-  }
-}
-
-/* The main action on a screen: the brand gradient with a shine sweep on hover (transform only) */
-@utility btn-gloss {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-color: var(--brand-700);
-  background-image: var(--brand-gradient);
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.35) 50%, transparent 65%);
-    transform: translateX(-110%);
-    pointer-events: none;
-  }
-  &:hover:not(:disabled)::after {
-    transform: translateX(110%);
-    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  &:disabled {
-    background-image: none;
-    background-color: var(--color-slate-300);
-  }
-}
-
-/* Gradient fill: ONLY active nav and avatars (white text, AA on every stop) */
-.bg-brand-fill {
-  background-color: var(--brand-700);
-  background-image: var(--brand-gradient);
+[data-side] {
+  transition:
+    --page 0.9s ease, --surface 0.9s ease, --card-bg 0.9s ease, --card-edge 0.9s ease, --card-shadow 0.9s ease,
+    --inset-bg 0.9s ease, --glass-bg 0.9s ease, --glass-edge 0.9s ease,
+    --color-slate-50 0.9s ease, --color-slate-100 0.9s ease, --color-slate-200 0.9s ease, --color-slate-300 0.9s ease,
+    --color-slate-400 0.9s ease, --color-slate-500 0.9s ease, --color-slate-600 0.9s ease, --color-slate-700 0.9s ease,
+    --color-slate-800 0.9s ease, --color-slate-900 0.9s ease,
+    --brand-50 0.9s ease, --brand-100 0.9s ease, --brand-200 0.9s ease, --brand-500 0.9s ease, --brand-600 0.9s ease,
+    --brand-700 0.9s ease, --brand-800 0.9s ease;
 }
 
 html,
@@ -205,36 +160,507 @@ body,
 #root {
   min-height: 100%;
 }
-html,
 body {
-  background-color: var(--color-canvas);
-}
-body {
-  @apply text-slate-900 antialiased;
-  font-feature-settings: 'cv11', 'ss01';
+  background: var(--page);
   color: var(--color-slate-900);
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-h1,
-h2,
-h3 {
-  letter-spacing: -0.02em;
+
+.font-display {
+  font-optical-sizing: auto;
+  font-weight: 650;
+  letter-spacing: -0.024em;
 }
+
 :focus-visible {
-  outline: 2px solid var(--brand-600);
+  outline: 2px solid var(--brand-500);
   outline-offset: 2px;
+}
+
+/* ---------- The sky behind every page: two light layers that crossfade ---------- */
+.app-wallpaper {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  color: var(--color-slate-900);
+}
+.app-wallpaper::before,
+.app-wallpaper::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.9s ease;
+}
+.app-wallpaper::before {
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgb(255 155 120 / 0.5) 0%, transparent 70%),
+    radial-gradient(60% 40% at 0% 8%, rgb(255 158 181 / 0.45) 0%, transparent 70%),
+    radial-gradient(70% 50% at 50% 110%, rgb(255 214 170 / 0.55) 0%, transparent 70%),
+    #fff3ec;
+  opacity: 1;
+}
+.app-wallpaper::after {
+  background:
+    radial-gradient(70% 45% at 100% 0%, rgb(124 85 240 / 0.45) 0%, transparent 70%),
+    radial-gradient(55% 40% at 0% 10%, rgb(255 139 203 / 0.18) 0%, transparent 70%),
+    radial-gradient(80% 55% at 50% 110%, rgb(64 40 140 / 0.65) 0%, transparent 70%),
+    linear-gradient(180deg, #1a1030 0%, #23163f 100%);
+  opacity: 0;
+}
+.app-wallpaper[data-side='dusk']::after {
+  opacity: 1;
+}
+
+@layer components {
+  /* Cards: day = white lifted on a warm coral shadow; dusk = frosted violet glass */
+  .surface {
+    background-color: var(--card-bg);
+    box-shadow:
+      inset 0 0 0 1px var(--card-edge),
+      0 1px 2px color-mix(in srgb, var(--card-shadow) 40%, transparent),
+      0 14px 32px -18px var(--card-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+  .surface-inset {
+    background-color: var(--inset-bg);
+  }
+  .tile {
+    background-color: var(--card-bg);
+  }
+  /* hero cards: the sky shows through */
+  .ink-card {
+    background-color: #2a1640;
+    color: #fff;
+  }
+  /* things that must stay light whatever the hour (the mock Stripe checkout) */
+  .force-light {
+    --color-slate-50: #f8fafc;
+    --color-slate-100: #f1f5f9;
+    --color-slate-200: #e2e8f0;
+    --color-slate-300: #cbd5e1;
+    --color-slate-400: #94a3b8;
+    --color-slate-500: #64748b;
+    --color-slate-600: #475569;
+    --color-slate-700: #334155;
+    --color-slate-800: #1e293b;
+    --color-slate-900: #0f172a;
+    --surface: #ffffff;
+    color: #0f172a;
+  }
+
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-slate-500);
+  }
+
+  /*
+   * Liquid glass for the floating layer (phone header, tab bar, sheets).
+   * Gradient after liquid-glass-js (dashersw, MIT): white to 0.7 grey at tintOpacity 0.2.
+   * src/brand/liquidGlass.ts adds the edge refraction on Chromium.
+   */
+  .glass-strong {
+    border: 1px solid var(--glass-edge);
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(179 179 179 / 0.2) 100%),
+      linear-gradient(var(--glass-bg), var(--glass-bg));
+    -webkit-backdrop-filter: blur(22px) saturate(170%);
+    backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 14px 36px -18px var(--card-shadow);
+  }
+  /* Liquid glass for controls sitting on the moving sky: clear, so the bent sky shows through. */
+  .glass-sky {
+    border: 1px solid rgb(255 255 255 / 0.45);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.26) 0%, rgb(179 179 179 / 0.12) 100%);
+    -webkit-backdrop-filter: blur(4px) saturate(160%);
+    backdrop-filter: blur(4px) saturate(160%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 8px 22px -12px rgb(20 6 40 / 0.5);
+    transition: background-color 0.2s ease, transform 0.15s ease;
+  }
+  .glass-sky:hover {
+    background-color: rgb(255 255 255 / 0.12);
+  }
+  .glass-sky-solid {
+    background-color: rgb(255 255 255 / 0.82);
+  }
+  .glass-sky-solid:hover {
+    background-color: rgb(255 255 255 / 0.92);
+  }
+  [data-side='dusk'] .glass-strong,
+  [data-side='dusk'].glass-strong {
+    background-image:
+      linear-gradient(180deg, rgb(255 255 255 / 0.08) 0%, rgb(179 179 179 / 0.04) 100%),
+      linear-gradient(var(--glass-bg), var(--glass-bg));
+  }
+}
+
+/* ---------- Motion ---------- */
+/* A page arrives once: its top-level blocks ease in, one after another. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.page-enter > * > * {
+  animation: rise-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.page-enter > * > *:nth-child(2) { animation-delay: 50ms; }
+.page-enter > * > *:nth-child(3) { animation-delay: 100ms; }
+.page-enter > * > *:nth-child(4) { animation-delay: 150ms; }
+.page-enter > * > *:nth-child(5) { animation-delay: 200ms; }
+.page-enter > * > *:nth-child(n + 6) { animation-delay: 250ms; }
+
+/* tap feedback for anything pressable */
+.press {
+  transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+.press:active {
+  transform: scale(0.98);
+}
+@media (hover: hover) {
+  a.surface:hover,
+  button.surface:hover {
+    transform: translateY(-2px);
+  }
+}
+a.surface,
+button.surface {
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  ::before,
-  ::after {
-    transition-duration: 0s !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
-  }
+/*
+ * Clear liquid glass on the moving sky (the login card and what's inside it).
+ * Unlayered on purpose, so it wins over the utilities on inputClass etc.
+ * Text inside turns white: the neutral scale is remapped to whites here.
+ */
+.on-sky {
+  --color-slate-300: rgb(255 255 255 / 0.45);
+  --color-slate-400: rgb(255 255 255 / 0.7);
+  --color-slate-500: rgb(255 255 255 / 0.82);
+  --color-slate-600: rgb(255 255 255 / 0.88);
+  --color-slate-700: #fff;
+  --color-slate-800: #fff;
+  --color-slate-900: #fff;
+  --surface: transparent;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(40 10 40 / 0.18);
 }
+.glass-pane {
+  background-color: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.5);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 60%);
+  -webkit-backdrop-filter: blur(1.5px) saturate(180%);
+  backdrop-filter: blur(1.5px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 18px rgb(255 255 255 / 0.12),
+    0 10px 26px -18px rgb(40 10 40 / 0.5);
+}
+input.glass-pane::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+input.glass-pane:focus {
+  background-color: rgb(255 255 255 / 0.14);
+}
+.on-sky.glass-strong {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(var(--glass-bg), var(--glass-bg));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 0 40px rgb(255 255 255 / 0.08), 0 24px 60px -30px rgb(40 10 40 / 0.55);
+}
+
+/* =====================================================================
+ * The app on the sky: one moving sky behind every page (AppShell), and
+ * everything on it is clear liquid glass with white text, like the login.
+ * Unlayered and more specific than [data-side], so it wins.
+ * ===================================================================== */
+/* dusk: white text on violet glass */
+.sky-theme[data-side='dusk'],
+body.sky-theme[data-side='dusk'] {
+  --color-slate-50: rgb(255 255 255 / 0.07);
+  --color-slate-100: rgb(255 255 255 / 0.12);
+  --color-slate-200: rgb(255 255 255 / 0.2);
+  --color-slate-300: rgb(255 255 255 / 0.4);
+  --color-slate-400: rgb(255 255 255 / 0.62);
+  --color-slate-500: rgb(255 255 255 / 0.8);
+  --color-slate-600: rgb(255 255 255 / 0.88);
+  --color-slate-700: rgb(255 255 255 / 0.95);
+  --color-slate-800: #fff;
+  --color-slate-900: #fff;
+
+  --brand-50: rgb(255 255 255 / 0.16);
+  --brand-100: rgb(255 255 255 / 0.22);
+  --brand-200: rgb(255 255 255 / 0.32);
+
+  --surface: rgb(255 255 255 / 0.1);
+  --inset-bg: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.45);
+  /* primary buttons: solid white on the sky */
+  --btn: #fff;
+  --btn-ink: #2a1640;
+
+  --color-emerald-50: rgb(52 211 153 / 0.2);
+  --color-emerald-100: rgb(52 211 153 / 0.26);
+  --color-emerald-600: #8ff0c8;
+  --color-emerald-700: #a6f5d4;
+  --color-emerald-800: #b8f7dd;
+  --color-amber-50: rgb(251 191 36 / 0.2);
+  --color-amber-100: rgb(251 191 36 / 0.26);
+  --color-amber-200: rgb(251 191 36 / 0.4);
+  --color-amber-300: rgb(251 191 36 / 0.5);
+  --color-amber-700: #ffe08f;
+  --color-amber-800: #ffe7a6;
+  --color-amber-900: #ffedbd;
+  --color-rose-50: rgb(251 113 133 / 0.22);
+  --color-rose-100: rgb(251 113 133 / 0.28);
+  --color-rose-200: rgb(251 113 133 / 0.4);
+  --color-rose-600: #ffb3c0;
+  --color-rose-700: #ffc2cc;
+  --color-rose-800: #ffd0d8;
+  --color-rose-900: #ffdde3;
+  --color-violet-50: rgb(196 181 253 / 0.22);
+  --color-violet-800: #ece6ff;
+
+  color: #fff;
+}
+/* day: white-based. Frosted white glass and plum ink over a veiled, slow sky. */
+.sky-theme[data-side='day'],
+body.sky-theme[data-side='day'] {
+  --surface: rgb(255 255 255 / 0.9);
+  --inset-bg: rgb(246 245 245 / 0.9);
+  --card-bg: rgb(255 255 255 / 0.66);
+  --card-edge: rgb(255 255 255 / 0.9);
+  --card-shadow: rgb(150 60 70 / 0.16);
+  --glass-bg: rgb(250 248 248 / 0.8);
+  --glass-edge: rgb(255 255 255 / 0.9);
+}
+.sky-theme[data-side='day'] .glass-sky:not(.glass-hero .glass-sky, .side-dark .glass-sky) {
+  background-color: rgb(255 255 255 / 0.7);
+  border-color: rgb(255 255 255 / 0.95);
+  box-shadow: inset 0 0 0 1px rgb(20 20 30 / 0.06), 0 4px 12px -8px rgb(20 20 30 / 0.18);
+}
+.sky-theme[data-side='dusk'],
+body.sky-theme[data-side='dusk'] {
+  --brand-500: #ddd0ff;
+  --brand-600: #6a3fd0;
+  --brand-700: #efe8ff;
+  --brand-800: #fff;
+  --card-bg: rgb(14 6 36 / 0.42);
+  --card-edge: rgb(255 255 255 / 0.12);
+  --card-shadow: rgb(6 0 24 / 0.55);
+  --glass-bg: rgb(16 8 40 / 0.66);
+}
+
+/* glass cards: a clear pane with a bright rim, and a soft light that follows the pointer */
+.sky-theme .surface,
+.sky-theme .tile {
+  background-image: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / 0.06), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.04) 0%, rgb(255 255 255 / 0) 40%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px var(--card-edge),
+    0 14px 34px -24px var(--card-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+}
+.sky-theme .surface-inset {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.sky-theme .glass-strong,
+body.sky-theme .glass-strong {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 45%),
+    linear-gradient(var(--glass-bg), var(--glass-bg));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 20px 50px -26px var(--card-shadow);
+}
+.sky-theme input::placeholder,
+.sky-theme textarea::placeholder {
+  color: rgb(255 255 255 / 0.55);
+}
+.sky-theme select option {
+  color: #2a1640;
+}
+/* the hero card: a thicker, brighter lens */
+.glass-hero {
+  background-image: radial-gradient(320px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / 0.08), transparent 70%),
+    linear-gradient(135deg, rgb(255 255 255 / 0.12) 0%, rgb(255 255 255 / 0.03) 55%, rgb(255 255 255 / 0.07) 100%);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 20px 44px -28px var(--card-shadow);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+/* the sliding lens behind the selected tab / nav item */
+.nav-lens {
+  transition:
+    transform 0.6s cubic-bezier(0.34, 1.45, 0.6, 1),
+    width 0.6s cubic-bezier(0.34, 1.45, 0.6, 1),
+    height 0.6s cubic-bezier(0.34, 1.45, 0.6, 1),
+    opacity 0.3s ease;
+}
+
+/* The rest of the name after the logo "D": a tight line box, nudged down so the letters' baseline
+   lands on the logo's bottom edge (the drop below the baseline is the font's descent). */
+.wordmark-rest {
+  line-height: 1;
+  transform: translateY(0.09em);
+}
+
+/*
+ * Accent follows the account, not light / dark: desks (companies) are warm coral from the day
+ * palette, classes (tuition) are cool violet from the night palette. data-accent sits next to
+ * data-side; these override the side's own brand colours.
+ */
+.sky-theme[data-side='day'][data-accent='cool'],
+body.sky-theme[data-side='day'][data-accent='cool'] {
+  --brand-50: #f6f3fd;
+  --brand-100: #ece6fb;
+  --brand-200: #d6c6f7;
+  --brand-500: #8b5cf6;
+  --brand-600: #6a3fd0;
+  --brand-700: #5a32b5;
+  --brand-800: #47288f;
+}
+.sky-theme[data-side='dusk'][data-accent='warm'],
+body.sky-theme[data-side='dusk'][data-accent='warm'] {
+  --brand-500: #ffcbb8;
+  --brand-600: #e0524f;
+  --brand-700: #ffc2ae;
+  --brand-800: #fff;
+}
+
+/* Day, after login: clean white cards with a hairline edge and a short, neutral shadow. */
+.sky-theme[data-side='day'],
+body.sky-theme[data-side='day'] {
+  --surface: rgb(253 252 252 / 0.9);
+  --card-bg: rgb(252 251 251 / 0.86);
+  --card-edge: rgb(20 20 30 / 0.07);
+  --card-shadow: rgb(20 20 30 / 0.08);
+  --inset-bg: rgb(246 245 245 / 0.9);
+}
+.sky-theme[data-side='day'] .surface,
+.sky-theme[data-side='day'] .tile {
+  box-shadow:
+    inset 0 0 0 1px var(--card-edge),
+    0 1px 2px rgb(20 20 30 / 0.04),
+    0 8px 24px -18px var(--card-shadow);
+}
+
+/* The laptop sidebar by day: clear liquid glass over the faint sky (not a white panel). */
+.sky-theme[data-side='day'] .glass-side:not(.side-dark) {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.12) 30%, rgb(255 255 255 / 0.06) 70%, rgb(255 255 255 / 0.22) 100%),
+    linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.34));
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 1px 0 0 rgb(255 255 255 / 0.5),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35),
+    inset 0 0 24px rgb(255 255 255 / 0.25),
+    0 18px 40px -24px rgb(40 20 40 / 0.35);
+}
+
+/* Small panes of liquid glass inside the sidebar: menu options, account, profile, log out. */
+.sky-theme .glass-item {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  transition: background-color 0.2s, box-shadow 0.2s, color 0.2s;
+}
+.sky-theme .glass-item:hover {
+  background-color: rgb(255 255 255 / 0.08);
+}
+.sky-theme[data-side='day'] .glass-item:not(.side-dark *) {
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.16));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 4px 10px -8px rgb(40 20 40 / 0.25);
+}
+.sky-theme[data-side='day'] .glass-item:not(.side-dark *):hover {
+  background-color: rgb(255 255 255 / 0.28);
+}
+/* the account switcher in the sidebar: glass too, not the white button used elsewhere */
+.sky-theme[data-side='day'] aside.glass-side:not(.side-dark) .glass-sky.glass-sky {
+  background-color: transparent;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.2));
+  border-color: rgb(255 255 255 / 0.75);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgb(40 20 40 / 0.3);
+}
+
+/*
+ * Light mode, after login: every component is liquid glass (user, 2026-12-26), not a white panel.
+ * Translucent white over the soft grey veil, frosted, with a bright rim, a highlight across the top
+ * and a soft inner glow; the pointer light from .sky-theme .surface still plays across it.
+ */
+.sky-theme[data-side='day'],
+body.sky-theme[data-side='day'] {
+  --surface: rgb(255 255 255 / 0.5);
+  --card-bg: rgb(255 255 255 / 0.46);
+  --inset-bg: rgb(255 255 255 / 0.38);
+  --card-edge: rgb(255 255 255 / 0.78);
+}
+.sky-theme[data-side='day'] .surface,
+.sky-theme[data-side='day'] .tile,
+body.sky-theme[data-side='day'] .surface,
+body.sky-theme[data-side='day'] .tile {
+  background-image:
+    radial-gradient(260px circle at var(--mx, -999px) var(--my, -999px), rgb(255 255 255 / 0.35), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.12) 28%, rgb(255 255 255 / 0.04) 70%, rgb(255 255 255 / 0.18) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--card-edge),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 18px rgb(255 255 255 / 0.22),
+    0 1px 2px rgb(30 20 30 / 0.04),
+    0 12px 30px -20px rgb(30 20 30 / 0.28);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+.sky-theme[data-side='day'] .surface-inset {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+/* inputs and selects sit in the same glass */
+.sky-theme[data-side='day'] :is(input, select, textarea):not([type='checkbox'], [type='radio'], [type='range']) {
+  border-color: rgb(255 255 255 / 0.8);
+  box-shadow: inset 0 1px 2px rgb(30 20 30 / 0.06), 0 1px 0 rgb(255 255 255 / 0.9);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+/* Sidebar: a dark graphite panel in both modes (user, 2026-12-26: "darker", "not enough contrast"),
+   white text via data-side="dusk" on the aside, and a faint wash of the account colour from the top. */
+/* Graphite: the wallet card (swapped with the sidebar, user 2026-12-26). Dark in both modes, a faint account-colour wash. */
+.graphite.graphite {
+  background: radial-gradient(120% 140% at 0% 0%, rgb(var(--wash) / .28), rgb(var(--wash) / .06) 45%, transparent 70%), linear-gradient(160deg, #26242b, #18171c);
+}
+[data-accent='warm'] .graphite { --wash: 214 112 88; }
+[data-accent='cool'] .graphite { --wash: 136 106 236; }
+
+/* No visible scrollbars (user: "ugly"); pages still scroll. */
+html, body, * { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* the current sidebar item reads in plain white on the coloured sky */
+.side-dark nav a.text-brand-700 { color: #fff; }

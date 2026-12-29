@@ -18,9 +18,9 @@ async function settle() {
   await waitFor(() => {
     expect(screen.queryByText('Loading…')).toBeNull()
     expect(screen.queryByLabelText('Loading')).toBeNull()
+    expect(document.querySelector('main h1')).not.toBeNull()
   }, WAIT)
   expect(screen.queryByRole('alert')).toBeNull()
-  expect(document.querySelector('main h1')).not.toBeNull()
 }
 
 /** Click through every link in the laptop sidebar for the current role/place. */
@@ -77,7 +77,7 @@ describe('every page of every dashboard renders', () => {
         expect(visited.length).toBeGreaterThan(1)
       }
       fireEvent.click(screen.getAllByRole('button', { name: /log out/i })[0])
-      await screen.findByText('Try a demo account', undefined, WAIT)
+      await screen.findByText('Demo accounts', undefined, WAIT)
     })
   }
 })

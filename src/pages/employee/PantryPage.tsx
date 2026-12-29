@@ -8,16 +8,6 @@ import { Badge, Button, ErrorBanner, LoadingBlock, PageHeader, QtyStepper, Sheet
 import type { Cents, PantryItem } from '../../types'
 import { useBase } from './useBase'
 
-const EMOJI: [RegExp, string][] = [
-  [/kopi/i, '☕'],
-  [/teh/i, '🍵'],
-  [/sandwich/i, '🥪'],
-  [/toast/i, '🍞'],
-  [/chips/i, '🥔'],
-  [/biscuit/i, '🍪'],
-]
-const emojiFor = (name: string) => EMOJI.find(([re]) => re.test(name))?.[1] ?? '🛒'
-
 export default function PantryPage() {
   const base = useBase()
   const items = usePantryItems()
@@ -53,33 +43,26 @@ export default function PantryPage() {
       {items.isPending ? (
         <LoadingBlock />
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="divide-y divide-slate-100 rounded-xl surface px-4">
           {items.data?.map((item) => {
             const qty = cart[item.id] ?? 0
             const soldOut = item.stockQty === 0
             return (
-              <li key={item.id} className={cx('flex flex-col rounded-2xl glass p-3 shadow-glass ring-1 ring-slate-200', qty > 0 && 'ring-2 ring-brand-500')}>
-                <div className={cx('grid aspect-[4/3] place-items-center rounded-xl bg-slate-50 text-5xl', soldOut && 'opacity-40 grayscale')}>{emojiFor(item.name)}</div>
-                <div className="mt-2 flex-1">
-                  <p className="leading-tight font-bold">{item.name}</p>
-                  <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <Money cents={item.priceCents} className="font-semibold text-slate-700" />
-                    {soldOut ? (
-                      <Badge tone="rose">Sold out</Badge>
-                    ) : item.stockQty <= 5 ? (
-                      <span className="text-xs font-semibold text-amber-700">{item.stockQty} left</span>
-                    ) : null}
-                  </div>
+              <li key={item.id} className={cx('flex min-h-[4.25rem] items-center gap-3 py-3', soldOut && 'text-slate-400')}>
+                <div className="min-w-0 flex-1">
+                  <p className={cx('font-medium', qty > 0 && 'text-brand-700')}>{item.name}</p>
+                  <p className="text-xs text-slate-500">
+                    {soldOut ? <Badge tone="rose">Sold out</Badge> : item.stockQty <= 5 ? <span className="font-medium text-amber-800">Only {item.stockQty} left</span> : null}
+                  </p>
                 </div>
-                <div className="mt-3">
+                <Money cents={item.priceCents} className="font-display text-xl tabular-nums" />
+                <div className="flex w-[8.5rem] justify-end">
                   {qty === 0 ? (
-                    <Button size="md" variant="secondary" className="w-full" disabled={soldOut} onClick={() => setQty(item, 1)} icon="plus">
+                    <Button size="md" variant="secondary" disabled={soldOut} onClick={() => setQty(item, 1)} icon="plus">
                       Add
                     </Button>
                   ) : (
-                    <div className="flex justify-center">
-                      <QtyStepper label={item.name} value={qty} onChange={(n) => setQty(item, n)} max={item.stockQty} />
-                    </div>
+                    <QtyStepper label={item.name} value={qty} onChange={(n) => setQty(item, n)} max={item.stockQty} />
                   )}
                 </div>
               </li>
@@ -90,11 +73,11 @@ export default function PantryPage() {
 
       {count > 0 && <div className="h-20" aria-hidden="true" />}
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 px-4 pb-3 lg:bottom-0 lg:left-72">
+        <div className="fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 px-4 pb-1 lg:bottom-0 lg:left-72 lg:pb-4">
           <div className="mx-auto max-w-3xl">
             <button
               onClick={() => setReviewOpen(true)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-xl btn-gloss px-4 text-white shadow-accent transition active:inset-shadow-pressed"
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-brand-600 px-4 text-white shadow-[0_10px_30px_-12px_rgba(29,28,26,.6)] transition hover:bg-slate-800 active:translate-y-px"
             >
               <span className="grid size-8 place-items-center rounded-full bg-white/20 text-sm font-bold">{count}</span>
               <span className="flex-1 text-left font-semibold">View cart</span>
@@ -106,10 +89,9 @@ export default function PantryPage() {
       )}
 
       <Sheet open={reviewOpen} onClose={() => setReviewOpen(false)} title="Your order">
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-slate-200">
           {lines.map(({ item, qty }) => (
             <li key={item.id} className="flex items-center gap-3 py-3">
-              <span className="text-2xl">{emojiFor(item.name)}</span>
               <span className="flex-1">
                 <span className="block font-semibold">{item.name}</span>
                 <Money cents={item.priceCents} className="text-sm text-slate-500" />
@@ -121,18 +103,23 @@ export default function PantryPage() {
         <div className="mt-3">
           <PayFromPicker pay={payWith} />
         </div>
-        <div className="mt-3 space-y-1 rounded-xl bg-slate-50 p-3 text-sm">
-          <div className="flex justify-between text-base font-bold">
-            <span>Total</span>
-            <Money cents={total} />
-          </div>
+        {/* worked out like a receipt: balance, minus the total, what's left */}
+        <div className="mt-3 space-y-1.5 rounded-xl surface-inset p-3 text-sm">
           <div className="flex justify-between text-slate-500">
             <span>{payWith.payFrom === 'company' ? 'Company wallet balance' : 'Wallet balance'}</span>
             <Money cents={balance} />
           </div>
+          <div className="flex justify-between text-base font-bold">
+            <span>Total</span>
+            {/* the minus sits on the amount: it's taken off the balance above */}
+            <span className="tabular-nums">
+              <span aria-label="minus">−</span>
+              <Money cents={total} />
+            </span>
+          </div>
           {!short && (
-            <div className="flex justify-between text-slate-500">
-              <span>After paying</span>
+            <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold text-slate-800">
+              <span>Remaining</span>
               <Money cents={balance - total} />
             </div>
           )}
@@ -148,7 +135,7 @@ export default function PantryPage() {
         <div className="mt-3">
           <ErrorBanner error={order.error} />
         </div>
-        <Button variant="cta" className="mt-3 w-full" disabled={short || count === 0} loading={order.isPending} onClick={pay} icon="wallet">
+        <Button className="mt-3 w-full" disabled={short || count === 0} loading={order.isPending} onClick={pay} icon="wallet">
           Pay <Money cents={total} /> from {payWith.payFrom === 'company' ? 'company wallet' : 'wallet'}
         </Button>
       </Sheet>

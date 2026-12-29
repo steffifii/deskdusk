@@ -1,8 +1,7 @@
 # DeskDusk — project memory
 
 Tagline: **"Desks by day. Classes by dusk."** One shared space in Singapore.
-User-facing name is **"DeskDusk"** (was "Workspace App" from 2026-12-13, renamed back 2026-12-17). Internal ids keep "deskdusk"
-(package name, Android app id sg.deskdusk.app, localStorage keys, schema file). Never show "Workspace App" to users.
+The app is called **DeskDusk** (a brief rename to "Workspace App" was reverted by the user on 2026-12-26 — don't rename it).
 
 Full brief: `DeskDusk Build Brief.pdf`. Data model source of truth: `deskdusk_schema.sql`.
 
@@ -55,26 +54,53 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
 - Top-ups: mock Stripe Checkout clearly labelled TEST MODE; S$10 / S$20 / S$50 / custom; choose whose wallet
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
-## Design
-Restrained, real-product look (Linear / Stripe / Apple) with a **day and dusk sky** palette (2026-12-17). Inter font,
-tight heading letter-spacing, generous white space. No blobs, wave edges or illustrations. Colour tokens: src/index.css.
-- Three sides via `data-side` on `.app-shell` (`sideFor()` in AppShell): `day` = company (employee, manager),
-  `dusk` = tuition (teacher, student, centre admin), `admin` = platform admin. `brand-*`, `--brand-gradient` and the canvas follow it.
-- Day: peach #FF9A62 → coral #FF6B6B → pink #F25C9A, main colour coral, canvas #FFF5F0. Soft and warm, never deep red.
-  White text FAILS on coral (2.8:1), so white-text fills use darkened hues #B9541A → #C23D4B → #C92E76; solid day colour #C23D4B.
-- Dusk: magenta #C026D3 → violet #7C3AED → indigo #4338CA, main colour violet, canvas #F7F5FF.
-- Admin: neutral canvas #FAF9FF; company items in day colours (`bg-day`, `bg-day-soft`), tuition items in dusk (`bg-dusk`).
-- Gradients ONLY on: the main button (`Button variant="cta"` / `btn-gloss`, one per screen), active nav pill, avatars
-  (`bg-brand-fill`) and the logo (sunset → dusk). Everything else is solid colour and white (wallet cards = `bg-brand-50` tint).
-- Login only: "Desks by day." in the day gradient, "Classes by dusk." in the dusk gradient; avatars/glow per person's side.
-- Headings #1E1B4B (`slate-900` is remapped to it), body #475569. Errors #B91C1C (`text-error`) + `alert` icon; danger buttons outlined.
-- Glass only on the top bar, bottom tab bar (`glass-chrome`) and sheets (`glass-sheet`). Cards: plain white, `ring-1 ring-slate-200`.
-- Every text/background pair must meet WCAG AA (check numerically when changing colours).
-- Motion (`motion` library, helpers in components/motion.tsx): page fade/slide, staggered login entrance, spring sheets,
-  count-up money (`<Money countUp>`), gliding nav pill. Transform + opacity only. `MotionRoot` makes everything instant
-  for prefers-reduced-motion; index.css kills CSS transitions too.
-- `Sheet` renders in a portal (a blurred ancestor would trap its fixed overlay) and copies data-side.
-- Login photos: public/hero-day-1400.jpg and hero-dusk-1400.jpg are resized copies of hero.jpg / hero-dusk.jpg.
+## Design (golden hour to violet hour, chosen by the user 2026-12-26)
+One room whose light changes. Day (companies) = warm peach, coral, soft pink. Dusk (tuition) = deep purple/violet.
+`data-side="day|dusk"` (from sideFor() in AppShell) picks the side; colours are registered @property values in
+src/index.css, so a change crossfades. Rejected looks: glassy "AI slop" (round 1), concrete/blue, opaque white cards.
+Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word accented in italic or colour, "→" on buttons.
+- The whole app sits on the sky: AppShell (and the login and choose pages) render one fixed `<MovingGradient side>`
+  (src/brand/: @shadergradient/react + our own react-three-fiber sun/moon, drawn with a custom shader because Three's
+  sprite shader was noisy on iPhone). Keep three at 0.182. Reduced motion stills it.
+- In the app the sky is `calm` (slower, softer, no sun/moon). The hero card has its own sky: by day the account's sky (no sun,
+  so no glare); in dark mode the night sky with the moon on the right (`moonRight`, bigger, clear of the balance). Day (user, 2026-12-26: "brown is ugly, keep it white based")
+  = a white veil over it, frosted white glass cards, plum ink; the day hero card carries the colour with its own vivid
+  sky. Dusk = a dark veil, violet glass, white text. Never a dark wash by day.
+- After login (user, 2026-12-26: "more professional"): near-white wash, white cards with a hairline edge and a short
+  neutral shadow by day, smaller page titles, rounded-xl buttons on the hero, quiet outlined step numbers.
+  Light mode is white based (user, 2026-12-26): neutral slate greys, a near-opaque white veil, white glass; the accent
+  only on actions, links, icons, active nav and the hero card. Don't bring back peach-tinted greys or fills. Not pure white either ("glaring") or pink:
+  a neutral moving gradient, not a flat grey (user: "too solid"; "let the gradient be a neutral colour"): the `pearl` shadergradient sky (silver #a9b1bd, white, greige #cbbfb3; faster drift) under a thin veil (#f7f6f6/.3). EVERY component after login is liquid glass
+  (user, 2026-12-26), light mode too: translucent white, blur, bright rim, top highlight (`.surface`/`.tile`, inputs,
+  `.glass-item` for the sidebar's options, account, profile and log out; `.glass-side` for the sidebar itself). The laptop sidebar is a dark graphite panel in BOTH modes (user, 2026-12-26: "darker", "not enough
+  contrast"): the aside has `sky-theme side-dark` + `data-side="dusk"` so its contents use the white-text styles (day rules exclude
+  `.side-dark`). Then (user, 2026-12-26: "swap the bg for the wallet and the sidebar"): the sidebar carries the account's vivid
+  sky (`<AccountSky />` in shared.tsx: the old hero sky + scrims; `tall` puts the sun by day / moon by dark, centred in the open space
+  between the menu and the profile, crossfading in place: the user wants the sun/moon there), and the wallet `<HeroCard>` is a dark MOVING gradient (user, 2026-12-27):
+  `<MovingGradient colors={GRAPHITE[accent]} bare>` (graphite + the account colour drifting through; `.graphite` is the still fallback). Rejected for the sidebar: pale shader sky ("too glaring"),
+  drifting blobs ("not professional"), light greys ("not enough contrast").
+- `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
+  a light that follows the mouse via --mx/--my); at dusk it also remaps slate-*/brand-*/status colours for white text.
+  Primary buttons at dusk are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
+  Don't add bg-white/bg-slate-900 surfaces; use the classes. Elements with their own data-side inside the shell also
+  need `sky-theme` (see ContextList).
+- Liquid glass (useLiquidGlass, after liquid-glass-js, refraction on Chromium only): floating sidebar, phone header and
+  tab bar, sheets, `<HeroCard>` (`.glass-hero`), login card and panes (`.on-sky`, `.glass-pane`), `.glass-sky` buttons,
+  and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
+- Icons: Phosphor duotone (user, 2026-12-26), shapes copied into components/icons.tsx (MIT, credited there and in the
+  README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
+- Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
+- Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
+- Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
+  nudged down 3px; screen readers get "DeskDusk"). Light/dark switch top right (`ModeToggle`, src/components/theme.tsx):
+  defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
+  The accent never follows the mode (user, 2026-12-26): `data-accent` warm (desks: coral, day palette) or cool
+  (classes: violet, night palette) from the account, via `accentFor()` / `useAccent()`; logo tint follows it too.
+- Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: smooth top-to-bottom metal, a slightly deeper
+  engraved edge along the D, a quick eased glint every 3 s (user wanted a "fast metallic gloss"), the mask's own anti-aliased edge; no swirls, grain or horizon bands: the
+  user found those "glittery" and "not clean") with a plain glass rim (no refraction, it warped the D): coral by day, violet by
+  dusk, with a swashed script "D" traced from Parisienne (OFL) in src/brand/mark.ts (GLYPH_PATH + GLYPH_STROKE).
+  Favicon/app icons: the tile split half coral, half violet (public/favicon.svg, public/logo.svg -> `npm run icons`).
 
 ## Build stages (user reviews after each stage — don't build ahead)
 1. ✅ Project setup, types, mock API + seed data, login, role/company/centre switcher, Employee dashboard.

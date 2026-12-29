@@ -6,6 +6,7 @@ import { TransactionRow } from '../../components/TransactionRow'
 import { EmptyState, LoadingBlock, PageHeader } from '../../components/ui'
 import { useActiveContext } from '../../session/SessionContext'
 import { useBase } from '../employee/useBase'
+import { HeroCard } from '../../components/shared'
 
 export default function CompanyWalletPage() {
   const ctx = useActiveContext()
@@ -18,25 +19,25 @@ export default function CompanyWalletPage() {
         <LoadingBlock />
       ) : wallet.data ? (
         <>
-          <div className="rounded-2xl bg-brand-50 p-5 text-navy ring-1 ring-brand-200 sm:p-6">
-            <p className="flex items-center gap-2 text-sm text-brand-700">
+          <HeroCard>
+            <p className="flex items-center gap-2 text-sm text-white/80">
               <Icon name="building" className="size-4" /> {wallet.data.orgName}
             </p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight">
-              <Money countUp cents={wallet.data.balanceCents} />
+            <p className="mt-2 font-display text-[3.25rem] leading-none tabular-nums">
+              <Money cents={wallet.data.balanceCents} />
             </p>
             <Link
               to={`${base}/topup?wallet=${wallet.data.walletId}`}
-              className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-700 px-5 font-semibold text-white hover:bg-brand-800"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 glass-sky glass-sky-solid rounded-full px-5 font-semibold text-[#2a1640]"
             >
               <Icon name="plus" /> Top up company wallet
             </Link>
-          </div>
-          <h2 className="mt-8 mb-2 text-lg font-bold">Transactions</h2>
+          </HeroCard>
+          <h2 className="mt-8 mb-3 font-display text-[1.15rem]">Transactions</h2>
           {wallet.data.transactions.length === 0 ? (
             <EmptyState icon="wallet" title="No transactions yet" />
           ) : (
-            <ul className="divide-y divide-slate-100 rounded-2xl glass px-4 shadow-glass ring-1 ring-slate-200">
+            <ul className="divide-y divide-slate-200 rounded-xl surface px-4 ">
               {wallet.data.transactions.map((t) => (
                 <TransactionRow key={t.id} t={t} showBalance />
               ))}

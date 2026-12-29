@@ -33,7 +33,7 @@ function AttendanceForm({ session, onDone }: { session: SessionView; onDone: () 
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl bg-slate-50 p-3 text-sm">
+      <div className="rounded-xl surface-inset p-3 text-sm">
         <p className="font-bold">{session.className}</p>
         <p className="text-slate-600">
           {friendlyDate(session.booking.period.start)} · {formatRange(session.booking.period)} · {session.booking.room.name}
@@ -50,7 +50,7 @@ function AttendanceForm({ session, onDone }: { session: SessionView; onDone: () 
                 aria-pressed={here}
                 className={cx(
                   'flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left ring-1 transition',
-                  here ? 'bg-emerald-50 ring-emerald-300' : 'bg-white/80 ring-slate-200',
+                  here ? 'bg-emerald-50 ring-emerald-300' : 'tile ring-slate-200',
                 )}
               >
                 <span className={cx('grid size-8 place-items-center rounded-full', here ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500')}>

@@ -19,7 +19,7 @@ export default function AdminHomePage() {
           <StatTile icon="box" label="Pantry items low on stock" value={o.data.lowStockItems} to="/admin/pantry" tone={o.data.lowStockItems ? 'amber' : 'brand'} />
         </div>
       )}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         <QuickAction to="/admin/rooms" icon="grid" title="Rooms & rates" text="Seats, day & night prices" />
         <QuickAction to="/admin/pantry" icon="box" title="Pantry" text="Items, prices, stock" />
         <QuickAction to="/admin/revenue" icon="chart" title="Revenue share" text="% per centre, teacher, class" />

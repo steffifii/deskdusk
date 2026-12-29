@@ -25,18 +25,18 @@ export default function ManagerHomePage() {
       <Greeting />
       <WalletCard />
 
-      <Link to={`${base}/company`} className="flex items-center gap-4 rounded-2xl glass p-4 shadow-glass ring-1 ring-slate-200 transition hover:ring-brand-200">
-        <span className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600">
+      <Link to={`${base}/company`} className="flex items-center gap-4 rounded-xl surface p-4 transition hover:ring-brand-200">
+        <span className="grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-700">
           <Icon name="building" className="size-6" />
         </span>
         <span className="flex-1">
           <span className="block text-sm text-slate-500">{ctx.orgName} company wallet</span>
-          <span className="block text-xl font-extrabold">{company.data ? <Money countUp cents={company.data.balanceCents} /> : '…'}</span>
+          <span className="block text-xl font-bold">{company.data ? <Money cents={company.data.balanceCents} /> : '…'}</span>
         </span>
         <Icon name="chevronRight" className="text-slate-400" />
       </Link>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid gap-2 sm:grid-cols-3">
         <QuickAction to={`${base}/book`} icon="calendarPlus" title="Book" text="Rooms or seats" />
         <QuickAction to={`${base}/team`} icon="users" title="Team" text="Spending & top-ups" />
         <QuickAction to={`${base}/pantry`} icon="coffee" title="Pantry" text="Drinks & snacks" />
@@ -51,7 +51,7 @@ export default function ManagerHomePage() {
             <LoadingBlock />
           ) : spending.data ? (
             <>
-              <p className="text-3xl font-extrabold tracking-tight">
+              <p className="text-3xl font-bold tracking-tight">
                 <Money cents={spending.data.totalCents} />
               </p>
               <div className="mt-2 flex flex-wrap gap-x-4 text-sm text-slate-500">
