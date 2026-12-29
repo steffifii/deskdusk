@@ -49,7 +49,8 @@ Cloud Run + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it b
 ## Roles & login
 Roles table: employee `/employee/home`, manager `/manager/home`, teacher `/teacher/home`,
 student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` -> `/admin/home`.
-- Login screen with one demo account per role.
+- Login screen with a one-tap button for all 9 demo people (user, 2026-12-30: Siti and Ben too). The list is also in the
+  backend's DemoController; the seed is ported in DemoSeed.java. Change both sides together; DemoTest compares them.
 - One `org_memberships` row = user + role + org. A user may have several (Mei = manager at Acme AND Beta Co).
   Show a switcher and remember the last one used (`users.lastActiveMembershipId`).
 - **Teachers can teach at several tuition centres** (Raj teaches at Bright Tuition AND Star Academy).

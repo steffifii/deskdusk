@@ -13,3 +13,9 @@ spring:
 
 server:
   port: ${PORT:8080}
+
+deskdusk:
+  # signs login tokens and password links; changing it logs everyone out
+  jwt-secret: ${JWT_SECRET:}
+  # address of the web app, used in password links
+  web-url: ${WEB_URL:http://localhost:5173}

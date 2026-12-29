@@ -14,8 +14,8 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | Stage | What | Status |
 |---|---|---|
 | 0 | Commit design work, branch, project notes | Done |
-| 1 | Backend skeleton and database | Done, waiting for review |
-| 2 | Login, roles, accounts, demo data | |
+| 1 | Backend skeleton and database | Done |
+| 2 | Login, roles, accounts, demo data | Done, waiting for review |
 | 3 | Wallets, rooms, bookings, pantry, cancellations | |
 | 4 | Stripe top-ups | |
 | 5 | Tuition, manager and admin features | |
@@ -34,6 +34,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 8. The platform admin creates password links and passes them on by hand. No email service for now.
 9. All 14 findings of the schema review are included (below).
 10. Income dated in a settled month is refused (below).
+11. All 9 demo people have a one-tap button and the password `demo1234` (2026-12-30).
 
 ## Rules from the schema review (2026-12-30)
 
@@ -85,7 +86,13 @@ saved but never charged. The server refuses it with status 409, code `month_sett
 - Money is whole cents in a `long`. Percentages are basis points. Times go out as `+08:00`.
 - Login token: signed JWT in the `Authorization` header, valid 8 hours. Roles are read from the database on
   every request. The token also carries a fingerprint of the password hash, so changing or resetting a
-  password ends every existing login at once, without a new table.
+  password ends every existing login at once. No `token_version` or `password_changed_at` column is needed: BCrypt
+  salts every hash, so even resetting to the same password changes the fingerprint. (Asked 2026-12-30; tested in
+  `AccountsTest`.)
+- Logging out means the app forgets its token. The server keeps no list of logins, so a copied token works until it
+  expires (8 hours) or the password changes.
+- After 5 wrong passwords in a row, an account has to wait: 30 seconds, doubling up to 15 minutes. Kept in memory,
+  so it is per running server.
 - Errors: `{ "message", "code", "status" }`, with the mock's codes and messages.
 - Lock order is always room, then wallet.
 
@@ -125,7 +132,7 @@ Removing someone sets their membership inactive; their history stays.
 - Forgotten password: the person asks the platform admin, who creates a reset link. There is no email service
   yet; self-service "Forgot password?" can be added later with one.
 - Logged-in users can change their password by giving the current one.
-- Resetting or changing a password logs that person out everywhere.
+- Resetting a password logs that person out everywhere. Changing it does too, except on the device they change it on.
 
 ### Gap found in the current app
 

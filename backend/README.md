@@ -9,13 +9,23 @@ Maven downloads itself the first time.
 
     ./mvnw test
 
-They use a real, temporary PostgreSQL. Docker isn't needed. Expect 2 to 3 minutes on Windows.
+They use a real, temporary PostgreSQL. Docker isn't needed. Expect 3 to 5 minutes on Windows.
 
 ## Try the server without Docker
 
+This starts it with a temporary database and the demo data:
+
     ./mvnw spring-boot:test-run
 
-Wait for "Started DeskDuskApplication" (1 to 2 minutes), then open http://localhost:8080/api/health. The database is temporary: its data is gone when you press Ctrl+C.
+Wait for "Started DeskDuskApplication" (1 to 2 minutes), then open http://localhost:8080/api/health.
+The database is temporary: its data is gone when you press Ctrl+C.
+
+Log in from a second PowerShell window (any demo email works, the password is `demo1234`):
+
+    $body = @{ email = 'siti@acme.test'; password = 'demo1234' } | ConvertTo-Json
+    $login = Invoke-RestMethod http://localhost:8080/api/auth/login -Method Post -ContentType 'application/json' -Body $body
+    $login.me.user
+    Invoke-RestMethod http://localhost:8080/api/me -Headers @{ Authorization = "Bearer $($login.token)" }
 
 ## Run it with a database that keeps its data
 
@@ -24,7 +34,7 @@ Pick **one** of these for the database.
 ### With Docker
 
 1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/).
-2. Copy `.env.example` to `.env` and choose a database password.
+2. Copy `.env.example` to `.env`, choose a database password and fill in `JWT_SECRET` (the file says how).
 3. `docker compose up -d`
 4. `./mvnw spring-boot:run`
 
@@ -42,7 +52,7 @@ If you change the password in `.env` later, the existing database keeps its old 
        CREATE ROLE deskdusk LOGIN PASSWORD 'choose-a-local-password';
        CREATE DATABASE deskdusk OWNER deskdusk;
 
-2. Copy `.env.example` to `.env`, enter the same password, and change the port in `DATABASE_URL` if yours
+2. Copy `.env.example` to `.env`, enter the same password, fill in `JWT_SECRET`, and change the port in `DATABASE_URL` if yours
    isn't 5432.
 3. `./mvnw spring-boot:run`
 
@@ -50,6 +60,22 @@ Either way, Flyway creates or updates the tables when the server starts.
 
 If the server stops with `'url' must start with "jdbc"`, it can't find your settings: check that `backend/.env`
 exists and that you started the server from the `backend` folder.
+
+### Demo data
+
+It is off unless you ask for it. In PowerShell, keep the quotes:
+
+    ./mvnw spring-boot:run "-Dspring-boot.run.profiles=demo"
+
+This fills an **empty** database with the demo people and turns on one-tap login and "Reset demo data". Leave it off
+for real use: then there are no demo people, no demo password and none of those addresses.
+
+### The first admin, without demo data
+
+    ./mvnw spring-boot:run "-Dspring-boot.run.arguments=admin create"
+
+It asks for a name, email and password in the terminal, saves them and stops. If an admin is locked out, use
+`admin reset-password` instead. Everyone else gets a password link from the platform admin.
 
 ## Changing the database
 
