@@ -104,6 +104,9 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - Liquid glass (useLiquidGlass, after liquid-glass-js, refraction on Chromium only): floating sidebar, phone header and
   tab bar, sheets, `<HeroCard>` (`.glass-hero`), login card and panes (`.on-sky`, `.glass-pane`), `.glass-sky` buttons,
   and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
+- Phone side menu (user, 2027-01-01; components/PhoneMenu.tsx, below 1024 px): menu button in the phone header, all of navFor(), frosted panel in
+  the sidebar's colours (still gradient); only the panel is blurred, the page behind is dimmed and `inert`. Open = `location.state.menu`, so Back closes
+  it first; the Android Back button calls `window.deskduskBack` from MainActivity.java (no package).
 - Icons: Phosphor duotone (user, 2026-12-26), shapes copied into components/icons.tsx (MIT, credited there and in the
   README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).

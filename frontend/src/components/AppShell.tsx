@@ -6,6 +6,7 @@ import { SERVER } from '../api/mode'
 import type { AppContextOption } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { PasswordForm } from './PasswordForm'
+import { PhoneMenu } from './PhoneMenu'
 import { Sheet, Spinner, cx } from './ui'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
@@ -146,6 +147,39 @@ export function Logo({ className, accent }: { className?: string; accent?: Accen
   )
 }
 
+/**
+ * The open phone menu is an entry in the browser history, so Back closes it before it leaves the page.
+ * (The Android app's Back button asks PhoneMenu directly, see MainActivity.java.)
+ */
+function usePhoneMenu(state: unknown) {
+  const navigate = useNavigate()
+  const open = (state as { menu?: boolean } | null)?.menu === true
+  const closing = useRef(false)
+  const next = useRef<(() => void) | null>(null)
+  useEffect(() => {
+    closing.current = false
+    if (open) return
+    const run = next.current
+    next.current = null
+    run?.()
+  }, [open])
+  const openMenu = useCallback(() => {
+    if (!open) navigate({}, { state: { menu: true } })
+  }, [navigate, open])
+  const closeMenu = useCallback(() => {
+    // going back takes a moment: a second tap must not leave the page too
+    if (!open || closing.current) return
+    closing.current = true
+    navigate(-1)
+  }, [navigate, open])
+  /** Runs `then` once the menu has closed, so a sheet doesn't fight it over the scroll lock. */
+  const closeMenuThen = useCallback((then: () => void) => {
+    next.current = then
+    closeMenu()
+  }, [closeMenu])
+  return { open, openMenu, closeMenu, closeMenuThen }
+}
+
 export function AppShell() {
   const ctx = useActiveContext()
   const { me, logout } = useSession()
@@ -153,7 +187,9 @@ export function AppShell() {
   const nav = navFor(ctx)
   const tabs = nav.filter((i) => i.mobile !== false).slice(0, 5)
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
+  const { open: menuOpen, openMenu, closeMenu, closeMenuThen } = usePhoneMenu(state)
+  const menuButton = useRef<HTMLButtonElement>(null)
   // light / dark: follows the account until the user flips the switch (top right)
   const [side, toggleMode] = useMode(sideFor(ctx))
   const accent = accentFor(ctx)
@@ -188,7 +224,7 @@ export function AppShell() {
   return (
     <SideContext.Provider value={side}>
     <AccentContext.Provider value={accent}>
-    <div data-side={side} data-accent={accent} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
+    <div data-side={side} data-accent={accent} inert={menuOpen} className="sky-theme relative isolate min-h-dvh" onPointerMove={followPointer}>
       {/* laptop: the light / dark switch sits at the top right of the page */}
       <div className="fixed top-4 right-5 z-30 hidden lg:block">
         <ModeToggle side={side} onToggle={toggleMode} />
@@ -248,7 +284,12 @@ export function AppShell() {
       {/* Mobile header */}
       <header ref={headerGlass} className="glass-strong sticky top-0 z-30 rounded-none border-x-0 border-t-0 lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}>
-          <LiquidLogo size={36} tint={accent} label="DeskDusk" />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button ref={menuButton} onClick={openMenu} aria-label="Menu" aria-haspopup="dialog" aria-expanded={menuOpen} className="-ml-2 grid size-11 place-items-center rounded-full text-slate-700 active:scale-95">
+              <Icon name="menu" />
+            </button>
+            <LiquidLogo size={36} tint={accent} label="DeskDusk" />
+          </div>
           <div className="flex min-w-0 items-center justify-end gap-2">
             <ModeToggle side={side} onToggle={toggleMode} />
             <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} compact />
@@ -292,6 +333,45 @@ export function AppShell() {
           </div>
         </nav>
       )}
+
+      {/* Phones and tablets: every page of this role, not only the ones that fit in the tab bar */}
+      <PhoneMenu open={menuOpen} onClose={closeMenu} accent={accent} opener={menuButton}>
+        <div className="p-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 1.25rem)' }}>
+          <Logo accent={accent} />
+        </div>
+        <div className="px-4">
+          <ContextButton ctx={ctx} onClick={() => closeMenuThen(() => setAccountOpen(true))} canSwitch={(me?.contexts.length ?? 0) > 1} />
+        </div>
+        <nav aria-label="All pages" className="mt-5 flex-1 space-y-1.5 px-3 pb-2">
+          {nav.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              replace // takes the place of the open menu in the history, so Back returns to the page before
+              onClick={(e) => {
+                if (item.to !== pathname) return
+                e.preventDefault()
+                closeMenu()
+              }}
+              className={({ isActive }) =>
+                cx('glass-item flex min-h-12 items-center gap-3 rounded-[20px] px-3.5 text-[15px]', isActive ? 'menu-current font-semibold text-brand-700' : 'text-slate-600')
+              }
+            >
+              <Icon name={item.icon} />
+              {item.label}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="p-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 1rem)' }}>
+          <div className="mb-2 px-2 text-sm">
+            <span className="block truncate font-semibold">{me?.user.fullName}</span>
+            <span className="block truncate text-xs text-slate-500">{me?.user.email}</span>
+          </div>
+          <button onClick={doLogout} className="glass-item flex min-h-12 w-full items-center gap-2 rounded-[16px] px-3 text-sm font-medium text-slate-600">
+            <Icon name="logout" className="size-4" /> Log out
+          </button>
+        </div>
+      </PhoneMenu>
 
       <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} onLogout={doLogout} />
     </div>
