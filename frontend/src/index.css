@@ -6,7 +6,7 @@
 
 /*
  * DeskDusk — "golden hour to violet hour".
- * One room whose light changes: day is professional blue; night is deep purple and violet (no pink).
+ * One room whose light changes: day is a clear professional blue; night is royal purple (no pink).
  * Every colour below is a registered custom property, so switching data-side crossfades the whole app.
  */
 @theme {
@@ -33,19 +33,19 @@
   --color-slate-200: #e6e3e4;
   --color-slate-300: #d3cfd1;
   --color-slate-400: #a7a1a5;
-  --color-slate-500: #736b71;
-  --color-slate-600: #5b5359;
+  --color-slate-500: #5d555b;
+  --color-slate-600: #524a50;
   --color-slate-700: #463f45;
   --color-slate-800: #342d34;
   --color-slate-900: #251e26;
 
-  --brand-50: #eff2f7;
-  --brand-100: #dfe5ef;
-  --brand-200: #b9c4d8;
-  --brand-500: #34548f;
-  --brand-600: #243f73;
-  --brand-700: #1b3361;
-  --brand-800: #13274b;
+  --brand-50: #eaf1fd;
+  --brand-100: #d8e5fb;
+  --brand-200: #adc8f6;
+  --brand-500: #1877f2;
+  --brand-600: #1565d8;
+  --brand-700: #1256b8;
+  --brand-800: #0d4290;
 
   --page: #f3f6fb;
   --surface: #ffffff;
@@ -76,8 +76,8 @@
   --brand-50: #221c38;
   --brand-100: #2a2344;
   --brand-200: #3d335f;
-  --brand-500: #9d92c4;
-  --brand-600: #4e4290;
+  --brand-500: #a98be6;
+  --brand-600: #5b2fb0;
   --brand-700: #c7adff;
   --brand-800: #ded0ff;
 
@@ -290,7 +290,7 @@ button.surface {
 }
 
 .pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
 }
 
 /*
@@ -407,9 +407,9 @@ body.sky-theme[data-side='day'] {
 }
 .sky-theme[data-side='dusk'],
 body.sky-theme[data-side='dusk'] {
-  --brand-500: #d3cfe4;
-  --brand-600: #4e4290;
-  --brand-700: #e9e6f3;
+  --brand-500: #d5c6f5;
+  --brand-600: #5b2fb0;
+  --brand-700: #eae2fb;
   --brand-800: #fff;
   --card-bg: rgb(10 5 26 / 0.48);
   --card-edge: rgb(255 255 255 / 0.12);
@@ -444,7 +444,7 @@ body.sky-theme .glass-strong {
   color: rgb(255 255 255 / 0.55);
 }
 .sky-theme select option {
-  color: #2a1640;
+  color: #1f1d2b;
 }
 /* the hero card: a thicker, brighter lens */
 .glass-hero {
@@ -472,26 +472,52 @@ body.sky-theme .glass-strong {
 }
 
 /*
- * Accent follows the account, not light / dark: desks (companies) are professional blue from the day
- * palette, classes (tuition) are cool violet from the night palette. data-accent sits next to
- * data-side; these override the side's own brand colours.
+ * The account's colour, the same in light and dark (user, 2026-12-31): offices blue, tuition purple, every admin orange.
+ * data-accent sits next to data-side; these override the side's own brand colours (day = blue, dusk = purple).
  */
-.sky-theme[data-side='day'][data-accent='cool'],
-body.sky-theme[data-side='day'][data-accent='cool'] {
-  --brand-50: #f6f3fd;
-  --brand-100: #ece6fb;
-  --brand-200: #d6c6f7;
-  --brand-500: #8b5cf6;
-  --brand-600: #6a3fd0;
-  --brand-700: #5a32b5;
-  --brand-800: #47288f;
+.sky-theme[data-side='day'][data-accent='purple'],
+body.sky-theme[data-side='day'][data-accent='purple'] {
+  --brand-50: #f3effc;
+  --brand-100: #e7defa;
+  --brand-200: #cdbbf2;
+  --brand-500: #7b4fd0;
+  --brand-600: #5b2fb0;
+  --brand-700: #4b2496;
+  --brand-800: #391a75;
 }
-.sky-theme[data-side='dusk'][data-accent='warm'],
-body.sky-theme[data-side='dusk'][data-accent='warm'] {
-  --brand-500: #b9c4d8;
-  --brand-600: #34548f;
-  --brand-700: #c6cfe0;
+.sky-theme[data-side='day'][data-accent='orange'],
+body.sky-theme[data-side='day'][data-accent='orange'] {
+  --brand-50: #fdf1e8;
+  --brand-100: #fbe0cd;
+  --brand-200: #f3bf9b;
+  --brand-500: #dd5f14;
+  --brand-600: #b94708;
+  --brand-700: #963706;
+  --brand-800: #742a05;
+}
+.sky-theme[data-side='dusk'][data-accent='blue'],
+body.sky-theme[data-side='dusk'][data-accent='blue'] {
+  --brand-500: #adc8f6;
+  --brand-600: #1565d8;
+  --brand-700: #d5e4fc;
   --brand-800: #fff;
+  --page: #071a3d;
+  --card-bg: rgb(3 12 34 / 0.48);
+  --card-shadow: rgb(0 6 24 / 0.55);
+  --glass-bg: rgb(6 20 52 / 0.7);
+  --btn-ink: #0b2a60;
+}
+.sky-theme[data-side='dusk'][data-accent='orange'],
+body.sky-theme[data-side='dusk'][data-accent='orange'] {
+  --brand-500: #f6c3a0;
+  --brand-600: #b94708;
+  --brand-700: #fde2cf;
+  --brand-800: #fff;
+  --page: #241006;
+  --card-bg: rgb(24 9 2 / 0.5);
+  --card-shadow: rgb(16 5 0 / 0.55);
+  --glass-bg: rgb(42 18 6 / 0.74);
+  --btn-ink: #5c2204;
 }
 
 /* Day, after login: clean white cards with a hairline edge and a short, neutral shadow. */
@@ -595,14 +621,33 @@ body.sky-theme[data-side='day'] .tile {
   backdrop-filter: blur(12px) saturate(150%);
 }
 
-/* Sidebar: a dark graphite panel in both modes (user, 2026-12-26: "darker", "not enough contrast"),
-   white text via data-side="dusk" on the aside, and a faint wash of the account colour from the top. */
-/* Graphite: the wallet card (swapped with the sidebar, user 2026-12-26). Dark in both modes, a faint account-colour wash. */
+/* The still background of the dark hero card (the student's next class). */
 .graphite.graphite {
   background: radial-gradient(120% 140% at 0% 0%, rgb(var(--wash) / .28), rgb(var(--wash) / .06) 45%, transparent 70%), linear-gradient(160deg, #26242b, #18171c);
 }
-[data-accent='warm'] .graphite { --wash: 52 84 143; }
-[data-accent='cool'] .graphite { --wash: 90 78 150; }
+.graphite { --wash: 91 47 176; }
+/* the wallet card: still gold, the same for every account; a soft light sweeps across it on arrival and every 6.5 s */
+.gold-card.gold-card {
+  background: linear-gradient(115deg, #f4df9f 0%, #e6c46a 34%, #d3a33c 68%, #e2bd60 100%);
+  border-color: rgb(255 244 208 / 0.75);
+  box-shadow: inset 0 1px 0 rgb(255 250 230 / 0.8), 0 18px 36px -24px rgb(120 80 10 / 0.6);
+}
+.gold-card::after {
+  content: '';
+  position: absolute;
+  inset: -20% auto -20% 0;
+  z-index: -1;
+  width: 38%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 253 242 / 0.75) 50%, transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: gold-shine 6.5s 0.4s cubic-bezier(0.4, 0, 0.3, 1) infinite;
+}
+@keyframes gold-shine {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  24%, 100% { transform: translateX(310%) skewX(-18deg); }
+}
+.gold-card .glass-sky.glass-sky { background-color: rgb(255 252 242 / 0.9); border-color: rgb(255 255 255 / 0.9); }
 
 /* No visible scrollbars (user: "ugly"); pages still scroll. */
 html, body, * { scrollbar-width: none; }
@@ -610,3 +655,38 @@ html, body, * { scrollbar-width: none; }
 
 /* the current sidebar item reads in plain white on the coloured sky */
 .side-dark nav a.text-brand-700 { color: #fff; }
+
+/* dark mode: the browser's own calendar and clock symbols in date boxes turn light too */
+[data-side='dusk'] :is(input[type='date'], input[type='time'], input[type='month']):not(.force-light *) { color-scheme: dark; }
+
+/* The laptop sidebar: the account's colour, three shades drifting slowly. The lightest shade of each still
+   carries the menu's white text, so it is readable at every moment. */
+.side-drift {
+  position: absolute;
+  inset: -60%;
+  background: linear-gradient(130deg, var(--d1) 0%, var(--d2) 25%, var(--d3) 50%, var(--d2) 75%, var(--d1) 100%);
+  animation: side-drift 24s ease-in-out infinite alternate;
+}
+[data-accent='blue'] .side-drift { --d1: #0a3178; --d2: #0f4aab; --d3: #1257bd; }
+[data-accent='purple'] .side-drift { --d1: #2a1168; --d2: #44209a; --d3: #5a2fb4; }
+[data-accent='orange'] .side-drift { --d1: #6f2c02; --d2: #8a3b03; --d3: #a04705; }
+/* no colour boost in the sidebar: it turned the buttons neon and made white text weak */
+.side-dark .glass-item.glass-item,
+.side-dark .glass-sky.glass-sky,
+.side-dark .nav-lens.nav-lens {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.side-dark .glass-item.glass-item { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03)); }
+.side-dark .glass-sky.glass-sky,
+.side-dark .nav-lens.nav-lens { background-image: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.08)); }
+.side-dark .text-slate-500 { color: #fff; }
+.side-dark .text-slate-600 { color: rgb(255 255 255 / 0.96); }
+@keyframes side-drift {
+  from { transform: translate(-22%, -16%); }
+  to { transform: translate(22%, 16%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-drift { animation: none !important; }
+  .gold-card::after { display: none; }
+}

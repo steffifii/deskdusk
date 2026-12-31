@@ -51,7 +51,7 @@ export function ModeToggle({ side, onToggle, className }: { side: Side; onToggle
     >
       <span
         aria-hidden="true"
-        className="nav-lens absolute top-1 left-1 grid size-8 place-items-center rounded-full bg-white text-[#2a1640] shadow-[0_4px_10px_-4px_rgb(40_10_40/.5)]"
+        className="nav-lens absolute top-1 left-1 grid size-8 place-items-center rounded-full bg-white text-[#1f1d2b] shadow-[0_4px_10px_-4px_rgb(40_10_40/.5)]"
         style={{ transform: `translateX(${dark ? 2 : 0}rem)` }}
       >
         <Icon name={dark ? 'moon' : 'sun'} className="size-[18px]" />
@@ -66,11 +66,8 @@ export function ModeToggle({ side, onToggle, className }: { side: Side; onToggle
   )
 }
 
-/** The accent follows the shown side: day (light) is "warm" = blue, dusk (dark) is "cool" = purple. */
-export function accentFor(shownSide: Side): 'warm' | 'cool' {
-  return shownSide === 'day' ? 'warm' : 'cool'
-}
-
-/** warm (blue, light mode) or cool (purple, dark mode). Provided by AppShell. */
-export const AccentContext = createContext<'warm' | 'cool'>('warm')
+/** The account's colour, the same in light and dark: offices blue, tuition purple, every admin orange (user, 2026-12-31). */
+export type Accent = 'blue' | 'purple' | 'orange'
+/** Provided by AppShell. */
+export const AccentContext = createContext<Accent>('blue')
 export const useAccent = () => useContext(AccentContext)

@@ -24,7 +24,7 @@ export default function PantryAdminPage() {
         <ul className="divide-y divide-slate-200 rounded-xl surface px-4 ">
           {items.data?.map((i) => (
             <li key={i.id} className={cx('flex flex-wrap items-center gap-3 py-3', !i.isActive && 'opacity-50')}>
-              <button onClick={() => setEditing(i)} className="min-w-0 flex-1 text-left">
+              <button onClick={() => setEditing(i)} className="min-w-[9.5rem] flex-1 text-left">
                 <span className="flex items-center gap-2 font-semibold">
                   {i.name} <Icon name="edit" className="size-3.5 text-slate-400" />
                 </span>

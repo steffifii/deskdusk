@@ -48,7 +48,7 @@ export default function IncomePage() {
             {income.data?.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold">{i.className}</p>
+                  <p className="font-semibold">{i.className}</p>
                   <p className="text-xs text-slate-500">
                     {formatDate(sgParts(i.receivedAt).date)}
                     {i.studentName ? ` · ${i.studentName}` : ' · whole class'}

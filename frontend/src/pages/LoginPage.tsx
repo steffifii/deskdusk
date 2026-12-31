@@ -88,7 +88,7 @@ export default function LoginPage() {
       <section className="relative flex min-h-[22rem] flex-col justify-between px-6 pt-7 pb-9 text-white sm:px-10 lg:sticky lg:top-0 lg:h-dvh lg:p-14">
         {/* the mark is the first letter: it reads D + "eskDusk" */}
         <div className="relative flex items-end gap-[3px]">
-          <LiquidLogo size={38} tint={sky} className="translate-y-[3px]" />
+          <LiquidLogo size={38} tint={sky === 'day' ? 'blue' : 'purple'} className="translate-y-[3px]" />
           <span className="wordmark-rest font-display text-[1.6rem]">
             <span className="sr-only">DeskDusk</span>
             <span aria-hidden="true">eskDusk</span>
@@ -120,11 +120,6 @@ export default function LoginPage() {
           </p>
 
           {demo.isPending && <Spinner className="mb-7 size-6 text-slate-400" />}
-          {demo.isError && (
-            <Button variant="secondary" className="mb-4 w-full" loading={demo.isFetching} onClick={() => demo.refetch()}>
-              Try again
-            </Button>
-          )}
           {hasDemo && <h3 className="mb-2 font-semibold">Demo accounts</h3>}
           <ul ref={list} className={cx('glass-pane divide-y divide-white/50 overflow-hidden rounded-2xl', !hasDemo && 'hidden')}>
             {demo.data?.map((a) => (
@@ -151,6 +146,11 @@ export default function LoginPage() {
             ))}
           </ul>
           {demoError ?? demo.error ? <div className="mt-3"><ErrorBanner error={demoError ?? demo.error} /></div> : null}
+          {demo.isError && (
+            <Button className="mt-3 mb-6 w-full" loading={demo.isFetching} onClick={() => demo.refetch()}>
+              Try again
+            </Button>
+          )}
 
           {hasDemo && <h3 className="mt-9 mb-3 font-semibold">Or sign in with email</h3>}
           <form onSubmit={onSubmit} className="space-y-3">

@@ -480,8 +480,8 @@ function SeatPicker({
           taken
             ? 'cursor-not-allowed bg-slate-100 text-slate-300 line-through'
             : isSel
-              ? 'bg-brand-600 text-white shadow-md ring-2 ring-brand-300'
-              : 'bg-white/70 text-slate-700 ring-1 ring-slate-300 hover:ring-brand-400',
+              ? 'bg-brand-600 text-white shadow-md ring-2 ring-brand-200'
+              : 'bg-[var(--surface)] text-slate-700 ring-1 ring-slate-300 hover:ring-brand-500',
         )}
       >
         <Icon name="seat" className="size-5" />
@@ -511,7 +511,7 @@ function SeatPicker({
         )}
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-slate-500">
-        <Legend className="bg-white/80 ring-1 ring-slate-300" label="Free" />
+        <Legend className="bg-[var(--surface)] ring-1 ring-slate-300" label="Free" />
         <Legend className="bg-brand-600" label="Your pick" />
         <Legend className="bg-slate-200" label="Taken" />
         <span className="ml-auto font-semibold text-slate-700">

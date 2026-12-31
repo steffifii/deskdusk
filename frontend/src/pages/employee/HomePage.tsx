@@ -27,7 +27,7 @@ export default function EmployeeHomePage() {
       </div>
 
       <section>
-        <SectionTitle action={<Link to={`${base}/bookings`} className="text-sm font-semibold text-brand-700">See all</Link>}>
+        <SectionTitle action={<Link to={`${base}/bookings`} className="-my-3 -mr-2 px-2 py-3 text-sm font-semibold text-brand-700">See all</Link>}>
           Upcoming bookings
         </SectionTitle>
         {bookings.isPending ? (
@@ -46,7 +46,7 @@ export default function EmployeeHomePage() {
       </section>
 
       <section>
-        <SectionTitle action={<Link to={`${base}/wallet`} className="text-sm font-semibold text-brand-700">All activity</Link>}>
+        <SectionTitle action={<Link to={`${base}/wallet`} className="-my-3 -mr-2 px-2 py-3 text-sm font-semibold text-brand-700">All activity</Link>}>
           Recent activity
         </SectionTitle>
         <div className="rounded-xl surface px-4 ">

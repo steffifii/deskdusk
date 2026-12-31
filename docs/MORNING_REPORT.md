@@ -66,8 +66,26 @@ No known failures are left.
 - **Docker.** It isn't installed, so `backend/Dockerfile`, `scripts/Dockerfile` and `docker-compose.yml` have never been run.
 - **Neon, Google Cloud, Cloudflare.** The steps in `docs/DEPLOY.md` come from their documentation and haven't been tried.
 - **APK.** Your computer has Android SDK 34 and the project needs 37. Installing it means accepting Google's licence.
-- **The `admin create` questions** in a real terminal. What they save is tested, the typing isn't.
-- **Phones.** Everything was checked in Chrome on this laptop only, at laptop size.
+- **Real phones.** Phone and tablet sizes were checked in Chrome on this laptop (31 December, below), not on a real iPhone or Android.
+
+## Second round, 31 December 2026
+
+New look: offices blue, tuition purple, admins orange, a gold wallet card with a passing shine, and a slowly moving sidebar.
+
+Checked in Chrome on the real server: every menu page of all 9 people at phone, tablet and laptop size, in light and dark mode, and the main
+pop-up forms at phone and laptop size.
+
+| Mistake tried | What happened |
+|---|---|
+| Wrong password | Refused, not logged in |
+| Double tap on Pay (room, pantry, top-up) | Charged or credited once |
+| Room or snacks cost more than the balance | Pay is off, and it says how much more is needed |
+| Two people pay for the same room and time | The first gets it. The second is told, and pays nothing |
+| `admin create`: normal, passwords that differ, an email already used | Works, refused, refused. The password never shows |
+| `admin reset-password` | Works |
+
+Fixed: white-on-white "Try again" button on the login page, seat numbers and "View cart" that couldn't be read in dark mode, pale grey text,
+buttons touching the bottom edge of pop-ups, names and phone numbers cut off on phones, small links, old colours in the Android icon.
 
 ## Good to know
 

@@ -1,23 +1,22 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { cx } from '../components/ui'
+import type { Accent } from '../components/theme'
 import { FRAGMENT_SHADER, VERTEX_SHADER } from './liquidLogoShader'
 import { GLYPH_PATH, GLYPH_STROKE, MARK, TILE_PATH } from './mark'
 
-/** The metal's colour: blue by day, violet by dusk (matches brand-* in index.css). */
-const TINTS = {
-  day: [0.16, 0.26, 0.46],
-  dusk: [0.3, 0.26, 0.55],
-  neutral: [0.16, 0.26, 0.46],
-} as const
-
-type Tint = keyof typeof TINTS
+/** The metal's colour (matches brand-600 in index.css). */
+const TINTS: Record<Accent, readonly number[]> = {
+  blue: [0.08, 0.4, 0.85],
+  purple: [0.36, 0.18, 0.69],
+  orange: [0.76, 0.3, 0.03],
+}
 
 /**
  * The DeskDusk mark in animated liquid metal (WebGL).
  * Falls back to the static mark when WebGL isn't available, and draws a single
  * still frame when the user prefers reduced motion. Pauses when off-screen.
  */
-export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { size?: number; tint?: Tint; className?: string; label?: string }) {
+export function LiquidLogo({ size = 36, tint = 'blue', className, label }: { size?: number; tint?: Accent; className?: string; label?: string }) {
   const hostRef = useRef<HTMLSpanElement>(null)
   const [live, setLive] = useState(false)
   const tintRef = useRef<readonly number[]>(TINTS[tint])
@@ -51,9 +50,9 @@ export function LiquidLogo({ size = 36, tint = 'neutral', className, label }: { 
       {/* the "D" seen through the cut-out: frosted glass, so the page behind shows faintly */}
       <span
         className="absolute rounded-[24%] transition-colors duration-[900ms]"
-        style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'dusk' ? 'dusk' : 'day'].glyph} 100%, transparent)` }}
+        style={{ inset: '2%', background: `color-mix(in srgb, ${MARK[tint === 'purple' ? 'dusk' : 'day'].glyph} 100%, transparent)` }}
       />
-      {!live && <StaticMark side={tint === 'dusk' ? 'dusk' : 'day'} className="absolute inset-0 size-full opacity-90" />}
+      {!live && <StaticMark side={tint === 'purple' ? 'dusk' : 'day'} className="absolute inset-0 size-full opacity-90" />}
       <span ref={hostRef} className="absolute inset-0" />
       {/* the glass lens: clear, with a bright rim and a curved highlight across the top */}
       <span

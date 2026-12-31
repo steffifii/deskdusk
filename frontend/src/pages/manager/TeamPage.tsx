@@ -42,7 +42,7 @@ export default function TeamPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-bold">{m.fullName}</p>
-                  <p className="truncate text-sm text-slate-500">
+                  <p className="text-sm text-slate-500">
                     {m.roleName} · spent <Money cents={m.monthSpendCents} /> this month
                   </p>
                 </div>

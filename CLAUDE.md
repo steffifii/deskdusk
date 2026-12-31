@@ -71,7 +71,9 @@ student `/student/home`, centre_admin `/centre/home`; `users.isPlatformAdmin` ->
   (own, your manager's for employees, a team member's for managers). Show pending -> success -> new balance.
 
 ## Design (golden hour to violet hour, chosen by the user 2026-12-26)
-One room whose light changes. Day (companies) = professional blue (user, 2026-12-30: replaced the peach/coral/pink; then darker, "dark professional blue", then muted: brand-700 #1B3361, sky navy #0E2149 → #1F3D73). Night = dark professional purple (user, 2026-12-30: "not dark enough"; then muted, then lifted a touch ("almost black"): sky #1D1638 → #35295F, brand-600 #4E4290, no pink).
+The colour follows the ACCOUNT, the same in light and dark (user, 2026-12-31): offices **blue** ("like the Facebook blue": brand-600 #1565D8),
+tuition **purple** ("royally professional": #5B2FB0), every admin **orange** (platform admin and centre admin: #B94708).
+`data-accent="blue|purple|orange"` from accentFor(ctx) in AppShell; dark mode's page sky takes the colour too (NIGHT in MovingGradient.tsx).
 `data-side="day|dusk"` (from sideFor() in AppShell) picks the side; colours are registered @property values in
 src/index.css, so a change crossfades. Rejected looks: glassy "AI slop" (round 1), concrete/blue, opaque white cards.
 Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word accented in italic or colour, "→" on buttons.
@@ -90,11 +92,10 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   (user, 2026-12-26), light mode too: translucent white, blur, bright rim, top highlight (`.surface`/`.tile`, inputs,
   `.glass-item` for the sidebar's options, account, profile and log out; `.glass-side` for the sidebar itself). The laptop sidebar is a dark graphite panel in BOTH modes (user, 2026-12-26: "darker", "not enough
   contrast"): the aside has `sky-theme side-dark` + `data-side="dusk"` so its contents use the white-text styles (day rules exclude
-  `.side-dark`). Then (user, 2026-12-26: "swap the bg for the wallet and the sidebar"): the sidebar carries the account's vivid
-  sky (`<AccountSky />` in shared.tsx: the old hero sky + scrims; `tall` puts the sun by day / moon by dark, centred in the open space
-  between the menu and the profile, crossfading in place: the user wants the sun/moon there), and the wallet `<HeroCard>` is a dark MOVING gradient (user, 2026-12-27):
-  `<MovingGradient colors={GRAPHITE[accent]} bare>` (graphite + the account colour drifting through; `.graphite` is the still fallback). Rejected for the sidebar: pale shader sky ("too glaring"),
-  drifting blobs ("not professional"), light greys ("not enough contrast").
+  `.side-dark`). The sidebar is `.side-drift` (index.css): the account's colour in three
+  shades drifting slowly (24 s, plain CSS). Its lightest shade must keep white text at 4.5:1. No sun or moon in it (user, 2026-12-31: only the login page
+  has them). The wallet card (`<HeroCard gold>`, `.gold-card`) is a STILL gold gradient with dark ink for every account, and a soft light sweeps across it
+  on arrival and every 6.5 s. Both animations are off with reduced motion. The student's next-class card keeps the dark moving purple.
 - `.sky-theme` (on the AppShell root and <body>, for portalled sheets) makes `.surface`/`.tile` liquid glass (blur, rim,
   a light that follows the mouse via --mx/--my); at dusk it also remaps slate-*/brand-*/status colours for white text.
   Primary buttons at dusk are solid white (`--btn`/`--btn-ink`). `.force-light` keeps the mock Stripe checkout light.
@@ -110,8 +111,7 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
 - Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
   nudged down 3px; screen readers get "DeskDusk"). Light/dark switch top right (`ModeToggle`, src/components/theme.tsx):
   defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.
-  The accent FOLLOWS the mode (user, 2026-12-30: "purple based for night and blue based for day"): `data-accent` warm (= blue, light mode; the name is historical) or cool
-  (= purple, dark mode) from the shown side, via `accentFor(side)` / `useAccent()`; logo tint follows it too. No pink at night, no pale whitish blue by day.
+  No pink at night, no pale whitish blue by day.
 - Logo: `<LiquidLogo tint>` (polished-metal WebGL shader in liquidLogoShader.ts: smooth top-to-bottom metal, a slightly deeper
   engraved edge along the D, a quick eased glint every 3 s (user wanted a "fast metallic gloss"), the mask's own anti-aliased edge; no swirls, grain or horizon bands: the
   user found those "glittery" and "not clean") with a plain glass rim (no refraction, it warped the D): blue by day, violet by

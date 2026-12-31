@@ -72,7 +72,7 @@ export default function RevenueSettingsPage() {
                 {centre.classes.map((c) => (
                   <li key={c.id} className="flex justify-between gap-2">
                     <span className="text-slate-600">
-                      {c.name} <span className="text-slate-400">· {c.teacherName}</span>
+                      {c.name} <span className="text-slate-500">· {c.teacherName}</span>
                     </span>
                     <span className="font-semibold">{c.currentShareBps === null ? '—' : formatBps(c.currentShareBps)}</span>
                   </li>

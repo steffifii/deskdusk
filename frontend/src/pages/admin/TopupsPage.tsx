@@ -24,7 +24,7 @@ export default function TopupsPage() {
             <li key={t.id} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="truncate font-semibold">{t.walletOwnerName}</p>
-                <p className="truncate text-xs text-slate-500">
+                <p className="text-xs break-words text-slate-500">
                   {t.paidByName !== t.walletOwnerName && `Paid by ${t.paidByName} · `}
                   {formatDateTime(t.createdAt)} · {t.stripeCheckoutSessionId}
                 </p>

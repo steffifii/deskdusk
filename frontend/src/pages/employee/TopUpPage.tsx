@@ -219,7 +219,7 @@ function Checkout({ topup, target, onCancel, onAgain }: { topup: WalletTopup; ta
           </div>
         )}
       </div>
-      <p className="mt-3 text-center text-xs text-slate-400">Card details are not stored. {card.replace(/\s/g, '') === DECLINE_CARD && 'This card will be declined.'}</p>
+      <p className="mt-3 text-center text-xs text-slate-500">Card details are not stored. {card.replace(/\s/g, '') === DECLINE_CARD && 'This card will be declined.'}</p>
     </div>
   )
 }

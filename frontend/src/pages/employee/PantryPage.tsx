@@ -48,7 +48,7 @@ export default function PantryPage() {
             const qty = cart[item.id] ?? 0
             const soldOut = item.stockQty === 0
             return (
-              <li key={item.id} className={cx('flex min-h-[4.25rem] items-center gap-3 py-3', soldOut && 'text-slate-400')}>
+              <li key={item.id} className={cx('flex min-h-[4.25rem] items-center gap-3 py-3', soldOut && 'text-slate-500')}>
                 <div className="min-w-0 flex-1">
                   <p className={cx('font-medium', qty > 0 && 'text-brand-700')}>{item.name}</p>
                   <p className="text-xs text-slate-500">
@@ -77,7 +77,7 @@ export default function PantryPage() {
           <div className="mx-auto max-w-3xl">
             <button
               onClick={() => setReviewOpen(true)}
-              className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-brand-600 px-4 text-white shadow-[0_10px_30px_-12px_rgba(29,28,26,.6)] transition hover:bg-slate-800 active:translate-y-px"
+              className="flex min-h-14 w-full items-center gap-3 rounded-xl bg-brand-600 px-4 text-white shadow-[0_10px_30px_-12px_rgba(29,28,26,.6)] transition hover:brightness-95 active:translate-y-px"
             >
               <span className="grid size-8 place-items-center rounded-full bg-white/20 text-sm font-bold">{count}</span>
               <span className="flex-1 text-left font-semibold">View cart</span>

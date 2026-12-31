@@ -9,7 +9,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { ShaderGradient, ShaderGradientCanvas } from '@shadergradient/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import type { Side } from './MovingGradient'
+import { NIGHT, type Side } from './MovingGradient'
 
 // Based on the library's "Halo" plane preset.
 const BASE = {
@@ -38,9 +38,9 @@ const BASE = {
 
 const SKY: Record<Side, { colors: [string, string, string]; brightness: number }> = {
   // day: dark professional blue, navy to deep azure (no pale whitish blue: too glaring)
-  day: { colors: ['#0e2149', '#1f3d73', '#16305e'], brightness: 1.0 },
+  day: { colors: ['#0b3a86', '#1b6be0', '#1552b5'], brightness: 1.0 },
   // night: dark professional purple, aubergine to deep violet (no pink: too distracting)
-  dusk: { colors: ['#1d1638', '#35295f', '#271e48'], brightness: 0.82 },
+  dusk: { colors: NIGHT.purple, brightness: 0.82 },
 }
 
 /** The app background by day: a neutral sky (cool silver, warm white, greige) with enough contrast to visibly drift, so glass has something to blur without colour. */
@@ -115,7 +115,7 @@ function Orb({ color, orbRef }: { color: string; orbRef: React.RefObject<THREE.M
 }
 
 /** Sun by day, moon by dusk: kept in front of the camera, it sets on the right as the moon rises on the left. */
-function SunMoon({ dusk, still, moonX = -0.55, tall = false }: { dusk: number; still: boolean; moonX?: number; tall?: boolean }) {
+function SunMoon({ dusk, still, moonX = -0.55 }: { dusk: number; still: boolean; moonX?: number }) {
   const { camera, size } = useThree()
   const sun = useRef<THREE.Mesh>(null)
   const moon = useRef<THREE.Mesh>(null)
@@ -142,12 +142,6 @@ function SunMoon({ dusk, still, moonX = -0.55, tall = false }: { dusk: number; s
       m.visible = opacity > 0.001
     }
     // the sun sinks below the bottom-right edge; the moon climbs in from the left
-    if (tall) {
-      // the laptop sidebar: sun or moon in the open space between the menu and the profile, crossfading in place
-      place(sun.current, 0, -0.42 + drift, 0.62, 1 - dusk)
-      place(moon.current, 0, -0.42 - drift, 0.5, dusk)
-      return
-    }
     place(sun.current, 0.62, 0.42 - dusk * 1.5 + drift, 0.62, moonX > 0 ? 0 : 1 - dusk) // cards (moonX > 0) show only the moon
     place(moon.current, moonX, -1.1 + dusk * 1.5 - drift, moonX > 0 ? 1.15 : 0.42, dusk)
   })
@@ -161,15 +155,15 @@ function SunMoon({ dusk, still, moonX = -0.55, tall = false }: { dusk: number; s
 }
 
 /** `calm` is the in-app sky: deeper, slower, no sun or moon, so it sits behind work without glaring. */
-export default function MovingGradientCanvas({ side, still, calm = false, moonRight = false, pearl = false, bare = false, tall = false, colors }: { side: Side; still: boolean; calm?: boolean; moonRight?: boolean; pearl?: boolean; bare?: boolean; tall?: boolean; colors?: [string, string, string] }) {
+export default function MovingGradientCanvas({ side, still, calm = false, moonRight = false, pearl = false, bare = false, colors, night }: { side: Side; still: boolean; calm?: boolean; moonRight?: boolean; pearl?: boolean; bare?: boolean; night: [string, string, string]; colors?: [string, string, string] }) {
   const dusk = useDuskAmount(side, still ? 1 : 1400)
-  // `colors` (e.g. the graphite wallet card) replaces the day/dusk sky palette
-  const [c1, c2, c3] = colors ?? (pearl ? PEARL : SKY.day.colors).map((c, i) => lerpHex(c, SKY.dusk.colors[i], dusk))
+  // `colors` (the sidebar, the wallet card) replaces the day/dusk sky palette
+  const [c1, c2, c3] = colors ?? (pearl ? PEARL : SKY.day.colors).map((c, i) => lerpHex(c, night[i], dusk))
   const brightness = (SKY.day.brightness + (SKY.dusk.brightness - SKY.day.brightness) * dusk) * (calm ? (pearl ? 1 + 0.5 * (1 - dusk) : 1) * 0.72 : 1) * (colors ? 1.15 : 1)
   return (
     <ShaderGradientCanvas style={{ position: 'absolute', inset: 0 }} pixelDensity={1} fov={45} pointerEvents="none" lazyLoad>
       <ShaderGradient {...BASE} uSpeed={calm ? (pearl ? 0.16 : 0.08) : BASE.uSpeed} uStrength={calm ? (pearl ? 2.4 : 1.6) : BASE.uStrength} uDensity={calm ? 0.9 : BASE.uDensity} animate={still ? 'off' : 'on'} brightness={brightness} color1={c1} color2={c2} color3={c3} />
-      {!calm && !bare && <SunMoon dusk={dusk} still={still} moonX={moonRight ? 0.6 : -0.55} tall={tall} />}
+      {!calm && !bare && <SunMoon dusk={dusk} still={still} moonX={moonRight ? 0.6 : -0.55} />}
     </ShaderGradientCanvas>
   )
 }

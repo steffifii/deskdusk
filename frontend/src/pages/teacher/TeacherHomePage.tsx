@@ -61,7 +61,7 @@ export default function TeacherHomePage() {
       </div>
 
       <section>
-        <SectionTitle action={<Link to={`${base}/classes`} className="text-sm font-semibold text-brand-700">All classes</Link>}>
+        <SectionTitle action={<Link to={`${base}/classes`} className="-my-3 -mr-2 px-2 py-3 text-sm font-semibold text-brand-700">All classes</Link>}>
           Upcoming classes
         </SectionTitle>
         {sessions.isPending ? (
@@ -78,7 +78,7 @@ export default function TeacherHomePage() {
                   <p className="text-xs font-semibold text-brand-700">{friendlyDate(s.booking.period.start)}</p>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-bold">{s.className}</p>
+                  <p className="font-bold">{s.className}</p>
                   <p className="text-sm text-slate-500">
                     {formatRange(s.booking.period)} · {s.booking.room.name}
                   </p>

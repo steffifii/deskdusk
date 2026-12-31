@@ -19,8 +19,8 @@ export default function CompanyWalletPage() {
         <LoadingBlock />
       ) : wallet.data ? (
         <>
-          <HeroCard>
-            <p className="flex items-center gap-2 text-sm text-white/80">
+          <HeroCard gold>
+            <p className="flex items-center gap-2 text-sm text-[#2b1d05]/85">
               <Icon name="building" className="size-4" /> {wallet.data.orgName}
             </p>
             <p className="mt-2 font-display text-[3.25rem] leading-none tabular-nums">
@@ -28,7 +28,7 @@ export default function CompanyWalletPage() {
             </p>
             <Link
               to={`${base}/topup?wallet=${wallet.data.walletId}`}
-              className="mt-5 inline-flex min-h-12 items-center gap-2 glass-sky glass-sky-solid rounded-full px-5 font-semibold text-[#2a1640]"
+              className="mt-5 inline-flex min-h-12 items-center gap-2 glass-sky glass-sky-solid rounded-full px-5 font-semibold text-[#2b1d05]"
             >
               <Icon name="plus" /> Top up company wallet
             </Link>

@@ -9,7 +9,6 @@ import { Money } from './Money'
 import { Badge, cx } from './ui'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
-import { useAccent, useSide } from './theme'
 
 function todayLabel(): string {
   return new Intl.DateTimeFormat('en-SG', { timeZone: 'Asia/Singapore', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
@@ -37,38 +36,19 @@ export function Greeting({ children }: { children?: ReactNode }) {
   )
 }
 
-/** The one big card on a page (wallet, next class): a thick liquid-glass lens over the moving sky. */
-/** The account's vivid moving sky (with its scrims): blue by day for desks, the night sky by dark; the sun or moon sits in the open space below the menu (`tall`).
- *  Used behind the laptop sidebar. Absolutely positioned: put it in a relative, overflow-hidden box. */
-export function AccountSky() {
-  const day = useSide() === 'day'
-  const accent = useAccent()
-  return (
-    <>
-      <MovingGradient side={day && accent === 'warm' ? 'day' : 'dusk'} tall />
-      {!day && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-[#0e0826]/40 via-[#140c30]/10 to-transparent" />}
-      {day && <div aria-hidden="true" className={cx('absolute inset-0 bg-gradient-to-b to-transparent', accent === 'warm' ? 'from-[#08193f]/45 via-[#10285a]/10' : 'from-[#1c0c45]/45 via-[#2a1460]/10')} />}
-      {/* dark mode for desks: tint the glass blue so it still reads as day */}
-      {!day && accent === 'warm' && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-br from-[#1b3361]/45 via-[#34548f]/15 to-transparent" />}
-    </>
-  )
-}
+const VIOLET: [string, string, string] = ['#17112a', '#2b1a54', '#48298c']
 
-/** Moving graphite for the wallet card: dark, with the account colour drifting through it. */
-const GRAPHITE: Record<'warm' | 'cool', [string, string, string]> = {
-  warm: ['#13151b', '#1a2438', '#24395f'],
-  cool: ['#18152a', '#251e42', '#3a3068'],
-}
-
-/** The wallet card: a dark moving gradient (graphite + the account colour; swapped with the sidebar, user 2026-12-26). */
-export function HeroCard({ children, className }: { children: ReactNode; className?: string }) {
-  const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: 1.9 })
-  const accent = useAccent()
+/**
+ * The one big card on a page. `gold` is the wallet: dark ink on a still gold gradient, the same for every account,
+ * with a light that sweeps across every few seconds (.gold-card in index.css). Otherwise it's the student's next class.
+ */
+export function HeroCard({ children, className, gold }: { children: ReactNode; className?: string; gold?: boolean }) {
+  const lens = useLiquidGlass<HTMLDivElement>({ strength: 24, blur: 2, saturate: gold ? 1.2 : 1.9 })
   return (
-    <div ref={lens} className={cx('glass-hero graphite relative isolate overflow-hidden rounded-[22px] p-5 text-white sm:p-6', className)}>
-      <MovingGradient side="dusk" colors={GRAPHITE[accent]} bare />
-      {/* keep the balance legible over the brightest drift */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent" />
+    <div ref={lens} className={cx('glass-hero relative isolate overflow-hidden rounded-[22px] p-5 sm:p-6', gold ? 'gold-card text-[#2b1d05]' : 'graphite text-white', className)}>
+      {!gold && <MovingGradient side="dusk" colors={VIOLET} bare />}
+      {/* keep the text legible over the drift */}
+      {!gold && <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/35 via-black/10 to-transparent" />}
       <div className="relative">{children}</div>
     </div>
   )
@@ -147,7 +127,7 @@ export function RevenueTable({
         const share = list.reduce((n, r) => n + r.shareAmountCents, 0)
         return (
           <section key={month} className="overflow-hidden rounded-xl surface ">
-            <header className="flex flex-wrap items-center justify-between gap-2 bg-white/40 px-4 py-3">
+            <header className="flex flex-wrap items-center justify-between gap-2 bg-[var(--inset-bg)] px-4 py-3">
               <div>
                 <h3 className="font-bold">{formatMonth(month)}</h3>
                 <p className="text-xs text-slate-500">
@@ -161,7 +141,7 @@ export function RevenueTable({
                 <Fragment key={r.classId + r.month}>
                   <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">{r.className}</p>
+                      <p className="font-semibold">{r.className}</p>
                       <p className="text-xs text-slate-500">
                         {[showTeacher && r.teacherName, showCentre && r.orgName].filter(Boolean).join(' · ')}
                         {(showTeacher || showCentre) && ' · '}

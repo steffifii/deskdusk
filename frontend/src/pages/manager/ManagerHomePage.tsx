@@ -43,7 +43,7 @@ export default function ManagerHomePage() {
       </div>
 
       <section>
-        <SectionTitle action={<Link to={`${base}/team`} className="text-sm font-semibold text-brand-700">Details</Link>}>
+        <SectionTitle action={<Link to={`${base}/team`} className="-my-3 -mr-2 px-2 py-3 text-sm font-semibold text-brand-700">Details</Link>}>
           Team spending · {formatMonth(month)}
         </SectionTitle>
         <Card>
@@ -67,7 +67,7 @@ export default function ManagerHomePage() {
       </section>
 
       <section>
-        <SectionTitle action={<Link to={`${base}/bookings`} className="text-sm font-semibold text-brand-700">See all</Link>}>
+        <SectionTitle action={<Link to={`${base}/bookings`} className="-my-3 -mr-2 px-2 py-3 text-sm font-semibold text-brand-700">See all</Link>}>
           My upcoming bookings
         </SectionTitle>
         {bookings.isPending ? (

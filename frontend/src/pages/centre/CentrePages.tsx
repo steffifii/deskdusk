@@ -90,7 +90,7 @@ export function CentreTeachersPage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-bold">{t.fullName}</p>
-                <p className="truncate text-sm text-slate-500">
+                <p className="break-words text-sm text-slate-500">
                   {t.email}
                   {t.phone && ` · ${t.phone}`}
                 </p>
@@ -195,7 +195,7 @@ export function CentreStudentsPage() {
               </div>
               <p className="text-sm text-slate-500">{s.classNames.join(', ') || 'Not in a class'}</p>
               {s.guardianName && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Guardian: {s.guardianName} · {s.guardianPhone}
                 </p>
               )}

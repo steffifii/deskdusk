@@ -7,11 +7,10 @@ import type { AppContextOption } from '../types/api'
 import { Icon, type IconName } from './icons'
 import { PasswordForm } from './PasswordForm'
 import { Sheet, Spinner, cx } from './ui'
-import { AccountSky } from './shared'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
-import { AccentContext, ModeToggle, SideContext, accentFor, useMode, useSide } from './theme'
+import { AccentContext, ModeToggle, SideContext, useMode, useSide, type Accent } from './theme'
 
 /**
  * A liquid-glass lens that slides (with a little overshoot) to whichever link in `container`
@@ -121,17 +120,22 @@ function sideFor(ctx: AppContextOption | null): 'day' | 'dusk' {
   return ctx?.orgType === 'tuition_centre' ? 'dusk' : 'day'
 }
 
+function accentFor(ctx: AppContextOption): Accent {
+  if (ctx.roleCode === 'platform_admin' || ctx.roleCode === 'centre_admin') return 'orange'
+  return ctx.orgType === 'tuition_centre' ? 'purple' : 'blue'
+}
+
 function contextIcon(ctx: AppContextOption): IconName {
   if (ctx.roleCode === 'platform_admin') return 'shield'
   return ctx.orgType === 'tuition_centre' ? 'school' : 'building'
 }
 
-export function Logo({ className, side }: { className?: string; side?: 'day' | 'dusk' }) {
+export function Logo({ className, accent }: { className?: string; accent?: Accent }) {
   return (
     <div className={cx('leading-none', className)}>
       {/* the mark is the first letter: it reads D + "eskDusk", sitting on the same bottom line */}
       <div className="flex items-end gap-[3px]">
-        <LiquidLogo size={34} tint={side ?? 'neutral'} className="translate-y-[3px]" />
+        <LiquidLogo size={34} tint={accent} className="translate-y-[3px]" />
         <span className="wordmark-rest font-display text-[1.35rem] text-slate-900">
           <span className="sr-only">DeskDusk</span>
           <span aria-hidden="true">eskDusk</span>
@@ -152,8 +156,7 @@ export function AppShell() {
   const { pathname } = useLocation()
   // light / dark: follows the account until the user flips the switch (top right)
   const [side, toggleMode] = useMode(sideFor(ctx))
-  // the accent follows light / dark (user, 2026-12-30): blue by day, purple by night
-  const accent = accentFor(side)
+  const accent = accentFor(ctx)
   const headerGlass = useLiquidGlass<HTMLElement>({ strength: 8 })
   const tabGlass = useLiquidGlass<HTMLElement>({ strength: 12 })
   const sideGlass = useLiquidGlass<HTMLElement>({ strength: 16, blur: 6 })
@@ -192,19 +195,19 @@ export function AppShell() {
       </div>
       {/* the moving sky behind every page; a light wash by day keeps white text readable */}
       <div className="fixed inset-0 -z-10">
-        <MovingGradient side={side} calm pearl />
-        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#f7f6f6]/[.3]' : 'bg-[#06021a]/40')} />
+        <MovingGradient side={side} accent={accent} calm pearl />
+        <div aria-hidden="true" className={cx('absolute inset-0 transition-colors duration-[1400ms]', side === 'day' ? 'bg-[#f7f6f6]/[.3]' : 'bg-black/15')} />
         {/* by day a thin neutral veil: enough sky shows through for every glass card to read as glass */}
       </div>
 
       {/* Laptop sidebar: a floating liquid-glass panel */}
       <aside ref={sideGlass} data-side="dusk" data-accent={accent} className="sky-theme side-dark glass-strong glass-side fixed inset-y-3 left-3 z-30 hidden w-[17.25rem] isolate flex-col rounded-[28px] lg:flex">
-        {/* the account's vivid moving sky (swapped with the wallet card, user 2026-12-26) */}
+        {/* the account's colour, drifting slowly (user, 2026-12-31) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
-          <AccountSky />
+          <div className="side-drift" />
         </div>
         <div className="p-5">
-          <Logo side={accent === 'warm' ? 'day' : 'dusk'} />
+          <Logo accent={accent} />
         </div>
         <div className="px-4">
           <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} />
@@ -230,7 +233,7 @@ export function AppShell() {
         </nav>
         <div className="p-4">
           <div className="glass-item mb-2 flex items-center gap-2.5 rounded-[18px] p-2 text-sm">
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/50 text-xs font-semibold text-slate-700 ring-1 ring-white/70">{initials(me?.user.fullName)}</span>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white/15 text-xs font-semibold text-slate-700 ring-1 ring-white/50">{initials(me?.user.fullName)}</span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{me?.user.fullName}</span>
               <span className="block truncate text-xs text-slate-500">{me?.user.email}</span>
@@ -245,7 +248,7 @@ export function AppShell() {
       {/* Mobile header */}
       <header ref={headerGlass} className="glass-strong sticky top-0 z-30 rounded-none border-x-0 border-t-0 lg:hidden">
         <div className="flex items-center justify-between gap-3 px-4 py-2.5" style={{ paddingTop: 'max(0.625rem, env(safe-area-inset-top))' }}>
-          <LiquidLogo size={36} tint={accent === 'warm' ? 'day' : 'dusk'} label="DeskDusk" />
+          <LiquidLogo size={36} tint={accent} label="DeskDusk" />
           <div className="flex min-w-0 items-center justify-end gap-2">
             <ModeToggle side={side} onToggle={toggleMode} />
             <ContextButton ctx={ctx} onClick={() => setAccountOpen(true)} canSwitch={(me?.contexts.length ?? 0) > 1} compact />
@@ -393,7 +396,7 @@ export function ContextList({ contexts, activeKey, onPicked }: { contexts: AppCo
       {contexts.map((c) => {
         const isActive = c.key === activeKey
         return (
-          <li key={c.key} data-side={side} data-accent={accentFor(side)} className="sky-theme bg-transparent">
+          <li key={c.key} data-side={side} data-accent={accentFor(c)} className="sky-theme bg-transparent">
             <button
               onClick={() => pick(c)}
               disabled={pending !== null}

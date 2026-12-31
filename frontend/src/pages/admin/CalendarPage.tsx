@@ -61,7 +61,7 @@ export default function CalendarPage() {
       ) : (
         <div className="overflow-x-auto rounded-xl surface p-4 ">
           <div className="min-w-[640px]">
-            <div className="relative mb-2 ml-32 h-5 text-[11px] text-slate-400">
+            <div className="relative mb-2 ml-32 h-5 text-[11px] text-slate-500">
               {HOURS.map((h) => (
                 <span key={h} className="absolute -translate-x-1/2" style={{ left: `${((h * 60 - DAY_START) / (DAY_END - DAY_START)) * 100}%` }}>
                   {h % 12 === 0 ? 12 : h % 12}
@@ -85,8 +85,8 @@ export default function CalendarPage() {
                           key={b.id}
                           title={`${b.orgName} · ${b.bookedByName} · ${formatRange(b.period)} · ${describeScope(b)}`}
                           className={cx(
-                            'absolute overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold text-white',
-                            b.orgType === 'tuition_centre' ? 'bg-[#6a3fb5]' : b.scope === 'whole_room' ? 'bg-[#2457d6]' : 'bg-[#8da9f2]',
+                            'absolute overflow-hidden rounded-md px-1.5 text-[11px] leading-tight font-semibold',
+                            b.orgType === 'tuition_centre' ? 'bg-[#6a3fb5] text-white' : b.scope === 'whole_room' ? 'bg-[#2457d6] text-white' : 'bg-[#8da9f2] text-[#10264f]',
                           )}
                           style={{ left: `${left}%`, width: `${width}%`, top: `calc(${(lane / laneCount) * 100}% + 4px)`, height: `calc(${100 / laneCount}% - 8px)` }}
                         >

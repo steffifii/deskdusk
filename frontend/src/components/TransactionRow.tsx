@@ -24,7 +24,7 @@ export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionV
     <li className="flex items-baseline gap-3 py-3">
       <Icon name={m.icon} className={cx('size-4 shrink-0 translate-y-0.5', credit ? 'text-emerald-700' : 'text-slate-400')} />
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{t.description ?? m.label}</p>
+        <p className="line-clamp-2 font-medium">{t.description ?? m.label}</p>
         <p className="text-xs text-slate-500">
           {m.label} · {formatDateTime(t.createdAt)}
         </p>
@@ -39,7 +39,7 @@ export function TransactionRow({ t, showBalance, showWallet }: { t: TransactionV
       <div className="text-right">
         <Money cents={t.amountCents} signed className={cx('font-semibold tabular-nums', credit ? 'text-emerald-700' : 'text-slate-900')} />
         {showBalance && (!showWallet || t.ownWallet) && (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Bal. <Money cents={t.balanceAfterCents} />
           </p>
         )}
