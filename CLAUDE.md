@@ -111,6 +111,8 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
 - Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
+- Phone tab bar (user, 2027-01-01; components/tabBarMotion.tsx): it bends to 0.96 around the tap and springs back, its highlight stretches towards the
+  new tab (transform only), plus a light haptic in the Android app (lib/haptics.ts). The sidebar keeps `NavLens`. Reduced motion: a fade.
 - Wordmark: the logo is the first letter, followed by "eskDusk" on the same bottom line (`.wordmark-rest`, logo
   nudged down 3px; screen readers get "DeskDusk"). Light/dark switch top right (`ModeToggle`, src/components/theme.tsx):
   defaults to the account side, remembered in localStorage `deskdusk.mode`; `useSide()` gives the shown side.

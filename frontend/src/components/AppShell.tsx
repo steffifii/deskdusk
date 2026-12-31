@@ -10,12 +10,14 @@ import { PhoneMenu } from './PhoneMenu'
 import { Sheet, Spinner, cx } from './ui'
 import { LiquidLogo } from '../brand/LiquidLogo'
 import { useLiquidGlass } from '../brand/liquidGlass'
+import { lightTap } from '../lib/haptics'
+import { TabLens, bendTabBar } from './tabBarMotion'
 import { MovingGradient } from '../brand/MovingGradient'
 import { AccentContext, ModeToggle, SideContext, useMode, useSide, type Accent } from './theme'
 
 /**
  * A liquid-glass lens that slides (with a little overshoot) to whichever link in `container`
- * is the current page. Measured from the DOM, so it works for the tab bar and the sidebar.
+ * is the current page in the sidebar. (The tab bar has its own: TabLens.)
  */
 function NavLens({ container, pathname }: { container: RefObject<HTMLElement | null>; pathname: string }) {
   const [box, setBox] = useState<{ x: number; y: number; w: number; h: number } | null>(null)
@@ -310,18 +312,21 @@ export function AppShell() {
       {tabs.length > 1 && (
         <nav
           ref={tabGlass}
+          onPointerDown={bendTabBar}
           className="glass-strong fixed inset-x-3 z-30 mx-auto max-w-lg rounded-[26px] p-1.5 lg:hidden"
           style={{ bottom: 'calc(env(safe-area-inset-bottom) + 0.75rem)' }}
         >
           <div ref={tabRow} className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}>
-            <NavLens container={tabRow} pathname={pathname} />
+            <TabLens container={tabRow} pathname={pathname} />
             {tabs.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
+                onClick={lightTap}
                 className={({ isActive }) =>
                   cx(
-                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition active:scale-95',
+                    // before: the whole cell takes the tap, also its corners and the gaps between tabs
+                    'relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[20px] text-[11px] font-semibold transition-colors before:absolute before:-inset-x-0.5 before:-inset-y-1.5',
                     isActive ? 'text-brand-700' : 'text-slate-500',
                   )
                 }

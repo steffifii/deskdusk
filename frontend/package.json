@@ -16,6 +16,7 @@
   "dependencies": {
     "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^9.2.0",
+    "@capacitor/haptics": "^9.0.0",
     "@fontsource-variable/bricolage-grotesque": "^6.0.0",
     "@fontsource-variable/instrument-sans": "^6.0.0",
     "@react-three/fiber": "^9.8.2",

@@ -464,6 +464,9 @@ body.sky-theme .glass-strong {
     opacity 0.3s ease;
 }
 
+/* the highlight in the tab bar: moved by tabBarMotion.tsx, so no transition of its own on the transform */
+.tab-lens.tab-lens { transition: opacity 0.2s ease; }
+
 /* The rest of the name after the logo "D": a tight line box, nudged down so the letters' baseline
    lands on the logo's bottom edge (the drop below the baseline is the font's descent). */
 .wordmark-rest {
