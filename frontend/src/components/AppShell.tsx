@@ -151,7 +151,7 @@ export function Logo({ className, accent }: { className?: string; accent?: Accen
 
 /**
  * The open phone menu is an entry in the browser history, so Back closes it before it leaves the page.
- * (The Android app's Back button asks PhoneMenu directly, see MainActivity.java.)
+ * (The Android app's Back button: lib/androidBack.tsx.)
  */
 function usePhoneMenu(state: unknown) {
   const navigate = useNavigate()

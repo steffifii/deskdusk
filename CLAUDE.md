@@ -106,7 +106,8 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   and `NavLens`: the glass lens that slides (with overshoot) to the current tab / sidebar item.
 - Phone side menu (user, 2027-01-01; components/PhoneMenu.tsx, below 1024 px): menu button in the phone header, all of navFor(), frosted panel in
   the sidebar's colours (still gradient); only the panel is blurred, the page behind is dimmed and `inert`. Open = `location.state.menu`, so Back closes
-  it first; the Android Back button calls `window.deskduskBack` from MainActivity.java (no package).
+  it first. Android's Back button (user, 2027-01-01; lib/androidBack.tsx, called from MainActivity.java): closes the menu or a sheet, else the previous
+  page; on Home and the login page it closes the app. It keeps its own page list, cleared when the account or role changes. New overlays: `useBackCloses`.
 - Icons: Phosphor duotone (user, 2026-12-26), shapes copied into components/icons.tsx (MIT, credited there and in the
   README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
 - Reduced transparency (user, 2027-01-01): the block with that name in index.css makes every glass surface solid. New glass must work with it.

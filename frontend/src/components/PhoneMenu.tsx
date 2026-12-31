@@ -2,13 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'rea
 import { createPortal } from 'react-dom'
 import { Icon } from './icons'
 import type { Accent } from './theme'
-
-declare global {
-  interface Window {
-    /** Called by the Android app's Back button (MainActivity.java). True = the menu was open and is closing. */
-    deskduskBack?: () => boolean
-  }
-}
+import { useBackCloses } from '../lib/androidBack'
 
 /** Long enough for the slide out (index.css: .phone-menu). */
 const CLOSE_MS = 220
@@ -28,6 +22,7 @@ export function PhoneMenu({ open, onClose, accent, opener, children }: {
   const [mounted, setMounted] = useState(open)
   const closeButton = useRef<HTMLButtonElement>(null)
   if (open && !mounted) setMounted(true)
+  useBackCloses(open, onClose)
 
   useEffect(() => {
     if (open || !mounted) return
@@ -56,14 +51,9 @@ export function PhoneMenu({ open, onClose, accent, opener, children }: {
     onLaptop()
     window.addEventListener('keydown', onKey)
     laptop?.addEventListener('change', onLaptop)
-    window.deskduskBack = () => {
-      onClose()
-      return true
-    }
     return () => {
       window.removeEventListener('keydown', onKey)
       laptop?.removeEventListener('change', onLaptop)
-      delete window.deskduskBack
     }
   }, [open, onClose])
 

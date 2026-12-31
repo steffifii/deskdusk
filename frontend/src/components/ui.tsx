@@ -1,6 +1,7 @@
 import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLiquidGlass } from '../brand/liquidGlass'
+import { useBackCloses } from '../lib/androidBack'
 import { Link } from 'react-router'
 import { Icon, type IconName } from './icons'
 
@@ -140,6 +141,7 @@ export function LoadingBlock({ label = 'Loading…' }: { label?: string }) {
 /** Bottom sheet on mobile, centred dialog on larger screens. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const glassRef = useLiquidGlass<HTMLDivElement>({ strength: 10, active: open })
+  useBackCloses(open, onClose)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()

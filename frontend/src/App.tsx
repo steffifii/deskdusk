@@ -1,3 +1,4 @@
+import { AndroidBack } from './lib/androidBack'
 import { Navigate, Route, Routes } from 'react-router'
 import { SERVER } from './api/mode'
 import { AppShell } from './components/AppShell'
@@ -72,6 +73,8 @@ function companyPages() {
 
 export default function App() {
   return (
+    <>
+    <AndroidBack />
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/choose" element={<ChooseContextPage />} />
@@ -133,5 +136,6 @@ export default function App() {
 
       <Route path="*" element={<RootRedirect />} />
     </Routes>
+    </>
   )
 }

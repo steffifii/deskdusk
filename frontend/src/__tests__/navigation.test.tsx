@@ -76,7 +76,6 @@ it('Back closes the menu and stays on the page, also from the Android app', asyn
   await closed()
   expect(path()).toBe('/employee/wallet')
 
-  expect(window.deskduskBack).toBeUndefined() // closed: Android does what it always did
   await openMenu()
   act(() => {
     expect(window.deskduskBack!()).toBe(true)

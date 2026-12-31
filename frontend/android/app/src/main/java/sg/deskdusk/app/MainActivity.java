@@ -11,12 +11,13 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // Back closes the side menu first (window.deskduskBack in PhoneMenu.tsx); otherwise it does what it always did.
+        // The web app decides (lib/androidBack.tsx): close the menu or a sheet, go to the previous page, or
+        // (on Home and the login page) nothing, and then Android closes the app.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                getBridge().getWebView().evaluateJavascript("!!(window.deskduskBack && window.deskduskBack())", closedMenu -> {
-                    if ("true".equals(closedMenu)) return;
+                getBridge().getWebView().evaluateJavascript("!!(window.deskduskBack && window.deskduskBack())", handled -> {
+                    if ("true".equals(handled)) return;
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
                     setEnabled(true);
