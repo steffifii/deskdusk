@@ -109,6 +109,7 @@ Don't use: gradient text, emoji, ALL-CAPS labels, rules under headings, one word
   it first; the Android Back button calls `window.deskduskBack` from MainActivity.java (no package).
 - Icons: Phosphor duotone (user, 2026-12-26), shapes copied into components/icons.tsx (MIT, credited there and in the
   README); small symbols (plus, minus, check, x, arrows, carets) without the tint. No icon dependency.
+- Reduced transparency (user, 2027-01-01): the block with that name in index.css makes every glass surface solid. New glass must work with it.
 - Fonts: Bricolage Grotesque (`font-display`: titles, big figures) + Instrument Sans (everything else).
 - Motion: pages ease in once (`.page-enter`, keyed by path), press feedback, sliding nav lens, pointer light.
 - Phone tab bar (user, 2027-01-01; components/tabBarMotion.tsx): it bends to 0.96 around the tap and springs back, its highlight stretches towards the
