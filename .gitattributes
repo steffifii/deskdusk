@@ -8,3 +8,5 @@ gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.webp binary
+# copied from Windows to a Linux server: Windows line endings would end up inside passwords in .env
+deploy/** text=auto eol=lf

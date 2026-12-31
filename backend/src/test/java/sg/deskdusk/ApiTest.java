@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 @Import({EmbeddedDatabase.class, FakeStripe.class})
 public abstract class ApiTest {
 
-  protected static final String SECRET = "only for tests, never for a real server";
+  public static final String SECRET = "only for tests, never for a real server";
   protected static final String WEBHOOK_SECRET = "whsec_made_up";
 
   public record Reply(int status, JsonNode body) {

@@ -11,3 +11,6 @@ dist
 # database backups hold personal data
 *.dump
 backups/
+
+# the server's program, copied here before it goes to the server
+deploy/api/*.jar

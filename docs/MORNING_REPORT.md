@@ -63,7 +63,7 @@ No known failures are left.
 ## Not tested, because it needs you
 
 - **Real Stripe page.** I have no test keys. I used a stand-in page that sends the same kind of signed messages.
-- **Docker.** It isn't installed, so `backend/Dockerfile`, `scripts/Dockerfile`, `docker-compose.yml` and `deploy/compose.yaml` have never been run.
+- **Docker.** It isn't installed, so `docker-compose.yml` and everything in `deploy/` have never been run. Part 3 of `docs/DEPLOY.md` tests it on the server.
 - **Neon, Oracle Cloud, Cloudflare.** The steps in `docs/DEPLOY.md` come from their documentation and haven't been tried.
 - **APK.** Your computer has Android SDK 34 and the project needs 37. Installing it means accepting Google's licence.
 - **Real phones.** Phone and tablet sizes were checked in Chrome on this laptop (31 December, below), not on a real iPhone or Android.
@@ -103,8 +103,8 @@ Only step 1 matters now. The rest is for when you want it online.
    You already have PostgreSQL 17, so Docker isn't needed.
 4. **Put it online**: follow `docs/DEPLOY.md` in order (rewritten on 1 January 2027: Neon, an Oracle Cloud free server, Stripe,
    Cloudflare Pages). Demo mode is not for real people.
-5. **First admin**, for real use only: `docs/DEPLOY.md`, part 12.
+5. **First admin**, for real use only: `docs/DEPLOY.md`, part 13.
 6. **Android app**: `docs/DEPLOY.md`, "Android app".
-7. **Daily backup**: `docs/DEPLOY.md`, part 11, before anyone real uses it.
+7. **Daily backup**: `docs/DEPLOY.md`, part 12, before anyone real uses it.
 8. **Merge into `main`** when you are happy. Pushing `main` makes Netlify rebuild and uses a deploy: stop Netlify's automatic
    builds first if you want to save them. Tell me when, and I'll do it.

@@ -1,14 +1,17 @@
 # What runs on the online server. Step by step: docs/DEPLOY.md
-#   docker compose up -d --build            start, or update after "git pull"
-#   docker compose run --rm --build backup  save a backup now
+#   docker compose up -d --build            start, or update after copying a new app.jar
+#   docker compose run --rm backup          save a backup now
+name: deskdusk
 services:
-  # the DeskDusk server. Not open to the internet itself: only Caddy can reach it
+  # the DeskDusk server. Closed to the internet: only Caddy, and the server itself (an SSH tunnel), can reach it
   api:
-    build: ../backend
+    build: ./api
     image: deskdusk-api
     restart: unless-stopped # comes back after a crash or a reboot
     env_file: .env
     mem_limit: 1g
+    ports:
+      - "127.0.0.1:8080:8080" # 127.0.0.1 = this machine only. Never remove it
     logging: &small-logs
       driver: local
       options:
@@ -31,12 +34,13 @@ services:
   # only runs when asked
   backup:
     profiles: [backup]
-    build: ../scripts
-    image: deskdusk-backup
+    image: postgres:17
+    entrypoint: ["bash", "/scripts/db-backup.sh"]
     environment:
       BACKUP_DATABASE_URL: ${BACKUP_DATABASE_URL:-}
       BACKUP_DIR: /backups
     volumes:
+      - ./scripts:/scripts:ro
       - ./backups:/backups
 
 volumes:

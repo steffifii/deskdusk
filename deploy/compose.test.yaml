@@ -1,0 +1,41 @@
+# A trial run on the server with a temporary database: docs/DEPLOY.md, part 3. Nothing here is open to the internet.
+#   docker compose -f compose.test.yaml up -d --build     start
+#   docker compose -f compose.test.yaml down -v           stop, and DELETE the temporary database
+name: deskdusk-test
+services:
+  api:
+    build: ./api
+    image: deskdusk-api
+    restart: unless-stopped
+    mem_limit: 1g
+    environment:
+      DATABASE_URL: jdbc:postgresql://testdb:5432/deskdusk
+      DATABASE_USERNAME: deskdusk
+      DATABASE_PASSWORD: temporary # not a secret: this database can only be reached by the api container
+      JWT_SECRET: ${JWT_SECRET:?fill in JWT_SECRET in .env first}
+      WEB_URL: http://localhost:5173 # the web app on your laptop
+      SPRING_PROFILES_ACTIVE: demo
+    ports:
+      - "127.0.0.1:8080:8080" # 127.0.0.1 = this machine only
+    depends_on:
+      testdb:
+        condition: service_healthy
+
+  testdb:
+    image: postgres:17
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      POSTGRES_DB: deskdusk
+      POSTGRES_USER: deskdusk
+      POSTGRES_PASSWORD: temporary
+    volumes:
+      - testdb:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U deskdusk -d deskdusk"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  testdb:

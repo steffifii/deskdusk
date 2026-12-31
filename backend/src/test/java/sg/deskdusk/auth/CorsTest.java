@@ -13,10 +13,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
+import sg.deskdusk.ApiTest;
 import sg.deskdusk.EmbeddedDatabase;
 
 /** Browsers may only read our answers on our own web app and in the Android app. */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "deskdusk.web-url=https://app.example.com")
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {
+    "deskdusk.web-url=https://app.example.com", "deskdusk.jwt-secret=" + ApiTest.SECRET})
 @Import(EmbeddedDatabase.class)
 class CorsTest {
 

@@ -25,7 +25,7 @@ import org.springframework.test.context.ActiveProfiles;
  * Backs up the demo database with the real scripts, restores it into another database and compares everything.
  * Skipped when PostgreSQL 17's own tools aren't on this computer.
  */
-@SpringBootTest
+@SpringBootTest(properties = "deskdusk.jwt-secret=" + ApiTest.SECRET)
 @ActiveProfiles("demo")
 @Import(EmbeddedDatabase.class)
 class BackupTest {
@@ -106,7 +106,7 @@ class BackupTest {
 
   private static Run script(Map<String, String> settings, String name, String... args) throws IOException, InterruptedException {
     String bash = Files.exists(WINDOWS_BASH) ? WINDOWS_BASH.toString() : "bash";
-    var command = new ProcessBuilder(Stream.concat(Stream.of(bash, "../scripts/" + name), Stream.of(args)).toList()).redirectErrorStream(true);
+    var command = new ProcessBuilder(Stream.concat(Stream.of(bash, "../deploy/scripts/" + name), Stream.of(args)).toList()).redirectErrorStream(true);
     command.environment().putAll(settings);
     Process process = command.start();
     String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);

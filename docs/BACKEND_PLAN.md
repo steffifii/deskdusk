@@ -21,7 +21,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | 4 | Stripe top-ups | Done, except trying it with the user's own Stripe test keys |
 | 5 | Tuition, manager and admin features | Done |
 | 6 | Connect the frontend | Done |
-| 7 | Deployment setup, backups, guides | Done (`docs/DEPLOY.md`). Nothing is deployed; the Dockerfiles and the APK haven't been built yet. Since 2027-01-01 the plan is an Oracle Cloud free server instead of Cloud Run |
+| 7 | Deployment setup, backups, guides | Done (`docs/DEPLOY.md`). Nothing is deployed; the Docker image and the APK haven't been built yet. Since 2027-01-01 the plan is an Oracle Cloud free server instead of Cloud Run |
 
 ## Decisions
 
@@ -173,17 +173,17 @@ Three situations, three tools:
 
 ### Daily copy outside Neon
 
-- `scripts/db-backup.sh` runs `pg_dump` (custom format) over Neon's direct, not pooled, connection, and checks that
+- `deploy/scripts/db-backup.sh` runs `pg_dump` (custom format) over Neon's direct, not pooled, connection, and checks that
   the file can be read.
 - `docs/DEPLOY.md` sets up a nightly backup on the server, keeping 30 days, and a weekly copy to the user's computer.
-- Until then the script can be run by hand.
+- The script can also be run by hand.
 - Backups contain personal data: never in Git, and never in a public place.
 
 ### Restoring
 
 1. Stop the API, so nothing is written during the restore.
 2. Restore into a **new** Neon branch or database. Never overwrite the damaged one.
-3. Run `scripts/db-verify.sh`: migrations are complete, every wallet balance equals its ledger total, no overlapping
+3. Run `deploy/scripts/db-verify.sh`: migrations are complete, every wallet balance equals its ledger total, no overlapping
    bookings, and row counts look right.
 4. Reconcile Stripe (below).
 5. Point `DATABASE_URL` at the restored database, start the API, and keep the old database until all is well.

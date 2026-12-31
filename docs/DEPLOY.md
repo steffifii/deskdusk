@@ -10,72 +10,34 @@ A step-by-step guide. **Nothing here has been done yet.** The steps come from ea
 | Database | Neon PostgreSQL | only the server uses it | Free plan |
 | Card top-ups | Stripe, **test mode only** | | Free, no real money |
 
+The order: make the server (1), build DeskDusk on your laptop and copy it over (2), **test it there with a throw-away database**
+(3), switch to Neon (4), and only then the domain, HTTPS, Stripe and the web app (5 to 8).
+
 > **Warning: demo mode is not for real people.**
 > These steps start with demo mode on (`SPRING_PROFILES_ACTIVE=demo`). Its password is public and anyone can log in as the
 > platform admin with one tap, see everything, and wipe it with "Reset demo data". Never enter a real name, phone number,
-> email or student while it is on. Before real use, do [part 12](#12-switching-to-real-use).
+> email or student while it is on. Before real use, do [part 13](#13-switching-to-real-use).
 
 Three rules:
 
-- Never put a password or key in Git, a chat or a screenshot. **This GitHub repository is public.**
+- Never put a password or key in Git, a chat or a screenshot. **This GitHub repository is public.** Passwords live only in the
+  file `.env` on the server.
 - Do the parts in order. Each ends with a check: don't go on until it works.
-- **PowerShell** means the blue window on your own computer. **Server** means the window after you connect with `ssh` (part 3).
+- **PowerShell** means the blue window on your laptop. **Server** means the window after you connect with `ssh` (part 1d).
 
-You need: about two hours, a GitHub login, a card for Oracle's sign-up check, and the person who controls `nsgspace.com`.
+You need a card for Oracle's sign-up check, Java 21 on the laptop (already there), and, from part 5, the person who controls
+`nsgspace.com`. You don't need Docker on the laptop: it only runs on the server.
 
-## 1. Send the code to GitHub without waking Netlify
+## 1. Server: Oracle Cloud
 
-Netlify builds when `main` changes, or when someone opens a pull request into `main`. The new site needs neither: it uses the
-branch `backend`.
-
-1. Stop Netlify first, to be safe: open the site in Netlify, then **Project configuration > Developer settings > Continuous
-   deployment > Build settings > Configure**, and set **Build status** to **Stopped builds**. The old site stays online.
-2. On the same page, under **Branches and deploy contexts**, check that **Branch deploys** is **None**.
-3. In PowerShell, in the project folder:
-
-       git push origin backend
-
-4. GitHub may now offer "Compare & pull request". **Don't press it.** Don't merge into `main` either.
-
-**Check:** the `backend` branch is on GitHub, and Netlify's Deploys page shows nothing new.
-
-## 2. Database: Neon
-
-1. Sign up at [neon.com](https://neon.com) and create a project. Choose **Postgres 17** (18 is chosen by default: change it, the
-   backup tools here are version 17) and the region **AWS Asia Pacific (Singapore)**. The region can't be changed later.
-2. Press **Connect** and turn **Connection pooling off**. Show the password and copy the address. It looks like:
-
-       postgresql://USER:PASSWORD@ep-something.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
-
-3. Keep it somewhere private, such as a password manager. In part 5 you cut it up like this:
-
-| Setting | What to put |
-|---|---|
-| `DATABASE_URL` | `jdbc:postgresql://ep-something.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channelBinding=require` |
-| `DATABASE_USERNAME` | the `USER` part |
-| `DATABASE_PASSWORD` | the `PASSWORD` part |
-| `BACKUP_DATABASE_URL` | the whole address, exactly as Neon shows it |
-
-In `DATABASE_URL`: add `jdbc:` in front, take out `USER:PASSWORD@`, and write `channelBinding`, not `channel_binding` (the wrong
-spelling is silently ignored). `sslmode=require` encrypts the connection (SSL); `channelBinding=require` also makes sure it really
-is your database at the other end.
-
-**Check:** the address does **not** contain `-pooler`.
-
-Free plan limits: 1 GB of data, about 6 hours of history, and 100 compute hours a month, which is about 400 hours awake. The
-database sleeps after 5 quiet minutes and DeskDusk lets it. **Don't add an "uptime monitor" that opens the site every few
-minutes**: the hours would run out before the month ends and the app would stop.
-
-## 3. Server: Oracle Cloud
-
-### 3a. Sign up
+### 1a. Sign up
 
 1. Sign up for the Free Tier at [oracle.com/cloud/free](https://www.oracle.com/cloud/free/). It normally asks for a card to check
    who you are.
 2. For **home region** choose **Singapore**. Take care: free servers can only be made in the home region, so treat this choice as
    permanent.
 
-### 3b. Create the server
+### 1b. Create the server
 
 Menu (top left) > **Compute > Instances > Create instance**:
 
@@ -98,7 +60,7 @@ Press **Create**. When it is running, write down its **Public IP address**. Belo
 - **"Out of host capacity"**: no free Ampere servers right now. Try another availability domain if there is one, or later. Or see
   [the smaller server](#if-you-can-only-get-the-small-amd-server).
 
-### 3c. Open the doors in Oracle's network (first firewall)
+### 1c. Open the doors in Oracle's network (first firewall)
 
 1. **Networking > Virtual cloud networks**, open the new network, then its public subnet, then **Default Security List**.
 2. **Add Ingress Rules**, twice:
@@ -114,19 +76,28 @@ Press **Create**. When it is running, write down its **Public IP address**. Belo
 
 Leave the rule for port 22 alone: it is how you connect. Don't open 8080 or 5432.
 
-### 3d. Connect
+### 1d. Connect
 
-In PowerShell (change the file name to the key you saved):
+**PowerShell.** First put the key in its place (change the file name to the one you saved):
 
     mkdir -Force $HOME\.ssh
     move $HOME\Downloads\ssh-key-YOUR-DATE.key $HOME\.ssh\deskdusk.key
     icacls $HOME\.ssh\deskdusk.key /inheritance:r /grant:r "$($env:USERNAME):R"
-    ssh -i $HOME\.ssh\deskdusk.key ubuntu@SERVER-IP
 
-Answer `yes` the first time. You are in when the line starts with `ubuntu@deskdusk`. Keep a private copy of the key: without it
-you can't get in.
+Now three lines you need **every time you open a new PowerShell window**. Put your server's number in the third:
 
-### 3e. Open the doors on the server itself (second firewall)
+    cd $HOME\OneDrive\Documents\GitHub\deskdusk
+    $key = "$HOME\.ssh\deskdusk.key"
+    $server = "ubuntu@SERVER-IP"
+
+Connect:
+
+    ssh -i $key $server
+
+Answer `yes` the first time. You are in when the line starts with `ubuntu@deskdusk`; type `exit` to leave. Keep a private copy of
+the key: without it you can't get in.
+
+### 1e. Open the doors on the server itself (second firewall)
 
 Do this **before** installing Docker. **Server:**
 
@@ -142,12 +113,12 @@ rules below it do nothing.)
 - **Never turn on `ufw`** on this server. Oracle warns that it may not start again after a reboot.
 - Don't run `netfilter-persistent save` again once Docker is installed: it would also save Docker's own temporary rules.
 
-### 3f. Install Docker
+### 1f. Install Docker
 
 **Server** (from Docker's own guide; paste one block at a time):
 
     sudo apt update && sudo apt upgrade -y
-    sudo apt install -y ca-certificates curl git
+    sudo apt install -y ca-certificates curl
     sudo install -m 0755 -d /etc/apt/keyrings
     sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
     sudo chmod a+r /etc/apt/keyrings/docker.asc
@@ -173,60 +144,244 @@ administrator, so keep your key safe.)
 
 **Check:** `docker run --rm hello-world` says "Hello from Docker!".
 
-## 4. DNS records: the domain owner does this
+## 2. Build on the laptop, copy to the server
 
-`nsgspace.com` is looked after at the nameservers `ns1` and `ns2.globaldomaingroup.com`. The owner logs in where the domain was
-bought, opens its **DNS records**, and adds two. Add the first **now** and the second in **part 7**.
+The laptop makes one file, `app.jar`: the whole DeskDusk server. It works on every kind of processor. The server then wraps it in a
+Docker image. GitHub isn't involved.
 
-| When | Type | Name / Host | Value / Points to | TTL |
-|---|---|---|---|---|
-| Now | `A` | `api` | `SERVER-IP` (only the number) | 300, or automatic |
-| Part 7, step 4 | `CNAME` | `app` | `YOUR-PROJECT.pages.dev` | 300, or automatic |
+Close Chrome and other big programs first: the build needs some memory.
 
-- Some sites want the full name (`api.nsgspace.com`) instead of `api`.
-- **Don't change** any other record or the nameservers: the main website and email use them.
-- Don't add an `AAAA` record. If the form offers a "proxy" or "CDN" option, turn it off for both.
-- On 1 January 2027 neither name was in use, and no `CAA` record was blocking certificates.
+**Step 1. PowerShell:** build it. This takes a few minutes and says nothing when it works.
 
-**Check**, in PowerShell, after a few minutes: `nslookup api.nsgspace.com 8.8.8.8` shows `SERVER-IP`. Don't start part 5 before it
-does: the HTTPS certificate depends on it.
+    $env:MAVEN_OPTS = "-Xmx512m"
+    cd backend
+    .\mvnw.cmd -B -q clean package "-Dmaven.test.skip=true"
+    cd ..
 
-## 5. Start the server
+**Step 2. PowerShell:** put it with the server files.
 
-### 5a. Get the code
+    Copy-Item backend\target\deskdusk-backend-0.1.0.jar deploy\api\app.jar
+    (Get-Item deploy\api\app.jar).Length / 1MB
 
-**Server:**
+**Check:** a number around 50. (Git ignores this file.)
 
-    git clone --branch backend --single-branch https://github.com/steffifii/deskdusk.git
-    cd deskdusk/deploy
+**Step 3. PowerShell:** make sure there is no `.env` on the laptop's side, because it would replace the server's.
+
+    Test-Path deploy\.env
+
+**Check:** it says `False`.
+
+**Step 4. PowerShell:** copy the `deploy` folder, with the jar in it, to the server.
+
+    scp -i $key -r deploy "${server}:"
+
+**Step 5. Server:** look at what arrived, and at the processor.
+
+    ls ~/deploy ~/deploy/api
+    uname -m
+
+**Check:** you see `compose.yaml`, `compose.test.yaml` and `app.jar`. `aarch64` means ARM (64-bit), which is what Ampere is.
+
+## 3. Test on the server first
+
+This starts DeskDusk with the demo people and a **temporary PostgreSQL** next to it. Nothing is open to the internet: the port only
+listens on the server itself, and you reach it through a private tunnel. No domain, Neon or Stripe is needed.
+
+### 3a. Start it
+
+**Step 1. Server:** make the settings file, with a random secret in it.
+
+    cd ~/deploy
     cp .env.example .env
     chmod 600 .env
+    sed -i "s/^JWT_SECRET=.*/JWT_SECRET=$(openssl rand -hex 32)/" .env
     mkdir -m 700 backups
-    openssl rand -hex 32
-    nano .env
 
-`openssl` prints a long random value: copy it, it is your `JWT_SECRET`. `nano` is a simple editor: fill in the settings, then
-save with Ctrl+O, Enter, and leave with Ctrl+X.
+**Step 2. Server:** build the image and start. The first time takes a few minutes.
 
-### 5b. Every setting
+    docker compose -f compose.test.yaml up -d --build
 
-In `deploy/.env` on the server. No spaces around `=` and no quotes.
+**Step 3. Server:** check that the image fits the processor.
+
+    docker image inspect deskdusk-api --format '{{.Architecture}}'
+    docker compose -f compose.test.yaml ps
+
+**Check:** `arm64`, and both `api` and `testdb` are "Up", not "Restarting".
+
+### 3b. Were the tables made? (Flyway migrations)
+
+**Server**, after about half a minute:
+
+    docker compose -f compose.test.yaml logs api | grep -iE "migrat|Started Desk"
+    docker compose -f compose.test.yaml exec testdb psql -U deskdusk -c "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank"
+
+**Check:** the log says `Successfully applied 2 migrations` and `Started DeskDuskApplication`. The table has two rows, `schema` and
+`append only ledger`, both with `t` (true).
+
+### 3c. Is the port really closed?
+
+**Step 1. Server:**
+
+    sudo ss -tlnp | grep 8080
+
+**Check:** it says `127.0.0.1:8080`, not `0.0.0.0:8080` or `*:8080`.
+
+**Step 2. PowerShell** (type the server's number):
+
+    Test-NetConnection SERVER-IP -Port 8080 | Select-Object TcpTestSucceeded
+
+**Check:** `False`. This takes about 20 seconds. If it says `True`, stop: `docker compose -f compose.test.yaml down` on the server,
+and look for a rule for 8080 in part 1c.
+
+### 3d. Open the tunnel
+
+Open a **second PowerShell window**, type the three lines from part 1d, then:
+
+    ssh -i $key -N -L 8080:127.0.0.1:8080 $server
+
+It shows nothing and seems to hang: that is right. **Leave this window open.** While it runs, port 8080 on your laptop is the
+server's port 8080. Ctrl+C closes it.
+
+"Address already in use" means something on your laptop uses 8080, for example a DeskDusk server you started earlier. Stop that
+first.
+
+### 3e. Health and login
+
+In the **first PowerShell window**. Step 1, health:
+
+    $api = "http://127.0.0.1:8080/api"
+    Invoke-RestMethod "$api/health"
+
+**Check:** `ok` and `ok`. Step 2, log in as Ali:
+
+    $body = @{ email = 'ali@acme.test'; password = 'demo1234' } | ConvertTo-Json
+    $login = Invoke-RestMethod "$api/auth/login" -Method Post -ContentType 'application/json' -Body $body
+    $me = @{ Authorization = "Bearer $($login.token)" }
+    $login.me.user.fullName
+
+**Check:** `Ali Rahman`. Step 3, without a login it must refuse:
+
+    Invoke-RestMethod "$api/me"
+
+**Check:** a red error with `401`. That is what you want here.
+
+### 3f. Does the data survive a restart?
+
+**Step 1. PowerShell:** let Ali buy a kopi, and remember the balance.
+
+    $items = Invoke-RestMethod "$api/pantry/items" -Headers $me
+    $kopi = $items | Where-Object { $_.name -eq 'Kopi' }
+    $order = @{ lines = @(@{ itemId = $kopi.id; qty = 1 }); clientRequestId = [guid]::NewGuid() } | ConvertTo-Json -Depth 4
+    (Invoke-RestMethod "$api/wallets/me" -Headers $me).balanceCents
+    (Invoke-RestMethod "$api/pantry/orders" -Method Post -ContentType 'application/json' -Headers $me -Body $order).balanceCents
+
+**Check:** two numbers in cents, the second one lower. Write the second down.
+
+**Step 2. Server:** throw both containers away and make them again. The data is kept in a separate "volume".
+
+    docker compose -f compose.test.yaml down
+    docker compose -f compose.test.yaml up -d
+
+(Never add `-v` here: that deletes the data.)
+
+**Step 3. PowerShell**, after half a minute:
+
+    (Invoke-RestMethod "$api/wallets/me" -Headers $me).balanceCents
+
+**Check:** the same number as you wrote down.
+
+**Step 4. Server:** now a real reboot.
+
+    sudo reboot
+
+Wait two minutes. The tunnel has closed: start it again in the second window (3d), then repeat step 3. **Check:** still the same
+number, without you starting anything.
+
+### 3g. Memory
+
+**Server** (connect again first):
+
+    docker stats --no-stream
+    free -m
+
+**Check:** in `MEM USAGE / LIMIT`, `api` stays well under its limit of 1 GiB, and in `free -m` the "available" number is above 500.
+"Used" should also be more than 20% of "total", or Oracle may think the server is idle (see 1b). If it is less, make the server
+smaller later: Instances, your server, edit the shape, 3 GB.
+
+### 3h. Optional: click through the app
+
+The web app on your laptop can use the server through the tunnel. **PowerShell**, in the first window:
+
+    cd frontend
+    $env:VITE_API_MODE = "http"
+    npm run dev
+
+Open `http://localhost:5173` and use the one-tap logins. Stop with Ctrl+C, then:
+
+    Remove-Item Env:VITE_API_MODE
+    cd ..
+
+Card top-ups say they aren't set up: that comes in part 7.
+
+## 4. Remove the temporary database, switch to Neon
+
+### 4a. Remove it
+
+**Server.** This **deletes** the temporary database for good. Only do it with `compose.test.yaml` in the line:
+
+    cd ~/deploy
+    docker compose -f compose.test.yaml down -v
+    docker volume ls
+
+**Check:** no volume with `deskdusk-test` in its name is left.
+
+### 4b. Make the Neon database
+
+1. Sign up at [neon.com](https://neon.com) and create a project. Choose **Postgres 17** (18 is chosen by default: change it, the
+   backup tools here are version 17) and the region **AWS Asia Pacific (Singapore)**. The region can't be changed later.
+2. Press **Connect** and turn **Connection pooling off**. Show the password and copy the address. It looks like:
+
+       postgresql://USER:PASSWORD@ep-something.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+
+3. Keep it somewhere private, such as a password manager. In 4c you cut it up like this:
+
+| Setting | What to put |
+|---|---|
+| `DATABASE_URL` | `jdbc:postgresql://ep-something.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channelBinding=require` |
+| `DATABASE_USERNAME` | the `USER` part |
+| `DATABASE_PASSWORD` | the `PASSWORD` part |
+| `BACKUP_DATABASE_URL` | the whole address, exactly as Neon shows it |
+
+In `DATABASE_URL`: add `jdbc:` in front, take out `USER:PASSWORD@`, and write `channelBinding`, not `channel_binding` (the wrong
+spelling is silently ignored). `sslmode=require` encrypts the connection (SSL); `channelBinding=require` also makes sure it really
+is your database at the other end.
+
+**Check:** the address does **not** contain `-pooler`.
+
+Free plan limits: 1 GB of data, about 6 hours of history, and 100 compute hours a month, which is about 400 hours awake. The
+database sleeps after 5 quiet minutes and DeskDusk lets it. **Don't add an "uptime monitor" that opens the site every few
+minutes**: the hours would run out before the month ends and the app would stop.
+
+### 4c. Every setting
+
+**Server:** `nano ~/deploy/.env` opens a simple editor. Fill in the three `DATABASE_` settings and `BACKUP_DATABASE_URL` now. Save
+with Ctrl+O, Enter; leave with Ctrl+X. No spaces around `=` and no quotes.
 
 | Setting | What it does | Where to get it |
 |---|---|---|
-| `DATABASE_URL` | where the database is | part 2 |
-| `DATABASE_USERNAME` | database user | part 2 |
-| `DATABASE_PASSWORD` | database password | part 2 |
-| `JWT_SECRET` | signs logins and password links. Changing it logs everyone out | `openssl rand -hex 32` |
+| `DATABASE_URL` | where the database is | 4b |
+| `DATABASE_USERNAME` | database user | 4b |
+| `DATABASE_PASSWORD` | database password | 4b |
+| `JWT_SECRET` | signs logins and password links. Changing it logs everyone out | already filled in by 3a. A new one: `openssl rand -hex 32` |
 | `WEB_URL` | the only website allowed to use the server (CORS), and the address in password links | `https://app.nsgspace.com`, no `/` at the end |
-| `STRIPE_SECRET_KEY` | starts a card top-up. Empty = top-ups off | part 6, starts with `sk_test_` |
-| `STRIPE_WEBHOOK_SECRET` | proves a payment message is from Stripe | part 6, starts with `whsec_` |
+| `STRIPE_SECRET_KEY` | starts a card top-up. Empty = top-ups off | part 7, starts with `sk_test_` |
+| `STRIPE_WEBHOOK_SECRET` | proves a payment message is from Stripe | part 7, starts with `whsec_` |
 | `SPRING_PROFILES_ACTIVE` | `demo` = the 9 demo people. Empty = real use | you choose; see the warning at the top |
-| `BACKUP_DATABASE_URL` | lets the backup read the database | part 2 |
+| `BACKUP_DATABASE_URL` | lets the backup read the database | 4b |
 
-`PORT` also exists. Leave it out: the server uses 8080, which only Caddy can reach.
+`PORT` also exists. Leave it out: the server uses 8080.
 
-For Cloudflare (part 7). These are **not secret**: they end up inside the app.
+Cloudflare gets three more in part 8. These are **not secret**: they end up inside the app.
 
 | Setting | What it does | Value |
 |---|---|---|
@@ -234,33 +389,66 @@ For Cloudflare (part 7). These are **not secret**: they end up inside the app.
 | `VITE_API_URL` | where the server is | `https://api.nsgspace.com`, no `/api`, no `/` at the end |
 | `NODE_VERSION` | the version of the build tool | `22` |
 
-### 5c. Build and start
+### 4d. Start with Neon
 
-**Server**, in `~/deskdusk/deploy`:
+**Step 1. Server:** start only DeskDusk, not yet the HTTPS part.
 
-    uname -m
-    docker compose up -d --build
+    cd ~/deploy
+    docker compose up -d --build api
+    docker compose logs api | grep -iE "migrat|Started Desk"
+
+**Check:** again `Successfully applied 2 migrations` and `Started DeskDuskApplication`. If it isn't there after a minute, read
+`docker compose logs --tail 50 api`: usually one of the `DATABASE_` settings.
+
+**Step 2. PowerShell**, with the tunnel (3d) open: repeat the health and login steps of 3e. **Check:** the same answers.
+
+**Step 3. Server:** save a first backup, to see that this works too.
+
+    docker compose run --rm backup
+
+**Check:** `Saved /backups/deskdusk-....dump`.
+
+## 5. DNS records: the domain owner does this
+
+`nsgspace.com` is looked after at the nameservers `ns1` and `ns2.globaldomaingroup.com`. The owner logs in where the domain was
+bought, opens its **DNS records**, and adds two. Add the first **now** and the second in **part 8**.
+
+| When | Type | Name / Host | Value / Points to | TTL |
+|---|---|---|---|---|
+| Now | `A` | `api` | `SERVER-IP` (only the number) | 300, or automatic |
+| Part 8c | `CNAME` | `app` | `YOUR-PROJECT.pages.dev` | 300, or automatic |
+
+- Some sites want the full name (`api.nsgspace.com`) instead of `api`.
+- **Don't change** any other record or the nameservers: the main website and email use them.
+- Don't add an `AAAA` record. If the form offers a "proxy" or "CDN" option, turn it off for both.
+- On 1 January 2027 neither name was in use, and no `CAA` record was blocking certificates.
+
+**Check**, in PowerShell, after a few minutes: `nslookup api.nsgspace.com 8.8.8.8` shows `SERVER-IP`. Don't start part 6 before it
+does: the HTTPS certificate depends on it.
+
+## 6. Turn on HTTPS
+
+**Step 1. Server:**
+
+    cd ~/deploy
+    docker compose up -d
     docker compose ps
 
-`uname -m` shows the processor: `aarch64` means ARM, which is what Ampere is. A Docker image only runs on the kind of processor
-it was built for. Building **on the server itself**, as here, always makes the right kind. The first build takes several
-minutes.
-
-This starts two containers: `api` (DeskDusk) and `caddy`, which gets the HTTPS certificate for `api.nsgspace.com` and renews it
-by itself. The first start also creates the tables and, in demo mode, the demo people.
+This adds the second container, `caddy`. It gets the HTTPS certificate for `api.nsgspace.com`, renews it by itself, and passes
+visitors on to `api`. Port 8080 stays closed.
 
 **Check:** open `https://api.nsgspace.com/api/health`. It says `"status":"ok","database":"ok"` with a padlock. If not:
 
 | You see | Look at |
 |---|---|
-| Nothing loads, or a timeout | the two firewalls (3c, 3e) and the DNS record (4) |
+| Nothing loads, or a timeout | the two firewalls (1c, 1e) and the DNS record (5) |
 | A certificate warning | `docker compose logs caddy`. Usually the DNS record came too late: `docker compose restart caddy` |
 | Error 502 | the server is still starting (wait a minute) or stopped: `docker compose logs api` |
 | `"database":"unreachable"` | the three `DATABASE_` settings |
 
 After changing `.env`, run `docker compose up -d` again.
 
-## 6. Card top-ups: Stripe test mode
+## 7. Card top-ups: Stripe test mode
 
 1. In the [Stripe dashboard](https://dashboard.stripe.com), open the account menu, **Sandboxes**, and choose or create one. Stay
    in it. Never activate live payments for this: the server refuses live keys.
@@ -272,9 +460,9 @@ After changing `.env`, run `docker compose up -d` again.
      `checkout.session.async_payment_failed`, `checkout.session.expired`
    - type **Webhook endpoint**, address `https://api.nsgspace.com/api/stripe/webhook`
 4. Press **Reveal secret** and copy it, `whsec_...`. It isn't the one `stripe listen` prints on your own computer.
-5. On the server, put both in `.env` (`nano .env`), then `docker compose up -d`.
+5. On the server, put both in `.env` (`nano ~/deploy/.env`), then `docker compose up -d`.
 
-**Check** after part 7: top up S$10 with card `4242 4242 4242 4242`, any future date, any CVC. The balance goes up, and Stripe's
+**Check** after part 8: top up S$10 with card `4242 4242 4242 4242`, any future date, any CVC. The balance goes up, and Stripe's
 **Event deliveries** shows a `200`.
 
 Stripe tries a failed test message only three times over a few hours. If the server was down longer, ask Stripe for the missed
@@ -282,7 +470,25 @@ payments since a day (safe to repeat):
 
     docker compose run --rm api topups reconcile 2027-01-01
 
-## 7. Web app: Cloudflare Pages
+## 8. Web app: Cloudflare Pages
+
+### 8a. Send the code to GitHub without waking Netlify
+
+This is the first and only part that needs GitHub: Cloudflare builds the web app from it. Netlify builds when `main` changes, or
+when someone opens a pull request into `main`. The new site needs neither: it uses the branch `backend`.
+
+1. Stop Netlify first, to be safe: open the site in Netlify, then **Project configuration > Developer settings > Continuous
+   deployment > Build settings > Configure**, and set **Build status** to **Stopped builds**. The old site stays online.
+2. On the same page, under **Branches and deploy contexts**, check that **Branch deploys** is **None**.
+3. In PowerShell, in the project folder:
+
+       git push origin backend
+
+4. GitHub may now offer "Compare & pull request". **Don't press it.** Don't merge into `main` either.
+
+**Check:** the `backend` branch is on GitHub, and Netlify's Deploys page shows nothing new.
+
+### 8b. Make the project
 
 1. Sign up at [cloudflare.com](https://www.cloudflare.com). **Workers & Pages > Create application**. Cloudflare suggests Workers
    first: look at the bottom for **Pages** (**Get started** or **Continue to Pages**).
@@ -296,14 +502,17 @@ payments since a day (safe to repeat):
 | Build command | `npm run build` |
 | Build output directory | `dist` |
 | Root directory (advanced) | `frontend` |
-| Environment variables | the three from 5b: `VITE_API_MODE`, `VITE_API_URL`, `NODE_VERSION` |
+| Environment variables | the three from 4c: `VITE_API_MODE`, `VITE_API_URL`, `NODE_VERSION` |
 
    Press **Save and Deploy**. The free plan has 500 builds a month.
-3. When it is built: **Custom domains > Set up a custom domain**, type `app.nsgspace.com`, **Continue**. Do this **before** the DNS
+
+### 8c. The address
+
+1. When it is built: **Custom domains > Set up a custom domain**, type `app.nsgspace.com`, **Continue**. Do this **before** the DNS
    record, or visitors get error 522.
-4. The domain owner now adds the `CNAME` from [part 4](#4-dns-records-the-domain-owner-does-this), with the project's real
+2. The domain owner now adds the `CNAME` from [part 5](#5-dns-records-the-domain-owner-does-this), with the project's real
    `.pages.dev` address. Wait until Cloudflare says **Active**.
-5. **Settings > Build > Branch control**: set preview branches to **None**, so only `backend` is built.
+3. **Settings > Build > Branch control**: set preview branches to **None**, so only `backend` is built.
 
 **Check:** open `https://app.nsgspace.com`, log in as Ali with one tap, and refresh the page.
 
@@ -319,19 +528,16 @@ but every login says it can't reach the server, compare `WEB_URL` with the addre
 
 There must be a line `Access-Control-Allow-Origin: https://app.nsgspace.com`. With any other website in `Origin` the answer is 403.
 
-## 8. Test a restart
+## 9. Test a restart
 
 **Server:** `sudo reboot`. Wait two minutes, then open `https://api.nsgspace.com/api/health` again. Docker starts with the server,
 and both containers have `restart: unless-stopped`, so they come back by themselves, also after a crash.
 
 The exception: containers you stopped yourself (`docker compose stop`) stay off until `docker compose up -d`.
 
-Then connect again and run `free -m`. "Used" should be clearly more than 20% of "total" (see "idle" in 3b). If it isn't, make the
-server smaller: Instances, your server, edit the shape, 3 GB.
+## 10. Logs and everyday commands
 
-## 9. Logs and everyday commands
-
-**Server**, always in `~/deskdusk/deploy`:
+**Server**, always in `~/deploy`:
 
 | To do | Command |
 |---|---|
@@ -345,43 +551,60 @@ server smaller: Instances, your server, edit the shape, 3 GB.
 
 Old log lines are deleted by themselves (at most about 50 MB for each container).
 
-## 10. Updates
+## 11. Updates
 
-Pushing `backend` updates the **web app** by itself. The **server** updates only when you do it. When both changed, push with
-`git push origin backend` and do this straight away. **Server:**
+**The server.** Changes to the database happen when the new version starts and can't be undone by going back to older code. That is
+what the backup in step 1 is for.
 
-    cd ~/deskdusk/deploy
-    docker compose run --rm --build backup
-    git pull
+Step 1, **Server:**
+
+    cd ~/deploy
+    docker compose run --rm backup
+
+Step 2, **PowerShell** (the three lines from 1d first): build and copy again, as in part 2.
+
+    $env:MAVEN_OPTS = "-Xmx512m"
+    cd backend
+    .\mvnw.cmd -B -q clean package "-Dmaven.test.skip=true"
+    cd ..
+    Copy-Item backend\target\deskdusk-backend-0.1.0.jar deploy\api\app.jar
+    Test-Path deploy\.env
+    scp -i $key -r deploy "${server}:"
+
+`Test-Path` must say `False` before you run the last line. The server's own `.env` and backups stay as they are.
+
+Step 3, **Server:**
+
     docker compose up -d --build
     docker image prune -f
 
-The app is away for up to a minute. Check `/api/health`. Changes to the database happen at the start and can't be undone by going
-back to older code: that is what the backup on the second line is for.
+The app is away for up to a minute. Then check `/api/health`.
 
-About once a month, also update the server's own software: `sudo apt update && sudo apt upgrade -y`, then
-`docker compose pull caddy`, `docker compose up -d` and `sudo reboot`.
+**The web app** updates by itself after `git push origin backend` (PowerShell). When both changed, update the server first.
+
+**The server's own software**, about once a month: `sudo apt update && sudo apt upgrade -y`, then `docker compose pull caddy`,
+`docker compose up -d` and `sudo reboot`.
 
 Netlify stays asleep as long as nobody changes `main`, opens a pull request into it, or activates builds again.
 
-## 11. Backups
+## 12. Backups
 
 A backup holds personal data. Keep it private, never in Git.
 
-**By hand:** `docker compose run --rm --build backup`. It says `Saved /backups/deskdusk-....dump`; the file is in
-`~/deskdusk/deploy/backups`.
+**By hand:** `docker compose run --rm backup`. It says `Saved /backups/deskdusk-....dump`; the file is in
+`~/deploy/backups`.
 
 **Every night:** run `crontab -e` (choose nano) and add these two lines at the end. The server's clock is on UTC, so 19:00 is
 3 a.m. in Singapore. The second line deletes copies older than 30 days.
 
-    0 19 * * * cd ~/deskdusk/deploy && docker compose run --rm -T backup >> ~/backup.log 2>&1
-    30 19 * * * find ~/deskdusk/deploy/backups -name '*.dump' -mtime +30 -delete
+    0 19 * * * cd ~/deploy && docker compose run --rm -T backup >> ~/backup.log 2>&1
+    30 19 * * * find ~/deploy/backups -name '*.dump' -mtime +30 -delete
 
 **A copy somewhere else, every week.** If Oracle takes the server back, the copies on it are gone too. In PowerShell, to a folder
 **outside OneDrive**:
 
     mkdir -Force C:\deskdusk-backups
-    scp -i $HOME\.ssh\deskdusk.key "ubuntu@SERVER-IP:deskdusk/deploy/backups/*.dump" C:\deskdusk-backups\
+    scp -i $key "${server}:deploy/backups/*.dump" C:\deskdusk-backups\
 
 Look at the dates: nothing warns you if a nightly backup fails. The reason would be in `~/backup.log`.
 
@@ -392,20 +615,20 @@ Look at the dates: nothing warns you if a nightly backup fails. The reason would
    empty Neon database and, on your computer in **Git Bash** in the project folder:
 
        export RESTORE_DATABASE_URL='the address of the NEW database'
-       bash scripts/db-restore.sh /c/deskdusk-backups/deskdusk-....dump
+       bash deploy/scripts/db-restore.sh /c/deskdusk-backups/deskdusk-....dump
 
    It refuses a database that already has tables, and checks that every wallet matches its history. After a Neon restore, run that
-   check yourself: `DATABASE_URL_TO_CHECK='the address' bash scripts/db-verify.sh`.
+   check yourself: `DATABASE_URL_TO_CHECK='the address' bash deploy/scripts/db-verify.sh`.
 3. **Server:** put the new database in `.env` (all four database settings), then `docker compose up -d`.
 4. Ask Stripe for payments made after the backup: `docker compose run --rm api topups reconcile 2027-01-01` (the day of the
    backup). Bookings and pantry orders made after the backup are lost.
 5. Keep the old database for a while. Practise this every three months.
 
-## 12. Switching to real use
+## 13. Switching to real use
 
 Don't clean up the demo: start with an empty database.
 
-1. Create a **new, empty** Neon database (part 2).
+1. Create a **new, empty** Neon database (4b).
 2. In `.env`: the new database in all four settings, a **new** `JWT_SECRET`, and `SPRING_PROFILES_ACTIVE=` with nothing after it.
 3. `docker compose up -d`, then make the first admin. It asks for a name, email and password:
 
@@ -423,23 +646,18 @@ Before real customers, also:
 
 ## If you can only get the small AMD server
 
-`VM.Standard.E2.1.Micro` is also free but has 1 GB of memory: too little to build the app, and tight to run it. Build the image on
-your own computer instead, with [Docker Desktop](https://docs.docker.com/desktop/). This also works for an Ampere server.
+`VM.Standard.E2.1.Micro` is also free, with 1 GB of memory. The steps are the same, because the jar works on every processor and the
+image is built on the server: only `uname -m` says `x86_64` and the image says `amd64`. Memory will be very tight, most of all in
+part 3, where the database runs there too. Before part 3, give it 2 GB of "swap" (disk used as extra memory).
+**Server:**
 
-In PowerShell, in the project folder. Use the platform of the **server**: `linux/amd64` when `uname -m` says `x86_64`, `linux/arm64`
-when it says `aarch64`:
+    sudo fallocate -l 2G /swapfile
+    sudo chmod 600 /swapfile
+    sudo mkswap /swapfile
+    sudo swapon /swapfile
+    echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
-    docker buildx build --platform linux/amd64 --load -t deskdusk-api backend
-    docker image inspect deskdusk-api --format '{{.Architecture}}'
-    docker save -o $HOME\deskdusk-api.tar deskdusk-api
-    scp -i $HOME\.ssh\deskdusk.key $HOME\deskdusk-api.tar ubuntu@SERVER-IP:
-
-**Server**, in `~/deskdusk/deploy`, instead of `docker compose up -d --build`:
-
-    docker load -i ~/deskdusk-api.tar
-    docker compose up -d --no-build
-
-"exec format error" in the log means the image was built for the wrong processor.
+It will be slower. Prefer Ampere if you can get it.
 
 ## Android app (APK)
 
@@ -459,7 +677,7 @@ when you want prototype builds again.
   [public IP addresses](https://docs.oracle.com/en-us/iaas/Content/Network/Tasks/managingpublicIPs.htm)
 - Docker: [install on Ubuntu](https://docs.docker.com/engine/install/ubuntu/),
   [after installing](https://docs.docker.com/engine/install/linux-postinstall/),
-  [building for another processor](https://docs.docker.com/build/building/multi-platform/),
+  [publishing ports](https://docs.docker.com/engine/network/port-publishing/),
   [firewalls](https://docs.docker.com/engine/network/packet-filtering-firewalls/)
 - Caddy: [running with Docker Compose](https://caddyserver.com/docs/running), [automatic HTTPS](https://caddyserver.com/docs/automatic-https)
 - Neon: [Java](https://neon.com/docs/guides/java), [secure connections](https://neon.com/docs/connect/connect-securely),

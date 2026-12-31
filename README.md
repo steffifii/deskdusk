@@ -163,7 +163,7 @@ public/         Icons and logo
 Next to `frontend/`: `backend/` (the Spring Boot server, see its README), `docs/` (the backend plan),
 `deskdusk_schema.sql` (readable copy of the database) and `netlify.toml` (it has to stay here).
 
-`scripts/` has the backup, restore and check scripts for the database.
+`deploy/` has what the online server needs, with the backup, restore and check scripts in `deploy/scripts/`.
 
 ## Credits
 
