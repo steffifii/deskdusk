@@ -1,0 +1,44 @@
+# What runs on the online server. Step by step: docs/DEPLOY.md
+#   docker compose up -d --build            start, or update after "git pull"
+#   docker compose run --rm --build backup  save a backup now
+services:
+  # the DeskDusk server. Not open to the internet itself: only Caddy can reach it
+  api:
+    build: ../backend
+    image: deskdusk-api
+    restart: unless-stopped # comes back after a crash or a reboot
+    env_file: .env
+    mem_limit: 1g
+    logging: &small-logs
+      driver: local
+      options:
+        max-size: 10m
+        max-file: "5"
+
+  # gets and renews the HTTPS certificate, and passes visitors on to the server
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./conf:/etc/caddy:ro
+      - caddy_data:/data # the certificates: keep this
+      - caddy_config:/config
+    logging: *small-logs
+
+  # only runs when asked
+  backup:
+    profiles: [backup]
+    build: ../scripts
+    image: deskdusk-backup
+    environment:
+      BACKUP_DATABASE_URL: ${BACKUP_DATABASE_URL:-}
+      BACKUP_DIR: /backups
+    volumes:
+      - ./backups:/backups
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,4 @@
+# The address of the server. Caddy gets the HTTPS certificate for it by itself.
+api.nsgspace.com {
+	reverse_proxy api:8080
+}

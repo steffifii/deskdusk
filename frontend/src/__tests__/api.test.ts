@@ -54,9 +54,10 @@ describe('manager', () => {
 
   it('team spending includes bookings paid from the company wallet, under who booked them', async () => {
     const beta = await orgIdOf('mei@acme.test', 'Beta Co')
-    const spending = await manager.getTeamSpending(beta)
+    // Mei's 15-seat Hot Desk booking (S$600) was paid from Beta Co's company wallet a few days ago: maybe last month
+    const paid = (await manager.getCompanyWallet(beta)).transactions.find((t) => t.amountCents === -60000)!
+    const spending = await manager.getTeamSpending(beta, paid.createdAt.slice(0, 7))
     const mei = spending.byMember.find((m) => m.fullName.startsWith('Mei Tan'))!
-    // Mei's 15-seat Hot Desk booking (S$600) was paid from Beta Co's company wallet
     expect(mei.bookingsCents).toBeGreaterThanOrEqual(60000)
     expect(spending.totalCents).toBe(spending.byMember.reduce((n, m) => n + m.totalCents, 0))
   })

@@ -21,7 +21,7 @@ Approved by the user on 2026-12-30. Work happens on the `backend` branch.
 | 4 | Stripe top-ups | Done, except trying it with the user's own Stripe test keys |
 | 5 | Tuition, manager and admin features | Done |
 | 6 | Connect the frontend | Done |
-| 7 | Deployment setup, backups, guides | Done (`docs/DEPLOY.md`). Nothing is deployed; the Dockerfiles and the APK haven't been built yet |
+| 7 | Deployment setup, backups, guides | Done (`docs/DEPLOY.md`). Nothing is deployed; the Dockerfiles and the APK haven't been built yet. Since 2027-01-01 the plan is an Oracle Cloud free server instead of Cloud Run |
 
 ## Decisions
 
@@ -175,8 +175,7 @@ Three situations, three tools:
 
 - `scripts/db-backup.sh` runs `pg_dump` (custom format) over Neon's direct, not pooled, connection, and checks that
   the file can be read.
-- Stage 7 documents a daily Cloud Run job writing to a private Google Cloud Storage bucket in Singapore, keeping
-  30 days, with an alert if a run fails. The user sets it up. Expected cost at this size: cents a month.
+- `docs/DEPLOY.md` sets up a nightly backup on the server, keeping 30 days, and a weekly copy to the user's computer.
 - Until then the script can be run by hand.
 - Backups contain personal data: never in Git, and never in a public place.
 
@@ -263,7 +262,7 @@ The app is in `frontend/` since 2026-12-30: paths such as `src/api/` in this pla
 
 ### Stage 7: deployment setup (nothing is deployed)
 
-- Dockerfile for Cloud Run, Cloudflare Pages settings, CORS, Neon connections, Android build.
+- Dockerfile for the server, Cloudflare Pages settings, CORS, Neon connections, Android build.
 - Backup, restore and verify scripts, the restore test, and the daily backup job instructions.
-- README guides for everything the user does: Docker, Stripe, Neon, Google Cloud, Cloudflare, APK, first admin,
+- README guides for everything the user does: Docker, Stripe, Neon, Oracle Cloud, Cloudflare, APK, first admin,
   backup and restore.

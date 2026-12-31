@@ -63,8 +63,8 @@ No known failures are left.
 ## Not tested, because it needs you
 
 - **Real Stripe page.** I have no test keys. I used a stand-in page that sends the same kind of signed messages.
-- **Docker.** It isn't installed, so `backend/Dockerfile`, `scripts/Dockerfile` and `docker-compose.yml` have never been run.
-- **Neon, Google Cloud, Cloudflare.** The steps in `docs/DEPLOY.md` come from their documentation and haven't been tried.
+- **Docker.** It isn't installed, so `backend/Dockerfile`, `scripts/Dockerfile`, `docker-compose.yml` and `deploy/compose.yaml` have never been run.
+- **Neon, Oracle Cloud, Cloudflare.** The steps in `docs/DEPLOY.md` come from their documentation and haven't been tried.
 - **APK.** Your computer has Android SDK 34 and the project needs 37. Installing it means accepting Google's licence.
 - **Real phones.** Phone and tablet sizes were checked in Chrome on this laptop (31 December, below), not on a real iPhone or Android.
 
@@ -92,7 +92,6 @@ buttons touching the bottom edge of pop-ups, names and phone numbers cut off on 
 - The new screens only show with the real server, so the prototype looks as before.
 - A database without demo data has **no rooms or pantry items**. Sam's Rooms and Pantry pages add them.
 - There is no email service: the admin copies the password link and sends it.
-- `gcloud` on this computer is broken ("Python was not found"). `docs/DEPLOY.md` says how to fix it.
 
 ## What you need to do, step by step
 
@@ -102,10 +101,10 @@ Only step 1 matters now. The rest is for when you want it online.
 2. **Try real Stripe test cards** (free, about 15 minutes): `backend/README.md`, "Card top-ups".
 3. **A database that keeps its data** on this computer: `backend/README.md`, "Run it with a database that keeps its data".
    You already have PostgreSQL 17, so Docker isn't needed.
-4. **Put it online**: follow `docs/DEPLOY.md` in order: Neon, Stripe, Google Cloud Run, Cloudflare Pages. Google Cloud asks for
-   a card, so set the budget alert first. Decide before you start: demo, or real use.
-5. **First admin**, for real use only: `docs/DEPLOY.md`, part 1.
-6. **Android app**: `docs/DEPLOY.md`, part 5.
-7. **Daily backup**: `docs/DEPLOY.md`, part 6, before anyone real uses it.
+4. **Put it online**: follow `docs/DEPLOY.md` in order (rewritten on 1 January 2027: Neon, an Oracle Cloud free server, Stripe,
+   Cloudflare Pages). Demo mode is not for real people.
+5. **First admin**, for real use only: `docs/DEPLOY.md`, part 12.
+6. **Android app**: `docs/DEPLOY.md`, "Android app".
+7. **Daily backup**: `docs/DEPLOY.md`, part 11, before anyone real uses it.
 8. **Merge into `main`** when you are happy. Pushing `main` makes Netlify rebuild and uses a deploy: stop Netlify's automatic
    builds first if you want to save them. Tell me when, and I'll do it.

@@ -12,7 +12,7 @@ inside `frontend/`, unless they start with `backend/` or `docs/`. `netlify.toml`
 ## What we're building
 The frontend started as a clickable prototype on mock data. Since 2026-12-30 the user has approved a real backend:
 Spring Boot in `backend/`, PostgreSQL (Docker locally, Neon hosted), Stripe in **TEST mode only** (never live keys),
-Cloud Run + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it before backend work.
+an Oracle Cloud free server (deploy/compose.yaml, Caddy) + Cloudflare Pages. The full plan is `docs/BACKEND_PLAN.md`: read it before backend work.
 - Commit locally on the `backend` branch after each stage. **Never push, merge into main or deploy unless the user
   explicitly asks** (Netlify rebuilds when main is pushed and deploys are nearly used up).
 - Test each stage yourself and tell the user what you tested, what passed and what you couldn't (user, 2026-12-30).

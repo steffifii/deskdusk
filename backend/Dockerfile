@@ -1,4 +1,4 @@
-# The server as a container, for Cloud Run or any other host. Settings come from environment variables (.env.example).
+# The server as a container, see docs/DEPLOY.md. Settings come from environment variables (.env.example).
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml .
@@ -11,6 +11,6 @@ WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 RUN useradd --system deskdusk
 USER deskdusk
-# Cloud Run chooses the port and passes it as PORT
+# another port: set PORT
 EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]

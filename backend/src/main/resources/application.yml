@@ -10,6 +10,10 @@ spring:
     password: ${DATABASE_PASSWORD}
     hikari:
       maximum-pool-size: 5
+      # let go of every connection when nobody is using the app: open ones are pinged, which would keep a free Neon
+      # database awake all month and use up its hours
+      minimum-idle: 0
+      idle-timeout: 60000
 
   jackson:
     deserialization:
