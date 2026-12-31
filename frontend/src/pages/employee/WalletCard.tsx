@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useMyWallet } from '../../api/hooks'
 import { Icon } from '../../components/icons'
-import { Money } from '../../components/Money'
+import { FitMoney } from '../../components/Money'
 import { Spinner } from '../../components/ui'
 import { useBase } from './useBase'
 import { HeroCard } from '../../components/shared'
@@ -17,7 +17,7 @@ export function WalletCard({ showHistoryLink = true }: { showHistoryLink?: boole
         <Icon name="wallet" className="size-4" /> My wallet
       </p>
       <div className="mt-2 min-h-12 font-display text-[3.25rem] leading-none tabular-nums">
-        {wallet.data ? <Money cents={wallet.data.balanceCents} /> : <Spinner className="size-8 text-[#2b1d05]/70" />}
+        {wallet.data ? <FitMoney cents={wallet.data.balanceCents} size="3.25rem" /> : <Spinner className="size-8 text-[#2b1d05]/70" />}
       </div>
       <div className="relative mt-4 flex flex-wrap gap-2">
         <Link

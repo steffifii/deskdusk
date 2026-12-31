@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { useMyIncome, useMyRevenueShare, useMySessions } from '../../api/hooks'
 import { Badge, EmptyState, LoadingBlock, SectionTitle } from '../../components/ui'
 import { Greeting, QuickAction, StatTile } from '../../components/shared'
-import { Money } from '../../components/Money'
 import { formatRange, friendlyDate, sgParts, sgToday } from '../../lib/time'
 import { useActiveContext } from '../../session/SessionContext'
 import type { SessionView } from '../../types/api'
@@ -31,10 +30,11 @@ export default function TeacherHomePage() {
     <div className="space-y-8">
       <Greeting>Your classes, rooms and income at this centre.</Greeting>
 
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <StatTile icon="calendar" label="Upcoming sessions" value={all.filter((s) => Date.parse(s.booking.period.end) > Date.now()).length} to={`${base}/classes`} />
-        <StatTile icon="cash" label="Income this month" value={<Money cents={monthIncome} />} to={`${base}/income`} tone="green" />
-        <StatTile icon="chart" label="Revenue share owed" value={<Money cents={owed} />} to={`${base}/income`} tone="amber" />
+      {/* phones: the two amounts side by side under the count, three in a row left them too narrow */}
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
+        <StatTile className="col-span-2 sm:col-span-1" icon="calendar" label="Upcoming sessions" value={all.filter((s) => Date.parse(s.booking.period.end) > Date.now()).length} to={`${base}/classes`} />
+        <StatTile icon="cash" label="Income this month" cents={monthIncome} to={`${base}/income`} tone="green" />
+        <StatTile icon="chart" label="Revenue share owed" cents={owed} to={`${base}/income`} tone="amber" />
       </div>
 
       {needAttendance.length > 0 && (

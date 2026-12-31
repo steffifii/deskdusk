@@ -3,9 +3,10 @@ import { Link } from 'react-router'
 import { formatBps } from '../lib/money'
 import { formatMonth } from '../lib/time'
 import { useActiveContext, useSession } from '../session/SessionContext'
+import type { Cents } from '../types'
 import type { RevenueMonthRow } from '../types/api'
 import { Icon, type IconName } from './icons'
-import { Money } from './Money'
+import { FitMoney, Money } from './Money'
 import { Badge, cx } from './ui'
 import { useLiquidGlass } from '../brand/liquidGlass'
 import { MovingGradient } from '../brand/MovingGradient'
@@ -55,15 +56,20 @@ export function HeroCard({ children, className, gold }: { children: ReactNode; c
 }
 
 /** A figure with its label: no icon box, just the number set large. `icon` is kept for callers but not drawn. */
-export function StatTile({ label, value, to, tone = 'brand' }: { label: string; value: ReactNode; icon?: IconName; to?: string; tone?: 'brand' | 'amber' | 'green' }) {
+const STAT_SIZE = 'clamp(1.3rem, 5.4vw, 1.75rem)'
+
+/** `value` is a count, `cents` an amount of money (which shrinks to fit the tile). */
+export function StatTile({ label, value, cents, to, tone = 'brand', className }: { label: string; value?: ReactNode; cents?: Cents; icon?: IconName; to?: string; tone?: 'brand' | 'amber' | 'green'; className?: string }) {
   const toneClass = { brand: 'text-slate-900', amber: 'text-amber-800', green: 'text-emerald-800' }[tone]
   const body = (
     <>
-      <span className={cx('block font-display text-[clamp(1.3rem,5.4vw,1.75rem)] leading-none tabular-nums', toneClass)}>{value}</span>
+      <span className={cx('block font-display leading-none tabular-nums', toneClass)} style={{ fontSize: STAT_SIZE }}>
+        {cents === undefined ? value : <FitMoney cents={cents} size={STAT_SIZE} />}
+      </span>
       <span className="mt-1.5 block text-sm text-slate-500">{label}</span>
     </>
   )
-  const cls = 'block rounded-xl surface px-4 py-4'
+  const cls = cx('block rounded-xl surface px-4 py-4', className)
   return to ? (
     <Link to={to} className={cx(cls, 'transition hover:bg-slate-50')}>
       {body}

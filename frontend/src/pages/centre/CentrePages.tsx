@@ -34,7 +34,7 @@ export function CentreHomePage() {
             <StatTile icon="user" label="Teachers" value={o.data.teachers.length} to={`${base}/teachers`} />
             <StatTile icon="book" label="Classes" value={o.data.classes.length} to={`${base}/classes`} />
             <StatTile icon="users" label="Students" value={o.data.students.filter((s) => s.isActive).length} to={`${base}/students`} />
-            <StatTile icon="cash" label="Income this month" value={<Money cents={thisMonth.reduce((n, r) => n + r.grossIncomeCents, 0)} />} tone="green" />
+            <StatTile icon="cash" label="Income this month" cents={thisMonth.reduce((n, r) => n + r.grossIncomeCents, 0)} tone="green" />
           </div>
 
           <section>

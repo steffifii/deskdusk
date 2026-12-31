@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { useCompanyWallet } from '../../api/hooks'
 import { Icon } from '../../components/icons'
-import { Money } from '../../components/Money'
+import { FitMoney } from '../../components/Money'
 import { TransactionRow } from '../../components/TransactionRow'
 import { EmptyState, LoadingBlock, PageHeader } from '../../components/ui'
 import { useActiveContext } from '../../session/SessionContext'
@@ -24,7 +24,7 @@ export default function CompanyWalletPage() {
               <Icon name="building" className="size-4" /> {wallet.data.orgName}
             </p>
             <p className="mt-2 font-display text-[3.25rem] leading-none tabular-nums">
-              <Money cents={wallet.data.balanceCents} />
+              <FitMoney cents={wallet.data.balanceCents} size="3.25rem" />
             </p>
             <Link
               to={`${base}/topup?wallet=${wallet.data.walletId}`}
